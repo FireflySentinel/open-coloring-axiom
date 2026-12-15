@@ -1,0 +1,1 @@
+Vendored from https://github.com/openai/math (commit d8a83e95f2784780115951f4e26343f0de305676), directory lean/OAI/SetTheory/PartitionConsistency, files unchanged except where a compatibility fix is recorded below. License: lean/LICENSE of that repository (copied to LICENSE-OAI).
