@@ -121,7 +121,7 @@ theorem memF_ordN_ordN_iff {a b : Ordinal.{0}} {p : PO} :
 theorem not_memF_ordN_zero (x : sys.Name) (p : PO) : ¬ sys.atomic.MemF p x (ordN 0) := by
   intro h
   obtain ⟨r, -, a, ha, -⟩ := memF_ordN.mp h p le_rfl
-  exact (not_lt_bot (a := a)) (by simpa using ha)
+  exact not_lt_bot ha
 
 theorem memF_omegaN {ν : sys.Name} {p : PO} :
     sys.atomic.MemF p ν omegaN ↔
@@ -356,7 +356,7 @@ theorem forces_injection_gGraph {A B : ZFSet.{0}} {g : ZFSet.{0} → ZFSet.{0}}
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
     Matrix.tail_cons]
   refine ⟨⟨(forces_functionOn_iff _ _ 0 1).mpr ?_, ?_⟩, ?_⟩
-  · simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+  · simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
     refine funF_intro (fun z q _ hz r hr => ?_) (fun x q _ hx r hr => ?_)
     · obtain ⟨s, hs, a, ha, he⟩ := memF_gGraph.mp hz r hr
       exact ⟨s, hs, chk a, chk (g a), memF_chk_iff.mpr ha, he⟩
@@ -423,7 +423,7 @@ theorem forces_injection_nGraph {ι : Type 1} [Small.{0} ι] {xs ys : ι → sys
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
     Matrix.tail_cons]
   refine ⟨⟨(forces_functionOn_iff _ _ 0 1).mpr ?_, ?_⟩, ?_⟩
-  · simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+  · simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
     refine funF_intro (fun z q hq hz r hr => ?_) (fun x q hq hx r hr => ?_)
     · obtain ⟨s, hs, i, he⟩ := memF_nGraph.mp hz r hr
       exact ⟨s, hs, xs i, ys i, hx i s (hs.trans (hr.trans hq)), he⟩

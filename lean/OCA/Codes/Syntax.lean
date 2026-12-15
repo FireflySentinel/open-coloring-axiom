@@ -1,7 +1,7 @@
 import OCA.Space.Basic
 
 /-!
-# Codes (PROOF.md §2.1): syntax and evaluation in a set of words
+# Codes (§3.1): syntax and evaluation in a set of words
 
 Codes are parameterised by a type `W` of finite words.  A point code lists countably many
 (bit position, value, word) entries; it is read in a set `g` of words (the words that are legal

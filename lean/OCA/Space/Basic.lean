@@ -1,7 +1,11 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 /-!
-# The space `Z = 3^ω`, the open graph `G`, colors, and the operations of PROOF.md §1
+# The space `Z = 3^ω`, the open graph `G`, colors, and the operations of §2
 
 Points of `Z^d` (`d : Finset ℕ`) are represented by `Zω = ℕ → Z`; only coordinates in `d` matter,
 and sets on `d` are required to be `d`-cylindrical.  The value `2` is read as "undefined".
@@ -47,7 +51,7 @@ def Crossing (d : Finset ℕ) (σ τ : Stem) : Prop :=
 /-- `x` on `e`, `z` elsewhere. -/
 def merge (e : Finset ℕ) (x z : Zω) : Zω := fun i => if i ∈ e then x i else z i
 
-/-- The operation (1) of PROOF.md: `D_{e,U,V}(F)`. -/
+/-- The projection in (1): `D_{e,U,V}(F)`. -/
 def Dop (d e : Finset ℕ) (σ τ : Stem) (F : Set Zω) : Set Zω :=
   {x | ∃ z ∈ F, AgreeOn e z x ∧ z ∈ boxSet (d \ e) σ} ∩
   {x | ∃ z ∈ F, AgreeOn e z x ∧ z ∈ boxSet (d \ e) τ}

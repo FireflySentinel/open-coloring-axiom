@@ -1,7 +1,7 @@
 import OCA.Final.CohenAux
 
 /-!
-# The Cohen reals of layer `0` are pairwise distinct (PROOF.md §7, last paragraph)
+# The Cohen reals of stage `0` are pairwise distinct (proof of Theorem 1.2, last paragraph)
 
 The `S` generic adds at every Cohen node `cohen i` (`i : Dl`, there are `δ` of them) a generic
 binary string; `cohenBit i n = [n ∈ c_i]` is the Boolean value in `RO ℙ` that this string has a
@@ -73,7 +73,7 @@ theorem cohExt_cohenExt {w : Word} (hw : {k | w.str k ≠ []}.Finite) (i j : Dl)
     · exact Or.inr (Or.inl hj)
     · exact Or.inr (Or.inr hk')
 
-/-- PROOF.md §7: below any condition, the generic strings at two distinct Cohen nodes are forced
+/-- Below any condition, the generic strings at two distinct Cohen nodes are forced
 to differ at some position. -/
 theorem cohen_ne {i j : Dl} (hij : i ≠ j) (x : PP) :
     ∃ y ≤ x, ∃ n, y ⊩ cohenBit i n ∧ y ⊩ (cohenBit j n)ᶜ := by
@@ -97,7 +97,7 @@ theorem cohen_ne {i j : Dl} (hij : i ≠ j) (x : PP) :
     rw [h2] at hrb
     cases hrb
 
-/-- PROOF.md §7: the `δ` Cohen reals of layer `0` are pairwise distinct:
+/-- The `δ` Cohen reals of stage `0` are pairwise distinct:
 `[c_i = c_j] = ⊥` for `i ≠ j`. -/
 theorem cohen_distinct {i j : Dl} (hij : i ≠ j) : ⨅ n, (cohenBit i n ⇔ cohenBit j n) = ⊥ := by
   refine eq_bot_iff_forall_not_forces.2 fun x hx => ?_

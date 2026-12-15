@@ -2,7 +2,7 @@ import OCA.Final.OCAValues
 import OCA.Codes.Eval
 
 /-!
-# The reduction of PROOF.md §1 in the final model
+# The reduction of Observation 2.1 in the final model
 
 Below a condition `p` forcing the hypotheses of `OCA` for `R`, `X`, `U` (with `ω` already replaced
 by `omegaN`), every name `x` gets the bits `fbits x` of a point of `Z`:

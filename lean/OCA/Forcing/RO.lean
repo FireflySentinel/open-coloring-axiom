@@ -1,14 +1,18 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 /-!
 # Forcing over a preorder: the regular open algebra and the forcing relation
 
-Convention (as in PROOF.md): `q ≤ p` means `q` is the stronger condition.
+Convention: `q ≤ p` means `q` is the stronger condition.
 
 `RO P` is the complete Boolean algebra of regular open subsets of `P` for the topology whose
 open sets are the downward closed sets.  A regular open set is the same as a set `s` that is
 downward closed and contains every `p` below which `s` is dense.  The forcing relation is
-membership: `p ⊩ φ ↔ p ∈ φ`.  Every intermediate "`V[H] ⊨ …`" statement of PROOF.md is written
+membership: `p ⊩ φ ↔ p ∈ φ`.  Every intermediate "`V[H] ⊨ …`" statement is written
 as an element of such an algebra over a ground preorder.
 -/
 

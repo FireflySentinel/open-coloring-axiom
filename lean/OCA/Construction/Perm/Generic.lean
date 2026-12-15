@@ -1,21 +1,22 @@
 import OCA.Construction.Perm.Shape
 
 /-!
-# PROOF.md §3 (置换): invariance of the derived objects of a history
+# §4 (permutations): invariance of the derived objects of a history
 
-For a history `H` (the layers computed so far) and a bijection of nodes `π` under which the layers
+For a history `H` (the stages computed so far) and a bijection of nodes `π` under which the stages
 of `H` below `β` are invariant (`HInv H π β`), every object derived from `H` below `β` is invariant:
 the conditions and the order of `C_β` (`HInv.ctMap`), the two-step preorders `C_α * S_β`
 (`Ctx.ptMap`, given an invariant clique valuation), the atoms, the Boolean values of the code
 statements, the forcing statements over `1_S`, and the legality and strengthening relations of the
-next layer.  The clique valuation of `H` is invariant as well (`cliqueVal_map`).
+next stage.  The clique valuation of `H` is invariant as well (`cliqueVal_map`).
+
+The strengthening relation of a stage compares the positions `(A_t, ξ)` of the listed nodes, so its
+invariance is stated for entries whose listed nodes belong to the stage (as in every condition).
 -/
 
 namespace OCA
 
 open Classical Transport
-
-set_option linter.unusedSectionVars false
 
 noncomputable section
 
@@ -38,34 +39,47 @@ theorem roMap_adjF {P P' : Type} [Preorder P] [Preorder P'] (e : P ≃o P') (x x
 
 /-! ## Invariant histories -/
 
-/-- The layers of `H` below `β` are invariant under `π`. -/
+/-- The stages of `H` below `β` are invariant under `π`; the listed nodes of a legal entry belong
+to the stage. -/
 structure HInv (H : Th → LayerSpec) (π : NodeEquiv) (β : WithTop Th) : Prop where
   nodes : ∀ η : Th, (η : WithTop Th) < β → ∀ n, π.toEquiv n ∈ (H η).nodes ↔ n ∈ (H η).nodes
+  listed : ∀ η : Th, (η : WithTop Th) < β → ∀ x p, p ∈ (H η).legal x → x.listed ⊆ (H η).nodes
   legal : ∀ η : Th, (η : WithTop Th) < β → ∀ x p,
     p.map π ∈ (H η).legal (x.map π) ↔ p ∈ (H η).legal x
-  le : ∀ η : Th, (η : WithTop Th) < β → ∀ x' x p,
-    p.map π ∈ (H η).le (x'.map π) (x.map π) ↔ p ∈ (H η).le x' x
+  le : ∀ η : Th, (η : WithTop Th) < β → ∀ x' x p, x.listed ⊆ (H η).nodes →
+    (p.map π ∈ (H η).le (x'.map π) (x.map π) ↔ p ∈ (H η).le x' x)
 
 namespace HInv
 
 variable {β γ : WithTop Th}
 
 theorem mono (h : HInv H π β) (hγ : γ ≤ β) : HInv H π γ :=
-  ⟨fun η hη => h.nodes η (lt_of_lt_of_le hη hγ), fun η hη => h.legal η (lt_of_lt_of_le hη hγ),
-    fun η hη => h.le η (lt_of_lt_of_le hη hγ)⟩
+  ⟨fun η hη => h.nodes η (lt_of_lt_of_le hη hγ), fun η hη => h.listed η (lt_of_lt_of_le hη hγ),
+    fun η hη => h.legal η (lt_of_lt_of_le hη hγ), fun η hη => h.le η (lt_of_lt_of_le hη hγ)⟩
+
+theorem listed_map (h : HInv H π β) {η : Th} (hη : (η : WithTop Th) < β) {x : Datum}
+    (hx : x.listed ⊆ (H η).nodes) : (x.map π).listed ⊆ (H η).nodes := by
+  rintro _ ⟨n, hn, rfl⟩
+  exact (h.nodes η hη n).2 (hx hn)
 
 theorem symm (h : HInv H π β) : HInv H π.symm β where
   nodes η hη n := by
     have := h.nodes η hη (π.toEquiv.symm n)
     rw [Equiv.apply_symm_apply] at this
     exact this.symm
+  listed := h.listed
   legal η hη x p := by
     have := h.legal η hη (x.map π.symm) (p.map π.symm)
-    rw [Cond.map_map_symm, LDatum.map_map_symm] at this
+    rw [Cond.map_map_symm, Datum.map_map_symm] at this
     exact this.symm
-  le η hη x' x p := by
-    have := h.le η hη (x'.map π.symm) (x.map π.symm) (p.map π.symm)
-    rw [Cond.map_map_symm, LDatum.map_map_symm, LDatum.map_map_symm] at this
+  le η hη x' x p hx := by
+    have hx' : (x.map π.symm).listed ⊆ (H η).nodes := by
+      rintro _ ⟨n, hn, rfl⟩
+      have := (h.nodes η hη (π.toEquiv.symm n)).1
+      rw [Equiv.apply_symm_apply] at this
+      exact this (hx hn)
+    have := h.le η hη (x'.map π.symm) (x.map π.symm) (p.map π.symm) hx'
+    rw [Cond.map_map_symm, Datum.map_map_symm, Datum.map_map_symm] at this
     exact this.symm
 
 theorem mem_nodesBelow_map (h : HInv H π β) (n : Node) :
@@ -85,31 +99,36 @@ theorem image_subset_nodesBelow_iff (h : HInv H π β) (S : Set Node) :
     exact (h.mem_nodesBelow_map n).2 (hS hn)
 
 theorem Cset_map (h : HInv H π β) (p : Cond) : p.map π ∈ Cset H β ↔ p ∈ Cset H β := by
-  show (p.map π).Small ∧ (∀ η : Th, ¬ (η : WithTop Th) < β → (p.map π) η = LDatum.empty) ∧
+  show (p.map π).Small ∧ (∀ η : Th, ¬ (η : WithTop Th) < β → (p.map π) η = Datum.empty) ∧
       (∀ η : Th, (η : WithTop Th) < β → (p.map π).restrict η ∈ (H η).legal ((p.map π) η)) ↔
-    p.Small ∧ (∀ η : Th, ¬ (η : WithTop Th) < β → p η = LDatum.empty) ∧
+    p.Small ∧ (∀ η : Th, ¬ (η : WithTop Th) < β → p η = Datum.empty) ∧
       (∀ η : Th, (η : WithTop Th) < β → p.restrict η ∈ (H η).legal (p η))
   rw [Cond.small_map]
   refine and_congr Iff.rfl (and_congr ?_ ?_)
   · refine forall_congr' fun η => forall_congr' fun _ => ?_
-    rw [Cond.map_apply, LDatum.map_eq_empty]
+    rw [Cond.map_apply, Datum.map_eq_empty]
   · refine forall_congr' fun η => forall_congr' fun hη => ?_
     rw [← Cond.restrict_map, Cond.map_apply]
     exact h.legal η hη _ _
 
-theorem Rle_map (h : HInv H π β) (p q : Cond) :
+/-- The listed nodes of the entries of a condition belong to their stages. -/
+theorem listed_of_Cset (h : HInv H π β) {q : Cond} (hq : q ∈ Cset H β) {η : Th}
+    (hη : (η : WithTop Th) < β) : (q η).listed ⊆ (H η).nodes :=
+  h.listed η hη _ _ (hq.2.2 η hη)
+
+theorem Rle_map (h : HInv H π β) {p q : Cond} (hq : q ∈ Cset H β) :
     Rle H β (p.map π) (q.map π) ↔ Rle H β p q := by
   unfold Rle
   refine forall_congr' fun η => forall_congr' fun hη => ?_
   rw [← Cond.restrict_map, Cond.map_apply, Cond.map_apply]
-  exact h.le η hη _ _ _
+  exact h.le η hη _ _ _ (h.listed_of_Cset hq hη)
 
 /-- The action on `C_β`. -/
 def ctFun (h : HInv H π β) (x : CT H β) : CT H β := ⟨x.val.map π, (h.Cset_map x.val).2 x.mem⟩
 
 theorem ctFun_le (h : HInv H π β) {x y : CT H β} (hxy : x ≤ y) : h.ctFun x ≤ h.ctFun y := by
   rw [CT.le_def] at hxy ⊢
-  exact Relation.ReflTransGen.lift h.ctFun (fun a b hab => (h.Rle_map a.val b.val).2 hab) _ _ hxy
+  exact Relation.ReflTransGen.lift h.ctFun (fun a b hab => (h.Rle_map b.mem).2 hab) _ _ hxy
 
 end HInv
 
@@ -160,21 +179,21 @@ end HInv
 
 /-! ## Clique valuations and the two-step preorders -/
 
-/-- Invariance of a clique valuation at the `R` layers below `β`. -/
+/-- Invariance of a clique valuation at the positive stages below `β`. -/
 def CvInv (π : NodeEquiv) (cv : Th → Word → Set (Cond × Word)) (β : WithTop Th) : Prop :=
-  ∀ ρ : Th, ρ.IsR → (ρ : WithTop Th) < β → ∀ w p v,
+  ∀ ρ : Th, ¬ ρ.IsZero → (ρ : WithTop Th) < β → ∀ w p v,
     (p.map π, v.map π) ∈ cv ρ (w.map π) ↔ (p, v) ∈ cv ρ w
 
 theorem CvInv.symm {cv : Th → Word → Set (Cond × Word)} {β : WithTop Th} (h : CvInv π cv β) :
     CvInv π.symm cv β := by
-  intro ρ hR hρ w p v
-  have := h ρ hR hρ (w.map π.symm) (p.map π.symm) (v.map π.symm)
+  intro ρ h0 hρ w p v
+  have := h ρ h0 hρ (w.map π.symm) (p.map π.symm) (v.map π.symm)
   rw [Cond.map_map_symm, Word.map_map_symm, Word.map_map_symm] at this
   exact this.symm
 
 theorem CvInv.mono {cv : Th → Word → Set (Cond × Word)} {β γ : WithTop Th} (h : CvInv π cv β)
     (hγ : γ ≤ β) : CvInv π cv γ :=
-  fun ρ hR hρ => h ρ hR (lt_of_lt_of_le hρ hγ)
+  fun ρ h0 hρ => h ρ h0 (lt_of_lt_of_le hρ hγ)
 
 /-- The data making the action on `C_α * S_β` well defined. -/
 structure Ctx (H : Th → LayerSpec) (cv : Th → Word → Set (Cond × Word)) (π : NodeEquiv)
@@ -188,24 +207,24 @@ theorem inSWith_map {cv : Th → Word → Set (Cond × Word)} {β : WithTop Th} 
     (hβ : HInv H π β) (hcv : CvInv π cv β) (w : Word) (p : Cond) :
     p.map π ∈ inSWith H cv β (w.map π) ↔ p ∈ inSWith H cv β w := by
   show (w.map π).Fin ∧ (w.map π).supp ⊆ nodesBelow H β ∧
-      (∀ r n, (w.map π).fin r n ≠ ∅ → r.IsRNode) ∧
-      (∀ ρ : Th, ρ.IsR → (ρ : WithTop Th) < β → (w.map π).atLayer ρ ≠ Word.empty →
+      (∀ r, (w.map π).fin r ≠ ∅ → r.IsNode) ∧
+      (∀ ρ : Th, ¬ ρ.IsZero → (ρ : WithTop Th) < β → (w.map π).atLayer ρ ≠ Word.empty →
         ((p.map π).restrict ρ.succ, (w.map π).below ρ) ∈ cv ρ (w.map π)) ↔
-    w.Fin ∧ w.supp ⊆ nodesBelow H β ∧ (∀ r n, w.fin r n ≠ ∅ → r.IsRNode) ∧
-      (∀ ρ : Th, ρ.IsR → (ρ : WithTop Th) < β → w.atLayer ρ ≠ Word.empty →
+    w.Fin ∧ w.supp ⊆ nodesBelow H β ∧ (∀ r, w.fin r ≠ ∅ → r.IsNode) ∧
+      (∀ ρ : Th, ¬ ρ.IsZero → (ρ : WithTop Th) < β → w.atLayer ρ ≠ Word.empty →
         (p.restrict ρ.succ, w.below ρ) ∈ cv ρ w)
   rw [Word.fin_map, Word.supp_map, hβ.image_subset_nodesBelow_iff]
   refine and_congr Iff.rfl (and_congr Iff.rfl (and_congr ?_ (forall_congr' fun ρ =>
-    forall_congr' fun hR => forall_congr' fun hρ => ?_)))
+    forall_congr' fun h0 => forall_congr' fun hρ => ?_)))
   · constructor
-    · intro h r n hr
-      have h' := h (π.toEquiv r) n (by rw [Word.map_fin, Equiv.symm_apply_apply]; exact hr)
-      exact (hS.isRNode_iff r).1 h'
-    · intro h r n hr
+    · intro h r hr
+      have h' := h (π.toEquiv r) (by rw [Word.map_fin, Equiv.symm_apply_apply]; exact hr)
+      exact (hS.isNode_iff r).1 h'
+    · intro h r hr
       rw [Word.map_fin] at hr
-      exact (hS.symm.isRNode_iff r).1 (h _ n hr)
+      exact (hS.symm.isNode_iff r).1 (h _ hr)
   · rw [Word.atLayer_map hS, Ne, Word.map_eq_empty, ← Cond.restrict_map, Word.below_map hS,
-      hcv ρ hR hρ]
+      hcv ρ h0 hρ]
 
 namespace Ctx
 
@@ -283,30 +302,15 @@ theorem codeBits_map (c : Ctx H cv π α β) (y : PCode) :
   rw [this, PtCode.bits_comp]
   rfl
 
-theorem inAAtom_image (c : Ctx H cv π α β) (ρ : Th) (r : Node) (ξ : Om1) :
-    c.ptMap '' (inAAtom ρ r ξ : Set (PT H cv α β)) = inAAtom ρ (π.toEquiv r) ξ := by
-  rw [OrderIso.image_eq_preimage_symm]
-  ext x
-  show r ∈ ((c.ptMap.symm x).val.1 ρ).r.nodes ∧ ξ < ((c.ptMap.symm x).val.1 ρ).r.height ∧
-      ((c.ptMap.symm x).val.1 ρ).r.str r ξ = true ↔
-    π.toEquiv r ∈ (x.val.1 ρ).r.nodes ∧ ξ < (x.val.1 ρ).r.height ∧
-      (x.val.1 ρ).r.str (π.toEquiv r) ξ = true
-  rw [ptMap_symm_val]
-  dsimp only
-  rw [Cond.map_apply, LDatum.map_r, RData.map_nodes, RData.map_height,
-    RData.map_str, NodeEquiv.symm_toEquiv, Equiv.symm_symm, Equiv.image_eq_preimage_symm,
-    Equiv.symm_symm]
-  rfl
-
 theorem filledAtom_image (c : Ctx H cv π α β) (γ : Th) (t : Node) (ξ : Om1) :
     c.ptMap '' (filledAtom γ t ξ : Set (PT H cv α β)) = filledAtom γ (π.toEquiv t) ξ := by
   rw [OrderIso.image_eq_preimage_symm]
   ext x
-  show ((c.ptMap.symm x).val.1 γ).t.stem t ξ ≠ none ↔ (x.val.1 γ).t.stem (π.toEquiv t) ξ ≠ none
+  show ((c.ptMap.symm x).val.1 γ).seq t ξ ≠ none ↔ (x.val.1 γ).seq (π.toEquiv t) ξ ≠ none
   rw [ptMap_symm_val]
   dsimp only
-  rw [Cond.map_apply, LDatum.map_t, TData.map_stem, NodeEquiv.symm_toEquiv,
-    Equiv.symm_symm, Ne, Option.map_eq_none_iff]
+  rw [Cond.map_apply, Datum.map_seq, NodeEquiv.symm_toEquiv,
+    Equiv.symm_symm, Ne, Ne, Option.map_eq_none_iff]
 
 theorem slotBits_map (c : Ctx H cv π α β) (γ : Th) (t : Node) (ξ : Om1) :
     mapBits c.ptMap (slotBits γ t ξ : Bits (PT H cv α β)) = slotBits γ (π.toEquiv t) ξ := by
@@ -314,14 +318,13 @@ theorem slotBits_map (c : Ctx H cv π α β) (γ : Th) (t : Node) (ξ : Om1) :
   show c.ptMap '' slotBits γ t ξ n b = slotBits γ (π.toEquiv t) ξ n b
   rw [OrderIso.image_eq_preimage_symm]
   ext x
-  show (∃ y : PCode, ((c.ptMap.symm x).val.1 γ).t.stem t ξ = some y ∧
+  show (∃ y : PCode, ((c.ptMap.symm x).val.1 γ).seq t ξ = some y ∧
         ∃ w, (n, b, w) ∈ y.entries ∧ (c.ptMap.symm x).val.2 ≤ w) ↔
-      ∃ y : PCode, (x.val.1 γ).t.stem (π.toEquiv t) ξ = some y ∧
+      ∃ y : PCode, (x.val.1 γ).seq (π.toEquiv t) ξ = some y ∧
         ∃ w, (n, b, w) ∈ y.entries ∧ x.val.2 ≤ w
   rw [ptMap_symm_val]
   dsimp only
-  rw [Cond.map_apply, LDatum.map_t, TData.map_stem, NodeEquiv.symm_toEquiv,
-    Equiv.symm_symm]
+  rw [Cond.map_apply, Datum.map_seq, NodeEquiv.symm_toEquiv, Equiv.symm_symm]
   constructor
   · rintro ⟨y, hy, w, hw, hle⟩
     rw [Option.map_eq_some_iff] at hy
@@ -354,6 +357,13 @@ theorem roMap_eqColorF (c : Ctx H cv π α β) (F F' : CCode) :
     funext fun w => c.wordAtom_image w
   rw [this, eqColorF_comp]
   rfl
+
+/-- `[x ∈ F]` for a tuple of point codes is transported to the renamed codes. -/
+theorem roMap_memF_codes (c : Ctx H cv π α β) (F : CCode) (y : ℕ → PCode) :
+    roMap c.ptMap (memF wordAtom F (fun i => codeBits (y i) : ℕ → Bits (PT H cv α β))).val =
+      (memF wordAtom (F.map π) (fun i => codeBits ((y i).map π))).val := by
+  rw [c.roMap_memF]
+  simp only [c.codeBits_map]
 
 theorem mem_val_image_roMap (c : Ctx H cv π α β) (φ : RO (PT H cv α β)) (p : Cond) (v : Word) :
     (p.map π, v.map π) ∈ PT.val '' (roMap c.ptMap φ).carrier ↔ (p, v) ∈ PT.val '' φ.carrier := by
@@ -400,285 +410,167 @@ theorem forcedOneRO_map (c : Ctx H (cliqueVal H) π γ γ) (φ : RO (PG H γ)) :
   show (c.hα.ctMap.symm x).val ∈ forcedOne H γ φ ↔ x.val ∈ forcedOne H γ (roMap c.ptMap φ)
   rw [HInv.ctMap_symm_val, ← c.forcedOne_map φ (x.val.map π.symm), Cond.map_map_symm]
 
-theorem inXRO_map (c : Ctx H (cliqueVal H) π γ γ) (τ : TypeData) (x : Bits (PG H γ)) :
-    roMap c.ptMap (inXRO H γ τ x) = inXRO H γ (τ.map π) (mapBits c.ptMap x) := by
-  unfold inXRO
-  rw [TypeData.map_tab, iSup_image]
-  simp only [roMap_iSup, roMap_inf, roMap_meets, condAtom_image, wordAtom_image, roMap_eqF,
-    codeBits_map, TypeData.entryMap_apply]
-
-theorem inXtRO_map (c : Ctx H (cliqueVal H) π γ γ) {t : Node}
-    (ht : typeOf (π.toEquiv t) = (typeOf t).map (TypeData.map π)) (x : Bits (PG H γ)) :
-    roMap c.ptMap (inXtRO H γ t x) = inXtRO H γ (π.toEquiv t) (mapBits c.ptMap x) := by
-  unfold inXtRO
-  rw [ht]
-  rcases Option.eq_none_or_eq_some (typeOf t) with h | ⟨τ, h⟩ <;> rw [h]
-  · exact roMap_bot _
-  · exact c.inXRO_map τ x
-
 end Ctx
 
-/-! ## The `T` layers -/
+/-! ## The positive stages -/
 
-section TLayer
+section PosStage
 
 variable {γ : Th}
 
-theorem NewSlots_map (x' x : TData) (e : Finset ℕ) (par : ℕ → Node) (ξs : ℕ → Om1) :
-    NewSlots (x'.map π) (x.map π) e (π.toEquiv ∘ par) ξs ↔ NewSlots x' x e par ξs := by
-  unfold NewSlots
-  refine and_congr (forall_congr' fun i => forall_congr' fun _ => ?_)
-    (forall_congr' fun i => forall_congr' fun _ => forall_congr' fun i' => forall_congr' fun _ =>
-      forall_congr' fun _ => ?_)
-  · rw [TData.map_height, TData.map_height, Function.comp_apply, TData.map_stem_apply, Ne,
-      Option.map_eq_none_iff]
-  · simp only [Function.comp_apply, ne_eq, Prod.mk.injEq, EmbeddingLike.apply_eq_iff_eq]
+/-- Composition with `π` as a bijection of sequences of nodes. -/
+def NodeEquiv.seqEquiv (π : NodeEquiv) : (ℕ → Node) ≃ (ℕ → Node) where
+  toFun ts := π.toEquiv ∘ ts
+  invFun ts := π.toEquiv.symm ∘ ts
+  left_inv ts := by funext i; simp
+  right_inv ts := by funext i; simp
 
-theorem tupleCodes_map (x' : TData) (par : ℕ → Node) (ξs : ℕ → Om1) :
-    tupleCodes (x'.map π) (π.toEquiv ∘ par) ξs = fun i => (tupleCodes x' par ξs i).map π := by
+@[simp] theorem NodeEquiv.seqEquiv_apply (π : NodeEquiv) (ts : ℕ → Node) :
+    π.seqEquiv ts = π.toEquiv ∘ ts := rfl
+
+theorem NewSlots_map (x' x : Datum) (d : Finset ℕ) (ts : ℕ → Node) (ξs : ℕ → Om1)
+    (hpred : ∀ t ∈ x.listed, (π.toEquiv t).pred = π.toEquiv '' t.pred) :
+    NewSlots (x'.map π) (x.map π) d (π.toEquiv ∘ ts) ξs ↔ NewSlots x' x d ts ξs := by
+  have h1 : ∀ i, (π.toEquiv (ts i) ∈ (x.map π).listed ∧ (x.map π).height ≤ ξs i ∧
+      ξs i < (x'.map π).height ∧ (x'.map π).seq (π.toEquiv (ts i)) (ξs i) ≠ none) ↔
+      (ts i ∈ x.listed ∧ x.height ≤ ξs i ∧ ξs i < x'.height ∧ x'.seq (ts i) (ξs i) ≠ none) := by
+    intro i
+    rw [Datum.map_listed, π.toEquiv.injective.mem_set_image, Datum.map_height, Datum.map_height,
+      Datum.map_seq_apply, Ne, Ne, Option.map_eq_none_iff]
+  have h2 : ∀ i i', ts i ∈ x.listed → ts i' ∈ x.listed →
+      (((π.toEquiv (ts i)).pred, ξs i) ≠ ((π.toEquiv (ts i')).pred, ξs i') ↔
+        ((ts i).pred, ξs i) ≠ ((ts i').pred, ξs i')) := by
+    intro i i' hi hi'
+    rw [hpred _ hi, hpred _ hi', Ne, Ne, Prod.mk.injEq, Prod.mk.injEq,
+      (Set.image_injective.2 π.toEquiv.injective).eq_iff]
+  unfold NewSlots
+  simp only [Function.comp_apply]
+  constructor
+  · rintro ⟨ha, hb⟩
+    have ha' : ∀ i ∈ d, ts i ∈ x.listed ∧ x.height ≤ ξs i ∧ ξs i < x'.height ∧
+        x'.seq (ts i) (ξs i) ≠ none := fun i hi => (h1 i).1 (ha i hi)
+    exact ⟨ha', fun i hi i' hi' hne =>
+      (h2 i i' (ha' i hi).1 (ha' i' hi').1).1 (hb i hi i' hi' hne)⟩
+  · rintro ⟨ha, hb⟩
+    exact ⟨fun i hi => (h1 i).2 (ha i hi), fun i hi i' hi' hne =>
+      (h2 i i' (ha i hi).1 (ha i' hi').1).2 (hb i hi i' hi' hne)⟩
+
+theorem tupleCodes_map (x' : Datum) (ts : ℕ → Node) (ξs : ℕ → Om1) :
+    tupleCodes (x'.map π) (π.toEquiv ∘ ts) ξs = fun i => (tupleCodes x' ts ξs i).map π := by
   funext i
   unfold tupleCodes
-  rw [Function.comp_apply, TData.map_stem_apply]
-  rcases Option.eq_none_or_eq_some (x'.stem (par i) (ξs i)) with h | ⟨y, h⟩ <;> rw [h]
+  rw [Function.comp_apply, Datum.map_seq_apply]
+  rcases Option.eq_none_or_eq_some (x'.seq (ts i) (ξs i)) with h | ⟨y, h⟩ <;> rw [h]
   · exact (PCode.empty_map π).symm
   · rfl
 
-theorem tRules_map (c : Ctx H (cliqueVal H) π γ γ) (x' x : TData) :
-    roMap c.hα.ctMap (tRules H γ x' x) = tRules H γ (x'.map π) (x.map π) := by
-  unfold tRules
-  rw [roMap_iInf, TData.map_side, iInf_image]
-  refine iInf_congr fun s => ?_
+theorem posRules_map (c : Ctx H (cliqueVal H) π γ γ) (x' x : Datum)
+    (hpred : ∀ t ∈ x.listed, (π.toEquiv t).pred = π.toEquiv '' t.pred) :
+    roMap c.hα.ctMap (posRules H γ x' x) = posRules H γ (x'.map π) (x.map π) := by
+  unfold posRules
+  rw [Datum.map_colors, iInf_image, roMap_iInf]
+  refine iInf_congr fun F => ?_
   rw [roMap_iInf]
   refine iInf_congr fun _ => ?_
-  rw [roMap_inf]
-  congr 1
-  · rw [roMap_iInf]
-    refine iInf_congr fun ξs => ?_
-    rw [roMap_iInf]
-    refine iInf_congr_Prop (NewSlots_map x' x s.d s.par ξs).symm fun _ => ?_
-    beta_reduce
-    have hcodes : (fun i => codeBits (tupleCodes (x'.map π) (π.toEquiv ∘ s.par) ξs i)) =
-        (fun i => mapBits c.ptMap (codeBits (tupleCodes x' s.par ξs i) : Bits (PG H γ))) := by
-      rw [tupleCodes_map]
-      funext i
-      rw [c.codeBits_map]
-    rw [c.forcedOneRO_map, roMap_compl, c.roMap_memF]
-    erw [hcodes]
-    try rfl
-  · rw [roMap_iInf]
-    refine iInf_congr fun e => ?_
-    rw [roMap_iInf]
-    refine iInf_congr fun _ => ?_
-    rw [roMap_iInf]
-    refine iInf_congr fun _ => ?_
-    rw [roMap_iInf]
-    refine iInf_congr fun ξs => ?_
-    rw [roMap_iInf]
-    refine iInf_congr_Prop (NewSlots_map x' x e s.par ξs).symm fun _ => ?_
-    rw [roMap_iSup, TData.map_side, iSup_image]
-    refine iSup_congr fun s' => ?_
-    rw [roMap_iSup]
-    refine iSup_congr fun _ => ?_
-    rw [roMap_iSup]
-    refine iSup_congr_Prop ?_ fun _ => ?_
-    · show s'.d = s.d \ e ∧ (∀ i ∈ s.d \ e, s'.par i = s.par i) ↔
-        s'.d = s.d \ e ∧ ∀ i ∈ s.d \ e, π.toEquiv (s'.par i) = π.toEquiv (s.par i)
-      simp only [EmbeddingLike.apply_eq_iff_eq]
-    · beta_reduce
-      have hsec : CCode.map π (ColorCode.sec s.F e (tupleCodes x' s.par ξs)) =
-          ColorCode.sec (s.F.map π) e (tupleCodes (x'.map π) (π.toEquiv ∘ s.par) ξs) := by
-        rw [CCode.map_sec, tupleCodes_map]
-      rw [c.forcedOneRO_map, c.roMap_eqColorF, hsec]
-      try rfl
+  rw [roMap_iInf]
+  conv_rhs => rw [← π.seqEquiv.iInf_comp]
+  refine iInf_congr fun ts => ?_
+  rw [roMap_iInf]
+  refine iInf_congr fun ξs => ?_
+  rw [roMap_iInf, NodeEquiv.seqEquiv_apply, CCode.dim_map]
+  refine iInf_congr_Prop (NewSlots_map x' x F.dim ts ξs hpred).symm fun _ => ?_
+  rw [c.forcedOneRO_map, roMap_compl, c.roMap_memF_codes, tupleCodes_map]
 
-theorem tLegal_map_of (c : Ctx H (cliqueVal H) π γ γ) {Dγ : Set Node}
+theorem posLegal_map_of (c : Ctx H (cliqueVal H) π γ γ) {Dγ : Set Node}
     (hD : ∀ n ∈ Dγ, π.toEquiv n ∈ Dγ)
-    (htype : ∀ t ∈ Dγ, typeOf (π.toEquiv t) = (typeOf t).map (TypeData.map π)) {x : LDatum}
-    {p : Cond} (hp : p ∈ tLegal H γ Dγ x) : p.map π ∈ tLegal H γ Dγ (x.map π) := by
-  obtain ⟨hC, hr, hs, hpar, hstem, hside⟩ := hp
-  refine ⟨(c.hα.Cset_map p).2 hC, ?_, (TData.small_map π).2 hs, ?_, ?_, ?_⟩
-  · show x.r.map π = RData.empty
-    rw [hr, RData.empty_map]
+    (hpred : ∀ t ∈ Dγ, (π.toEquiv t).pred = π.toEquiv '' t.pred) {x : Datum}
+    {p : Cond} (hp : p ∈ posLegal H γ Dγ x) : p.map π ∈ posLegal H γ Dγ (x.map π) := by
+  obtain ⟨hC, hs, hlist, hseq, hcol, hdop, hsec⟩ := hp
+  refine ⟨(c.hα.Cset_map p).2 hC, (Datum.small_map π).2 hs, ?_, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨n, hn, rfl⟩
-    exact hD n (hpar hn)
+    exact hD n (hlist hn)
   · intro t ξ y hy
     obtain ⟨u, rfl⟩ : ∃ u, t = π.toEquiv u := ⟨π.toEquiv.symm t, by simp⟩
-    change (x.t.map π).stem (π.toEquiv u) ξ = some y at hy
-    rw [TData.map_stem_apply, Option.map_eq_some_iff] at hy
+    rw [Datum.map_seq_apply, Option.map_eq_some_iff] at hy
     obtain ⟨y0, hy0, rfl⟩ := hy
-    obtain ⟨hn, hf⟩ := hstem u ξ y0 hy0
-    have huD : u ∈ Dγ := hpar (hs.2.2.1 u ξ (by rw [hy0]; exact Option.some_ne_none _)).1
-    refine ⟨?_, ?_⟩
-    · rw [PCode.nodes_map, imageOf_map (htype u huD)]
-      exact Set.image_mono hn
-    · rw [← c.codeBits_map, ← c.inXtRO_map (htype u huD)]
-      exact (c.forcedOne_map _ p).2 hf
-  · rintro _ ⟨s, hs', rfl⟩
-    obtain ⟨hne, hpars, hdim, hnodes, hclos⟩ := hside s hs'
-    refine ⟨hne, fun i => ⟨s.par i, hpars i, rfl⟩, ?_, ?_, ?_⟩
-    · show (s.F.map π).dim = s.d
-      rw [CCode.dim_map]
-      exact hdim
-    · show (s.F.map π).nodes ⊆ _
-      rw [CCode.nodes_map, c.hα.image_subset_nodesBelow_iff]
-      exact hnodes
-    · intro e he hes σ' τ' hcr
-      exact ⟨⟨e, s.par, .dop s.F e σ'.toStem τ'.toStem⟩, hclos e he hes σ' τ' hcr, rfl⟩
+    have huD : u ∈ Dγ := hlist (hs.2.2.1 u ξ (by rw [hy0]; exact Option.some_ne_none _)).1
+    rw [PCode.nodes_map, hpred u huD]
+    exact Set.image_mono (hseq u ξ y0 hy0)
+  · rintro _ ⟨F, hF, rfl⟩
+    obtain ⟨hne, hnodes⟩ := hcol F hF
+    refine ⟨by rw [CCode.dim_map]; exact hne, ?_⟩
+    rw [CCode.nodes_map, c.hα.image_subset_nodesBelow_iff]
+    exact hnodes
+  · rintro _ ⟨F, hF, rfl⟩
+    rw [CCode.dim_map]
+    intro e he hes σ τ hcr
+    exact ⟨_, hdop F hF e he hes σ τ hcr, rfl⟩
+  · rintro _ ⟨F, hF, rfl⟩ e he hes y hy
+    rw [CCode.dim_map] at hes
+    have hy0 : (fun i => (y i).map π.symm) ∈ secCodes x e := by
+      refine ⟨fun i hi => ?_, fun i hi => ?_⟩
+      · have h1 : y i ∈ PCode.map π '' x.codes := by
+          rw [← Datum.codes_map]
+          exact hy.1 i hi
+        obtain ⟨y1, hy1, he1⟩ := h1
+        show (y i).map π.symm ∈ x.codes
+        rw [← he1, PCode.map_symm_map]
+        exact hy1
+      · show (y i).map π.symm = ⟨∅⟩
+        rw [hy.2 i hi]
+        exact PCode.empty_map π.symm
+    refine ⟨_, hsec F hF e he hes _ hy0, ?_⟩
+    rw [CCode.map_sec]
+    congr 1
+    funext i
+    exact PCode.map_map_symm π (y i)
 
-theorem tLe_map_of (c : Ctx H (cliqueVal H) π γ γ) {x' x : LDatum} {p : Cond}
-    (hp : p ∈ tLe H γ x' x) : p.map π ∈ tLe H γ (x'.map π) (x.map π) := by
-  obtain ⟨hC, hpar, hh, hstem, hside, hf⟩ := hp
-  refine ⟨(c.hα.Cset_map p).2 hC, Set.image_mono hpar, hh, ?_, Set.image_mono hside, ?_⟩
+theorem posLe_map_of (c : Ctx H (cliqueVal H) π γ γ) {x' x : Datum} {p : Cond}
+    (hpred : ∀ t ∈ x.listed, (π.toEquiv t).pred = π.toEquiv '' t.pred)
+    (hp : p ∈ posLe H γ x' x) : p.map π ∈ posLe H γ (x'.map π) (x.map π) := by
+  obtain ⟨hC, hlist, hh, hseq, hcol, hcopy, hf⟩ := hp
+  refine ⟨(c.hα.Cset_map p).2 hC, Set.image_mono hlist, hh, ?_, Set.image_mono hcol, ?_, ?_⟩
   · rintro _ ⟨t, ht, rfl⟩ ξ hξ
-    show (x'.t.map π).stem (π.toEquiv t) ξ = (x.t.map π).stem (π.toEquiv t) ξ
-    rw [TData.map_stem_apply, TData.map_stem_apply, hstem t ht ξ hξ]
-  · have := (forces_roMap_apply c.hα.ctMap (tRules H γ x'.t x.t) ⟨p, hC⟩).2 hf
-    rw [tRules_map c] at this
+    rw [Datum.map_seq_apply, Datum.map_seq_apply, hseq t ht ξ hξ]
+  · rintro _ ⟨t, ht, rfl⟩ _ ⟨t', ht', rfl⟩ hpr ξ h1 h2
+    rw [Datum.map_seq_apply, Datum.map_seq_apply]
+    rw [hpred t ht, hpred t' ht'] at hpr
+    rw [hcopy t ht t' ht' (Set.image_injective.2 π.toEquiv.injective hpr) ξ h1 h2]
+  · have := (forces_roMap_apply c.hα.ctMap (posRules H γ x' x) ⟨p, hC⟩).2 hf
+    rw [posRules_map c x' x hpred] at this
     exact this
 
-end TLayer
+end PosStage
 
-/-! ## The `R` layers and the trivial layers -/
+/-! ## One stage -/
 
-theorem rLegal_map_of {ξ : Th} (hH : HInv H π ξ) {Dξ : Set Node}
-    (hD : ∀ n ∈ Dξ, π.toEquiv n ∈ Dξ) {x : LDatum} {p : Cond} (hp : p ∈ rLegal H ξ Dξ x) :
-    p.map π ∈ rLegal H ξ Dξ (x.map π) := by
-  obtain ⟨hC, ht, hs, hn⟩ := hp
-  refine ⟨(hH.Cset_map p).2 hC, ?_, (RData.small_map π).2 hs, ?_⟩
-  · show x.t.map π = TData.empty
-    rw [ht, TData.empty_map]
-  · rintro _ ⟨n, hn', rfl⟩
-    exact hD n (hn hn')
-
-theorem rLe_map_of {ξ : Th} (hS : IsShape π) (hH : HInv H π ξ) {x' x : LDatum} {p : Cond}
-    (hp : p ∈ rLe H ξ x' x) : p.map π ∈ rLe H ξ (x'.map π) (x.map π) := by
-  obtain ⟨hC, hn, hh, hstr, hsib⟩ := hp
-  refine ⟨(hH.Cset_map p).2 hC, Set.image_mono hn, hh, ?_, ?_⟩
-  · rintro _ ⟨r, hr, rfl⟩ ζ hζ
-    show x'.r.str (π.toEquiv.symm (π.toEquiv r)) ζ = x.r.str (π.toEquiv.symm (π.toEquiv r)) ζ
-    rw [Equiv.symm_apply_apply]
-    exact hstr r hr ζ hζ
-  · rintro _ ⟨r, hr, rfl⟩ _ ⟨r', hr', rfl⟩ hpar ζ hζ1 hζ2
-    show x'.r.str (π.toEquiv.symm (π.toEquiv r)) ζ = x'.r.str (π.toEquiv.symm (π.toEquiv r')) ζ
-    rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply]
-    rw [hS.par, hS.par] at hpar
-    exact hsib r hr r' hr' (π.toEquiv.injective hpar) ζ hζ1 hζ2
-
-/-! ## Types -/
-
-section Types
-
-variable {γ : Th}
-
-theorem Cond4_map_of (c : Ctx H (cliqueVal H) π γ γ) {τ : TypeData} (h4 : Cond4 H γ τ) :
-    Cond4 H γ (τ.map π) := by
-  intro F hF p hp
-  have hF0 : ∀ j, (∃ i, ((F j).map π.symm).dim = {i}) ∧ ((F j).map π.symm).Ctbl ∧
-      (∀ w ∈ ((F j).map π.symm).words, w.Fin) ∧
-      ((F j).map π.symm).nodes ⊆ nodesBelow H γ := by
-    intro j
-    obtain ⟨h1, h2, h3, h5⟩ := hF j
-    refine ⟨by obtain ⟨i0, hi0⟩ := h1; exact ⟨i0, by rw [CCode.dim_map]; exact hi0⟩,
-      (CCode.ctbl_map _).2 h2,
-      (CCode.words_fin_map _).2 h3, ?_⟩
-    rw [CCode.nodes_map, c.symm.hα.image_subset_nodesBelow_iff]
-    exact h5
-  obtain ⟨q, hq, y, hyc, hyf, hyn, hforce⟩ :=
-    h4 (fun j => (F j).map π.symm) hF0 (p.map π.symm) ((c.symm.hα.Cset_map p).2 hp)
-  refine ⟨q.map π, ?_, y.map π, (PCode.ctbl_map π).2 hyc, (PCode.words_fin_map π).2 hyf, ?_, ?_⟩
-  · have := (c.hα.CLe_map q (p.map π.symm)).2 hq
-    rwa [Cond.map_map_symm] at this
-  · rw [PCode.nodes_map, TypeData.range_map]
-    exact Set.image_mono hyn
-  · have key : roMap c.ptMap (inXRO H γ τ (codeBits y) ⊓
-        ⨅ j, (memF wordAtom ((F j).map π.symm) (fun _ => codeBits y)).valᶜ) =
-        inXRO H γ (τ.map π) (codeBits (y.map π)) ⊓
-          ⨅ j, (memF wordAtom (F j) (fun _ => codeBits (y.map π))).valᶜ := by
-      rw [roMap_inf, c.inXRO_map, c.codeBits_map, roMap_iInf]
-      congr 1
-      refine iInf_congr fun j => ?_
-      rw [roMap_compl, c.roMap_memF]
-      simp only [c.codeBits_map, CCode.map_map_symm]
-    rw [← key]
-    exact (c.forcedOne_map _ q).2 hforce
-
-theorem Included_map_of (c : Ctx H (cliqueVal H) π γ γ)
-    (hpred : ∀ n ∈ nodesBelow H γ, (π.toEquiv n).pred = π.toEquiv '' n.pred) {τ : TypeData}
-    (hτ : Included H γ τ) : Included H γ (τ.map π) := by
-  obtain ⟨hs, hinj, hrange, hdc, htab, h4⟩ := hτ
-  refine ⟨hs.map π, π.toEquiv.injective.comp hinj, ?_, ?_, ?_, Cond4_map_of c h4⟩
-  · rw [TypeData.range_map, c.hα.image_subset_nodesBelow_iff]
-    exact hrange
-  · rw [TypeData.range_map]
-    exact hdc.image fun n hn => hpred n (hrange hn)
-  · rintro _ ⟨x, hx, rfl⟩
-    obtain ⟨h1, h2, h3, h5⟩ := htab x hx
-    rw [TypeData.range_map]
-    refine ⟨(c.hα.Cset_map x.1).2 h1, ?_, ?_, ?_⟩
-    · show (x.1.map π).nodes ⊆ _
-      rw [Cond.nodes_map]
-      exact Set.image_mono h2
-    · show (x.2.1.map π).supp ⊆ _
-      rw [Word.supp_map]
-      exact Set.image_mono h3
-    · show (x.2.2.map π).nodes ⊆ _
-      rw [PCode.nodes_map]
-      exact Set.image_mono h5
-
-end Types
-
-/-! ## One layer -/
-
-section Layer
+section Stage
 
 variable {ξ : Th}
-
-theorem layerNodes_map_of (hS : IsShape π) (hH : HInv H π ξ) (hcv : CvInv π (cliqueVal H) ξ)
-    (hpred : ∀ n ∈ nodesBelow H ξ, (π.toEquiv n).pred = π.toEquiv '' n.pred)
-    (htype : ∀ t ∈ layerNodes H ξ, typeOf (π.toEquiv t) = (typeOf t).map (TypeData.map π))
-    {n : Node} (hn : n ∈ layerNodes H ξ) : π.toEquiv n ∈ layerNodes H ξ := by
-  have ht := htype n hn
-  unfold layerNodes at hn ⊢
-  split_ifs at hn ⊢ with h0 hT hR
-  · obtain ⟨i, rfl⟩ := hn
-    exact ⟨π.coh i, π.map_cohen i⟩
-  · obtain ⟨j, i, τ, rfl, hj, hinc⟩ := hn
-    obtain ⟨j', i', h'⟩ := hS.parent ξ j i
-    rw [h'] at ht ⊢
-    rw [typeOf_parent, typeOf_parent, hj] at ht
-    exact ⟨j', i', τ.map π, rfl, ht, Included_map_of ⟨hS, hH, hH, hcv⟩ hpred hinc⟩
-  · obtain ⟨γ, j, i, k, rfl, hγT, hγξ, hpar⟩ := hn
-    obtain ⟨j', i', k', h1, h2⟩ := hS.rnode γ j i k
-    rw [h2]
-    refine ⟨γ, j', i', k', rfl, hγT, hγξ, ?_⟩
-    rw [← h1]
-    exact (hH.nodes γ (Th.coe_lt_coe.2 (hγξ ▸ Th.lt_succ γ)) _).2 hpar
-  · exact hn.elim
 
 theorem buildLayer_legal_map_of (hS : IsShape π) (hH : HInv H π ξ)
     (hcv : CvInv π (cliqueVal H) ξ)
     (hD : ∀ n ∈ layerNodes H ξ, π.toEquiv n ∈ layerNodes H ξ)
-    (htype : ∀ t ∈ layerNodes H ξ, typeOf (π.toEquiv t) = (typeOf t).map (TypeData.map π))
-    {x : LDatum} {p : Cond} (hp : p ∈ (buildLayer H ξ).legal x) :
+    (hpred : ∀ t ∈ layerNodes H ξ, (π.toEquiv t).pred = π.toEquiv '' t.pred)
+    {x : Datum} {p : Cond} (hp : p ∈ (buildLayer H ξ).legal x) :
     p.map π ∈ (buildLayer H ξ).legal (x.map π) := by
   rw [buildLayer_legal] at hp ⊢
-  split_ifs at hp ⊢ with hT hR
-  · exact tLegal_map_of ⟨hS, hH, hH, hcv⟩ hD htype hp
-  · exact rLegal_map_of hH hD hp
+  split_ifs at hp ⊢ with h0
   · obtain ⟨hC, rfl⟩ := hp
-    exact ⟨(hH.Cset_map p).2 hC, LDatum.empty_map π⟩
+    exact ⟨(hH.Cset_map p).2 hC, Datum.empty_map π⟩
+  · exact posLegal_map_of ⟨hS, hH, hH, hcv⟩ hD hpred hp
 
 theorem buildLayer_le_map_of (hS : IsShape π) (hH : HInv H π ξ)
-    (hcv : CvInv π (cliqueVal H) ξ) {x' x : LDatum} {p : Cond}
+    (hcv : CvInv π (cliqueVal H) ξ) {x' x : Datum} {p : Cond}
+    (hpred : ∀ t ∈ x.listed, (π.toEquiv t).pred = π.toEquiv '' t.pred)
     (hp : p ∈ (buildLayer H ξ).le x' x) :
     p.map π ∈ (buildLayer H ξ).le (x'.map π) (x.map π) := by
   rw [buildLayer_le] at hp ⊢
-  split_ifs at hp ⊢ with hT hR
-  · exact tLe_map_of ⟨hS, hH, hH, hcv⟩ hp
-  · exact rLe_map_of hS hH hp
+  split_ifs at hp ⊢ with h0
   · exact (hH.Cset_map p).2 hp
+  · exact posLe_map_of ⟨hS, hH, hH, hcv⟩ hpred hp
 
-end Layer
+end Stage
 
 /-! ## The clique valuation -/
 
@@ -687,8 +579,8 @@ theorem cliqueRO_map {cv : Th → Word → Set (Cond × Word)} {ρ : Th}
     roMap c.ptMap (cliqueRO H cv ρ w) = cliqueRO H cv ρ (w.map π) := by
   unfold cliqueRO
   conv_rhs => rw [← π.toEquiv.iInf_comp]
-  simp only [roMap_iInf, roMap_inf, roMap_meets, roMap_adjF, c.inAAtom_image, c.filledAtom_image,
-    c.slotBits_map, Word.map_fin, Equiv.symm_apply_apply, c.shape.layer, c.shape.par]
+  simp only [roMap_iInf, roMap_inf, roMap_meets, roMap_adjF, c.filledAtom_image,
+    c.slotBits_map, Word.map_fin, Equiv.symm_apply_apply, c.shape.layer]
 
 theorem cliqueVal_map (hS : IsShape π) (ρ : Th) :
     HInv H π (ρ.succ : WithTop Th) → ∀ w p v,
@@ -697,8 +589,10 @@ theorem cliqueVal_map (hS : IsShape π) (ρ : Th) :
   | ind ρ ih =>
     intro hH w p v
     rw [cliqueVal_eq, cliqueVal_eq]
-    by_cases hR : ρ.IsR
-    · rw [if_pos hR, if_pos hR]
+    by_cases h0 : ρ.IsZero
+    · rw [ite_eq_left h0, ite_eq_left h0]
+      simp
+    · rw [ite_eq_right h0, ite_eq_right h0]
       have hcv : CvInv π (cliqueVal H) ρ := by
         intro ρ' _ hρ' w' p' v'
         have hlt : ρ' < ρ := Th.coe_lt_coe.1 hρ'
@@ -707,8 +601,6 @@ theorem cliqueVal_map (hS : IsShape π) (ρ : Th) :
         ⟨hS, hH, hH.mono (Th.coe_le_coe.2 (Th.lt_succ ρ).le), hcv⟩
       rw [← cliqueRO_map c w]
       exact c.mem_val_image_roMap _ p v
-    · rw [if_neg hR, if_neg hR]
-      simp
 
 /-- The clique valuation of an invariant history is invariant. -/
 theorem cvInv_cliqueVal (hS : IsShape π) {β : WithTop Th} (hH : HInv H π β) :

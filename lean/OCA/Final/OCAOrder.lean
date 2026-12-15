@@ -2,7 +2,7 @@ import OCA.Final.System
 import OCA.Codes.Forcing
 
 /-!
-# The order-theoretic core of the reduction of PROOF.md §1, in `RO ℙ`
+# The order-theoretic core of the reduction of Observation 2.1, in `RO ℙ`
 
 Everything here is about Boolean values in `RO ℙ` only (no names, no formulas).  For a dense
 linear order `R` without endpoints on `ω` and Dedekind cuts `L` of `(ω, R)` (all given by Boolean
@@ -292,7 +292,7 @@ theorem sep_le_adj (hR : IsDLO c₀ R) (hPG : IsPG c₀ R PG) {Lx Ly : ℕ → R
 
 /-- **Disjointness.**  `x ∈ (a, b)`, `y ∈ (c, d)`, `b ≤ c` and equal cuts is impossible. -/
 theorem iv_disjoint (hR : IsDLO c₀ R) {Lx Ly : ℕ → RO PP}
-    (hx : IsCut c₀ R Lx) (hy : IsCut c₀ R Ly) (a b c d : ℕ) :
+    (_hx : IsCut c₀ R Lx) (hy : IsCut c₀ R Ly) (a b c d : ℕ) :
     c₀ ⊓ Iv R Lx a b ⊓ Iv R Ly c d ⊓ ivLe R b c ⊓ (⨅ k, (Lx k ⇔ Ly k)) = ⊥ := by
   refine eq_bot_iff_forall_not_forces.2 fun p hp => ?_
   obtain ⟨hp, heq⟩ := forces_inf.1 hp
@@ -321,7 +321,7 @@ theorem iv_mono_right (hR : IsDLO c₀ R) {L : ℕ → RO PP} (a b b' : ℕ) :
   exact oc_iSup_intro e (forces_inf.2 ⟨he1, oc_trans_lt_le hR (h0.mono hq) he2 (hle.mono hq)⟩)
 
 /-- Shrinking the left end of an interval. -/
-theorem iv_mono_left (hR : IsDLO c₀ R) {L : ℕ → RO PP} (hL : IsCut c₀ R L) (c c' d : ℕ) :
+theorem iv_mono_left (_hR : IsDLO c₀ R) {L : ℕ → RO PP} (hL : IsCut c₀ R L) (c c' d : ℕ) :
     c₀ ⊓ Iv R L c' d ⊓ ivLe R c c' ≤ Iv R L c d := by
   refine le_iff_forall_forces.2 fun p hp => ?_
   obtain ⟨hp, hle⟩ := forces_inf.1 hp

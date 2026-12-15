@@ -14,7 +14,7 @@ noncomputable section
 
 open BF
 
-variable {P : Type} [Preorder P] {W W' : Type} (atom : W' → Set P) (f : W → W')
+variable {P : Type} {W W' : Type} (atom : W' → Set P) (f : W → W')
 
 @[simp] theorem ColorCode.map_dim (f : W → W') : ∀ F : ColorCode W, (F.map f).dim = F.dim
   | .tree _ _ => rfl
@@ -24,7 +24,7 @@ variable {P : Type} [Preorder P] {W W' : Type} (atom : W' → Set P) (f : W → 
 theorem PtCode.bits_comp (y : PtCode W) : y.bits (atom ∘ f) = (y.map f).bits atom := by
   funext n b
   ext x
-  simp only [PtCode.bits, PtCode.map, Set.mem_iUnion, Set.mem_setOf_eq, Set.mem_image,
+  simp only [PtCode.bits, PtCode.map, Set.mem_iUnion, Set.mem_ofPred_eq, Set.mem_image,
     Function.comp, Prod.exists, Prod.mk.injEq, exists_prop]
   constructor
   · rintro ⟨w, hw, hx⟩
@@ -38,7 +38,7 @@ theorem anyIn_comp (S : Set W) : anyIn (atom ∘ f) S = anyIn atom (f '' S) := b
 theorem image_slice (s : Stem) (T : Set (Stem × W)) :
     f '' {w | (s, w) ∈ T} = {w' | (s, w') ∈ (fun e : Stem × W => (e.1, f e.2)) '' T} := by
   ext w'
-  simp only [Set.mem_image, Set.mem_setOf_eq, Prod.exists, Prod.mk.injEq]
+  simp only [Set.mem_image, Set.mem_ofPred_eq, Prod.exists, Prod.mk.injEq]
   constructor
   · rintro ⟨w, hw, rfl⟩
     exact ⟨s, w, hw, rfl, rfl⟩
@@ -70,7 +70,7 @@ theorem meetsF_comp : ∀ F : ColorCode W, meetsF (atom ∘ f) F = meetsF atom (
     simp only [meetsF, ColorCode.map, rawTreeMeetsF_comp]
   | .dop F e σ' τ' => by
     funext σ
-    simp only [meetsF, ColorCode.map, meetsF_comp F, ColorCode.map_dim]
+    simp only [meetsF, ColorCode.map, meetsF_comp F]
   | .sec F e y => by
     funext σ
     simp only [meetsF, ColorCode.map, meetsF_comp F, ColorCode.map_dim, PtCode.bits_comp]

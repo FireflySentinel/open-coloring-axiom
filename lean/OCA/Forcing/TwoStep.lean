@@ -4,22 +4,22 @@ import OCA.Codes.Forcing
 /-!
 # Two-step iterations `C * Ṡ` whose second step is given by ground words
 
-PROOF.md uses throughout two-step forcings `C * Ṡ` with `C` a countably closed preparation forcing
-and `Ṡ` a forcing made of ground finite words `w`, legal when a condition of `C` forces it:
-`C_α * S_β`, `B * K` of (7), `C_θ * S_θ` of §7.  Here this is abstracted:
+At stages of the iteration the second forcing consists of ground words. The first forcing
+decides whether a given word is legal. This framework covers both the preparation followed
+by the finite support iteration (§3) and the clique products over a suborder (§§4–6).
 
 * `C` is a preorder, `W` a preorder of words with a largest element `⊤`, and
   `legal : W → RO C` satisfies `legal ⊤ = ⊤` (`TwoStep.LegalData`; no monotonicity is assumed; `TwoStep.Data` adds it);
 * `L.Cond` is the concrete two-step preorder of pairs `(p, w)` with `p ⊩ legal w`, ordered
-  coordinatewise (PROOF.md §2.5, §7 「使用具体对 `(p,s)` 的稠密表示，`p` 迫使 `s` 为合法字」);
+  coordinatewise.
 * `L.compat v w = ⨆ u ≤ v, w, legal u` is compatibility in `Ṡ`, and
   `L.ICCC` says that `Ṡ` is ccc in the `C` extension: every name of an antichain of `Ṡ` is
   countable.
 
 The concrete two-step preorders of the construction (`C_α * S_β`, `PG`, `PP`, `B * K`) are
 connected through `TwoStep.PairRep L P` (`P` represents `C * Ṡ` by pairs); `R.ForcesAt p s φ` is
-"`(p, s) ⊩ φ`".  Results (interfaces for Lemmas 2, 4, 7 and §7; (b)–(d) are stated for any
-`PairRep`, and for `L.Cond` through `LegalData.condRep`):
+the assertion `(p, s) ⊩ φ`. The results for `PairRep` specialize to `L.Cond` via
+`LegalData.condRep`.
 
 * (a) `emb_complete`: `p ↦ (p, ⊤)` is a complete embedding of `C` into `L.Cond`;
 * (b) `PairRep.exists_good`, `PairRep.exists_good_seq`, `LegalData.exists_countable_predense`: for `C` countably closed and `Ṡ` ccc in the
@@ -32,7 +32,7 @@ connected through `TwoStep.PairRep L P` (`P` represents `C * Ṡ` by pairs); `R.
 * (e) `exists_compat_of_uncountable`, `exists_compat_pair`: an uncountable family of conditions of
   `Ṡ` in the `C` extension has two compatible members;
 * `ccc_preserved`: a countably closed forcing preserves the ccc of ground preorders (the ground
-  `ω₁`-recursion of Lemma 2, `cccSeq`);
+  `ω₁`-recursion `cccSeq`);
 * `PairRep.countable_proj`: a countable set of the `C * Ṡ` extension has a countable set of
   possible members in the `C` extension.
 -/
@@ -46,7 +46,7 @@ noncomputable section
 namespace TwoStep
 
 /-- The data of a two-step iteration `C * Ṡ`: legality of the ground words as values in `RO C`.
-No monotonicity of `legal` is assumed (word legality in PROOF.md is not monotone: dropping a
+No monotonicity of `legal` is assumed (dropping a
 Cohen string can make a word illegal). -/
 structure LegalData (C : Type u) [Preorder C] (W : Type u) [Preorder W] [OrderTop W] where
   /-- `⟦w ∈ Ṡ⟧` -/
@@ -54,7 +54,7 @@ structure LegalData (C : Type u) [Preorder C] (W : Type u) [Preorder W] [OrderTo
   /-- the largest word is legal -/
   legal_top : legal ⊤ = ⊤
 
-/-- `LegalData` with monotone legality (used by `OCA/Sec4.lean`; no result here needs
+/-- `LegalData` with monotone legality (used by `OCA/Pair/Basic.lean`; no result here needs
 `legal_mono`, everything is stated for `LegalData`). -/
 structure Data (C : Type u) [Preorder C] (W : Type u) [Preorder W] [OrderTop W]
     extends LegalData C W where
@@ -90,9 +90,7 @@ instance : Nonempty W := ⟨⊤⟩
 /-- `p ↦ (p, ⊤)`. -/
 def emb (p : C) : L.Cond := ⟨p, ⊤, by rw [L.legal_top]; exact forces_top p⟩
 
-/-- (a) `p ↦ (p, ⊤)` is a complete embedding of `C` into `C * Ṡ` (PROOF.md §2.5「每个初段都是完备
-子序」; 约定 2：「`p ⊩_C (1_S ⊩ φ)` 写成 `(p, ∅) ⊩ φ`」, via `CompleteEmb.lift`,
-`CompleteEmb.interior`). -/
+/-- (a) `p ↦ (p, ⊤)` is a complete embedding of `C` into `C * Ṡ`. -/
 theorem emb_complete : CompleteEmb L.emb where
   mono _ _ h := ⟨h, le_rfl⟩
   incompat a b hab := by
@@ -127,8 +125,7 @@ theorem Anti.mono {p' p'' : C} {Q : Set W} (h : L.Anti p' Q) (hp : p'' ≤ p') :
 
 /-! ### (e) Two compatible members of an uncountable family -/
 
-/-- (e) In the `C` extension, an uncountable subset of `Ṡ` has two distinct compatible members
-(PROOF.md 引理 4：「由 ccc 取两个相容的」). -/
+/-- (e) In the `C` extension, an uncountable subset of `Ṡ` has two distinct compatible members. -/
 theorem exists_compat_of_uncountable (h : L.ICCC) (A : SName W C) :
     SName.subset A L.legal ⊓ SName.uncountable A ≤
       ⨆ (v : W) (w : W) (_ : v ≠ w), A v ⊓ A w ⊓ L.compat v w := by
@@ -145,8 +142,7 @@ theorem exists_compat_of_uncountable (h : L.ICCC) (A : SName W C) :
   exact ((forces_inf.2 ⟨hs.mono hq, ha⟩).of_le (h A)).not_compl (hu.mono hq)
 
 /-- (e), indexed form: an uncountable set `J` of indices whose members `i` carry names `a i` of
-legal words has two distinct members whose words are compatible
-(PROOF.md 引理 4：「递归选 `ω₁` 个……仍余不可数多个。由 ccc 取两个相容的」). -/
+legal words has two distinct members whose words are compatible. -/
 theorem exists_compat_pair (h : L.ICCC) {I : Type u} [Nonempty I] (J : SName I C)
     (a : I → EName W C) :
     SName.uncountable J ⊓ (⨅ i, J i ⇨ ⨆ w, (a i).val w ⊓ L.legal w) ≤
@@ -210,7 +206,7 @@ theorem exists_compat_pair (h : L.ICCC) {I : Type u} [Nonempty I] (J : SName I C
 
 end LegalData
 
-/-- (e) for `Data` (as used in `OCA/Sec4.lean`). -/
+/-- (e) for `Data` (as used in `OCA/Pair/Basic.lean`). -/
 theorem Data.exists_compat_of_uncountable (L : Data C W) (h : L.ICCC) (A : SName W C) :
     SName.subset A L.legal ⊓ SName.uncountable A ≤
       ⨆ (v : W) (w : W) (_ : v ≠ w), A v ⊓ A w ⊓ L.compat v w :=
@@ -222,8 +218,8 @@ The two-step preorders of the construction (`C_α * S_β` of `Stage.lean`, `PG`,
 consist of concrete pairs.  `PairRep L P` says that the preorder `P` represents `C * Ṡ`: each element
 is a pair `(c x, w x)` with `c x ⊩ legal (w x)`, the order is coordinatewise, and every pair
 `(p, s)` with `p ⊩ legal s` has a representative whose first coordinate is below `p` and whose word
-is `s`.  `R.ForcesAt p s φ` is "`(p, s) ⊩ φ`" (every representative below `(p, s)` forces `φ`);
-"`(p, ∅) ⊩ φ`" of 约定 2 is `R.ForcesAt p ⊤ φ`. -/
+is `s`.  `R.ForcesAt p s φ` is "`(p, s) ⊩ φ`" (every representative below `(p, s)` forces `φ`).
+The assertion `(p, ∅) ⊩ φ` is `R.ForcesAt p ⊤ φ`. -/
 
 /-- `P` represents `C * Ṡ` as concrete pairs. -/
 structure PairRep (L : LegalData C W) (P : Type u) [Preorder P] where
@@ -295,9 +291,7 @@ theorem Good.below {s : W} {D : Set P} {p' : C} {Q : Set W} (h : R.Good s D p' Q
 
 /-- (b) For `C` countably closed and `Ṡ` ccc in the `C` extension: given `(p, s)` and a set `D`
 dense below `(p, s)`, there are `p' ≤ p` and a countable set `Q` of words such that the pairs
-`(p', w)`, `w ∈ Q`, are below `s` and below members of `D`, and are predense below `(p', s)`
-(PROOF.md §2.1「`S[J]` 为 ccc 时，它的任意实数名字都可用这样的可数码表示，只须逐位取决定值的极大反链。
-可数闭的 `C` 不增加这种地面字的可数序列」; 引理 4 后「对一个可数集名字的枚举逐项取决定反链」).
+`(p', w)`, `w ∈ Q`, are below `s` and below members of `D`, and are predense below `(p', s)`.
 The maximal antichain is the greedy family `greedyW`, countable by `ICCC`, decided by
 `decide_countable_exact`. -/
 theorem exists_good_anti (hcc : CountablyClosed C) (hccc : L.ICCC) (p : C) (s : W) (D : Set P)
@@ -390,7 +384,7 @@ theorem exists_good (hcc : CountablyClosed C) (hccc : L.ICCC) (p : C) (s : W) (D
 
 /-- Distinct members of an antichain clause give incompatible pairs. -/
 theorem not_compat_of_anti {p' : C} {Q : Set W} (h : L.Anti p' Q) {v w : W} (hv : v ∈ Q)
-    (hw : w ∈ Q) (hvw : v ≠ w) {x y : P} (hx : R.c x ≤ p') (hxv : R.w x ≤ v) (hy : R.c y ≤ p')
+    (hw : w ∈ Q) (hvw : v ≠ w) {x y : P} (hx : R.c x ≤ p') (hxv : R.w x ≤ v) (_hy : R.c y ≤ p')
     (hyw : R.w y ≤ w) : ¬ Compat x y := by
   rintro ⟨z, hzx, hzy⟩
   have hc : R.c z ⊩ L.compat v w :=
@@ -450,8 +444,7 @@ theorem exists_good_seq (hcc : CountablyClosed C) (hccc : L.ICCC) (p : C) (s : W
 /-! ### (d) `ω₁` is preserved -/
 
 /-- (d) Countably many names of elements of a linear order in which countable sets are bounded
-(e.g. `ω₁`) are bounded below some `(p', s)` (PROOF.md：「`C_θ` 可数闭……保持 `ω₁`」「`S_θ` 为 ccc，
-亦保持」; 引理 2：「只要 `ω₁` 保持不变」; §5.5「`ω₁` 保持正则」). -/
+(e.g. `ω₁`) are bounded below some `(p', s)`. -/
 theorem exists_bound {O : Type u} [LinearOrder O]
     (hO : ∀ S : Set O, S.Countable → ∃ β, ∀ ξ ∈ S, ξ < β) (hcc : CountablyClosed C)
     (hccc : L.ICCC) (f : ℕ → EName O P) (p : C) (s : W) :
@@ -473,7 +466,7 @@ theorem exists_bound {O : Type u} [LinearOrder O]
 
 include R in
 /-- `ω₁` is preserved, set form: a countable set of elements of `O` (countable sets bounded) is
-bounded (PROOF.md 引理 2：「只要 `ω₁` 保持不变」). -/
+bounded. -/
 theorem countable_bounded {O : Type u} [LinearOrder O]
     (hO : ∀ S : Set O, S.Countable → ∃ β, ∀ ξ ∈ S, ξ < β) (hcc : CountablyClosed C)
     (hccc : L.ICCC) (B : SName O P) :
@@ -502,8 +495,7 @@ theorem countable_bounded {O : Type u} [LinearOrder O]
 /-! ### Countable sets of the two-step extension are covered in the `C` extension -/
 
 /-- A countable set of the `C * Ṡ` extension: its possible members (projected to `C`) form a
-countable set of the `C` extension (PROOF.md 引理 4 后「`B` 为 ccc，对一个可数集名字的枚举逐项取决定反链
-即可」; 引理 2：「该闭集有一个 `V[H_γ]` 中的 `S_γ` 码」). -/
+countable set of the `C` extension. -/
 theorem countable_proj (hcc : CountablyClosed C) (hccc : L.ICCC) {X : Type u} [Nonempty X]
     (B : SName X P) (q : C) (h : R.ForcesAt q ⊤ (SName.countable B)) :
     q ⊩ SName.countable (fun x => R.proj (B x)) := by
@@ -540,7 +532,7 @@ theorem countable_proj (hcc : CountablyClosed C) (hccc : L.ICCC) {X : Type u} [N
 
 /-- Boolean values of the two-step extension are decided by countable sets of words: below some
 `(p', s)` each `φ n` holds exactly when the generic of `Ṡ` meets a ground countable set `U n` of
-words legal below `p'` (PROOF.md §2.1「只须逐位取决定值的极大反链」; 引理 5 的「带真值极大反链」). -/
+words legal below `p'`. -/
 theorem exists_decide_code (hcc : CountablyClosed C) (hccc : L.ICCC) (φ : ℕ → RO P) (p : C)
     (s : W) :
     ∃ p' ≤ p, ∃ U : ℕ → Set W, (∀ n, (U n).Countable ∧ ∀ w ∈ U n, p' ⊩ L.legal w ∧ w ≤ s) ∧
@@ -739,9 +731,7 @@ theorem cccSeq_spec (hcc : CountablyClosed P) (A : SName Q P) (q : P)
     hspec3.2 η hη⟩⟩
 
 /-- A countably closed forcing preserves the countable chain condition of ground preorders: in its
-extension every antichain of a ground ccc preorder is countable (PROOF.md 引理 2：「可数闭强迫保持
-已有偏序的 ccc。否则递归 `ω₁` 步，每一可数极限取下界，逐项决定一列不可数反链，便在原偏序中得到不可数
-反链」). -/
+extension every antichain of a ground ccc preorder is countable. -/
 theorem ccc_preserved (hcc : CountablyClosed P) (hQ : CCC Q) (A : SName Q P) :
     (⨅ (a : Q) (b : Q) (_ : a ≠ b), (A a ⊓ A b ⇨ RO.ofProp (¬ Compat a b))) ≤
       SName.countable A := by
@@ -900,9 +890,7 @@ def bitIdx (j : ℕ) : Fin 3 := if j = 0 then 0 else 1
 /-- (c) Real names have countable codes: a name of a point of `Z = 3^ω` given by its bit values
 `b n v` (for each `n` a partition of unity indexed by `Fin 3`) is, below some `(p', s)` under any
 `(p, s)`, forced to equal the point read from a countable point code with words legal below `p'`,
-whose atoms are `w ↦ {x | w x ≤ w}` (PROOF.md §2.1「`S[J]` 为 ccc 时，它的任意实数名字都可用这样的
-可数码表示，只须逐位取决定值的极大反链。可数闭的 `C` 不增加这种地面字的可数序列」; §7「末扩张的每个点都有
-这样的地面点码，由 `S_θ` 的 ccc 和 `C_θ` 的可数闭性得到」). -/
+whose atoms are `w ↦ {x | w x ≤ w}`. -/
 theorem PairRep.exists_code (hcc : CountablyClosed C) (hccc : L.ICCC) (b : ℕ → Fin 3 → RO P)
     (hdisj : ∀ n v v', v ≠ v' → b n v ⊓ b n v' = ⊥) (hcov : ∀ n, ⨆ v, b n v = ⊤) (p : C)
     (s : W) :
@@ -975,8 +963,7 @@ theorem PairRep.exists_code (hcc : CountablyClosed C) (hccc : L.ICCC) (b : ℕ �
   · exact forces_himp.2 fun z' hz' hf => (hequiv n v z' (hBl z z' hz' ⟨hz, hzs⟩)).1 hf
 
 /-- (c) for bit names `yb : Bits P`: below some `(p', s)` under any `(p, s)`, `yb` is forced to
-equal a countable point code whose words are legal below `p'` (引理 7：「有一个 `S[I]` 点码 `x`」;
-§7「末扩张的每个点都有这样的地面点码」). -/
+equal a countable point code whose words are legal below `p'`. -/
 theorem PairRep.exists_code_bits (hcc : CountablyClosed C) (hccc : L.ICCC) (yb : Bits P) (p : C)
     (s : W) :
     ∃ p' ≤ p, ∃ y : PtCode W, y.Ctbl ∧ (∀ e ∈ y.entries, p' ⊩ L.legal e.2.2 ∧ e.2.2 ≤ s) ∧

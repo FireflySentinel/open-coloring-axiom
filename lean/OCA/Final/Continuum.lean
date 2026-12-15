@@ -1,15 +1,15 @@
 import OCA.Final.Basics
 import OCA.Final.ChainCond
 import OCA.Final.Cohen
-import OCA.Final.TwoStepFinal
+import OCA.One.Names
 
 /-!
-# `2^ℵ₀ > ℵ₂` in the final model (PROOF.md §7, last paragraph)
+# `2^ℵ₀ > ℵ₂` in the final model (proof of Theorem 1.2, last paragraph)
 
 Witnesses for `ω ≺ x ≺ y ≺ 𝒫(ω)`: `x = ω₁` and `y = θ` (check names of the ground ordinals).
 
 * `ω ↪ ω₁ ↪ θ`: graphs of the ground inclusions;
-* `θ ↪ 𝒫(ω)`: `ξ ↦ c_{{ξ}}`, the Cohen reals of the layer `0` at the nodes `cohen {ξ}`, which are
+* `θ ↪ 𝒫(ω)`: `ξ ↦ c_{{ξ}}`, the Cohen reals of the stage `0` at the nodes `cohen {ξ}`, which are
   pairwise distinct;
 * no injection `ω₁ → ω`: `ω₁` is preserved;
 * no injection `θ → ω₁` and no injection `𝒫(ω) → θ`: from an injection one gets Boolean values
@@ -30,26 +30,6 @@ noncomputable section
 
 namespace Cont
 
-/-! ## `ω₁` is preserved -/
-
-/-- There is no injection of an uncountable ground set into `ω`, in Boolean-value form. -/
-theorem omega1_values {K : Type} (hK : ¬ (Set.univ : Set K).Countable) (v : K → ℕ → RO PP)
-    {b : RO PP} (hb : b ≠ ⊥) (htot : ∀ k, b ≤ ⨆ l, v k l)
-    (hinj : ∀ l k k', k ≠ k' → v k l ⊓ v k' l ⊓ b = ⊥) : False := by
-  have hle : #Om1 ≤ #K := by
-    have hK' : ¬ #K ≤ ℵ₀ := by
-      rw [← mk_univ, le_aleph0_iff_set_countable]
-      exact hK
-    rw [Om1.mk_eq]
-    exact not_lt.mp fun h => hK' (Cardinal.lt_aleph_one_iff.mp h)
-  obtain ⟨e⟩ := hle
-  refine omega1_Q (fun _ => ⊤) (fun ξ n => v (e ξ) n) hb ?_ (fun ξ => le_trans inf_le_left (htot _))
-    (fun n ξ ξ' h => hinj n (e ξ) (e ξ') (fun h' => h (e.injective h')))
-  refine le_iInf fun β => ?_
-  obtain ⟨k, hk⟩ := Om1.exists_gt (Set.countable_singleton β)
-  exact le_trans le_top (le_iSup₂_of_le (f := fun (ξ : Om1) (_ : β < ξ) => (⊤ : RO PP)) k
-    (hk β rfl) le_rfl)
-
 /-! ## Ordinals below `o` as a type -/
 
 /-- The ordinal of an element of `o.ToType`. -/
@@ -58,7 +38,7 @@ def toOrd {o : Ordinal.{0}} (ξ : o.ToType) : Ordinal.{0} := (Ordinal.ToType.mk.
 theorem toOrd_lt {o : Ordinal.{0}} (ξ : o.ToType) : toOrd ξ < o := (Ordinal.ToType.mk.symm ξ).2
 
 theorem toOrd_injective {o : Ordinal.{0}} : Function.Injective (toOrd (o := o)) :=
-  fun a b h => Ordinal.ToType.mk.symm.injective (Subtype.ext h)
+  fun _a _b h => Ordinal.ToType.mk.symm.injective (Subtype.ext h)
 
 theorem exists_toOrd {o a : Ordinal.{0}} (h : a < o) : ∃ ξ : o.ToType, toOrd ξ = a :=
   ⟨Ordinal.ToType.mk ⟨a, h⟩, by simp [toOrd]⟩
@@ -184,7 +164,7 @@ theorem no_injection_θ_ω1 (g : sys.Name) (b : PO) :
 def cohenIdx (ξ : θo.ToType) : Dl := ({(ξ : Th)} : Set Th)
 
 theorem cohenIdx_injective : Function.Injective cohenIdx :=
-  fun a b h => Set.singleton_eq_singleton_iff.mp h
+  fun _a _b h => Set.singleton_eq_singleton_iff.mp h
 
 /-- No injection of `𝒫(ω)` into `θ`. -/
 theorem no_injection_P_θ {P : sys.Name} {b : PO} (hP : PowF b P omegaN) (g : sys.Name) :
@@ -208,12 +188,12 @@ theorem no_injection_P_θ {P : sys.Name} {b : PO} (hP : PowF b P omegaN) (g : sy
 theorem forces_inj_ω_ω1 (p : PO) :
     sys.Forces ![gGraph (Ordinal.omega0.toZFSet) id, omegaN, ordN ω1o] p
       (SetLanguage.injection 0 1 2) :=
-  forces_injection_gGraph (fun a ha => Ordinal.toZFSet_subset_toZFSet_iff.mpr omega0_le_ω1o ha)
+  forces_injection_gGraph (fun _a ha => Ordinal.toZFSet_subset_toZFSet_iff.mpr omega0_le_ω1o ha)
     (fun _ _ _ _ h => h) p
 
 theorem forces_inj_ω1_θ (p : PO) :
     sys.Forces ![gGraph ω1o.toZFSet id, ordN ω1o, ordN θo] p (SetLanguage.injection 0 1 2) :=
-  forces_injection_gGraph (fun a ha => Ordinal.toZFSet_subset_toZFSet_iff.mpr ω1o_le_θo ha)
+  forces_injection_gGraph (fun _a ha => Ordinal.toZFSet_subset_toZFSet_iff.mpr ω1o_le_θo ha)
     (fun _ _ _ _ h => h) p
 
 /-- `ξ ↦ c_{cohenIdx ξ}`. -/

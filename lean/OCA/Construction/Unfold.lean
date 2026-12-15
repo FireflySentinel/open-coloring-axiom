@@ -1,14 +1,15 @@
 import OCA.Construction.Stage
 
 /-!
-# Unfolding the recursion of PROOF.md §2
+# Unfolding the recursion of §3
 
-The layers `spec ξ` are defined by well-founded recursion: `spec ξ` is `buildLayer` applied to the
+The stages `spec ξ` are defined by well-founded recursion: `spec ξ` is `buildLayer` applied to the
 history truncated below `ξ`.  This file proves that every derived object (`nodesBelow`, `Cset`,
-`Rle`, `inS`, `cliqueVal`, the two-step preorders `PT`, and `buildLayer` itself) at a layer only
-depends on the layers below it, and deduces the unfolding `spec ξ = buildLayer spec ξ` together
-with explicit descriptions of `(spec ξ).nodes`, `(spec ξ).legal` and `(spec ξ).le` according to the
-kind of the layer (Cohen, `T`, `R`, trivial).
+`Rle`, `inS`, `cliqueVal`, the two-step preorders `PT`, `posLegal`, `posRules`, `posLe` and
+`buildLayer` itself) at a stage only depends on the stages below it, and deduces the unfolding
+`spec ξ = buildLayer spec ξ` together with explicit descriptions of `(spec ξ).nodes`,
+`(spec ξ).legal` and `(spec ξ).le` at stage `0` and at the positive stages, and of the clique
+valuation `cliqueVal spec`.
 
 The objects `CT H α` and `PT H cv α β` are types depending on the history `H`; two histories that
 agree below `α` give order-isomorphic (not equal) types.  Locality of the forcing statements is
@@ -20,11 +21,9 @@ namespace OCA
 
 open Classical
 
-set_option linter.unusedSectionVars false
-
 noncomputable section
 
-/-! ## Layers -/
+/-! ## Stages -/
 
 namespace Th
 
@@ -71,65 +70,30 @@ theorem zero_le (ξ : Th) : Th.zero ≤ ξ := by
   rw [← rank_le_rank, rank_zero]
   exact _root_.zero_le
 
-theorem not_isT_zero : ¬ Th.zero.IsT := by
-  intro h
-  have : Order.IsSuccLimit (0 : Ordinal.{0}) := by
-    have h' := h
-    unfold Th.IsT at h'
-    rwa [rank_zero] at h'
-  exact Order.not_isSuccLimit_bot this
-
-theorem not_isT_succ (γ : Th) : ¬ γ.succ.IsT := by
-  intro h
-  unfold Th.IsT at h
-  rw [rank_succ] at h
-  exact Order.not_isSuccLimit_succ _ h
-
 theorem succ_ne_zero (γ : Th) : γ.succ ≠ Th.zero := by
   intro h
   have := congrArg Th.rank h
   rw [rank_succ, rank_zero] at this
   exact Order.succ_ne_bot _ this
 
-theorem not_isR_zero : ¬ Th.zero.IsR := by
-  rintro ⟨γ, -, h⟩
-  exact succ_ne_zero γ h.symm
+/-- Stage `0` is the Cohen stage. -/
+theorem isZero_zero : Th.zero.IsZero := rfl
 
-theorem not_isR_of_isT {ξ : Th} (h : ξ.IsT) : ¬ ξ.IsR := by
-  rintro ⟨γ, -, rfl⟩
-  exact not_isT_succ γ h
+theorem isZero_iff {ξ : Th} : ξ.IsZero ↔ ξ = Th.zero := Iff.rfl
 
-theorem not_isT_of_isR {ξ : Th} (h : ξ.IsR) : ¬ ξ.IsT := fun h' => not_isR_of_isT h' h
+/-- Successor stages are positive. -/
+theorem not_isZero_succ (γ : Th) : ¬ γ.succ.IsZero := succ_ne_zero γ
 
-theorem ne_zero_of_isT {ξ : Th} (h : ξ.IsT) : ξ ≠ Th.zero := by
-  rintro rfl
-  exact not_isT_zero h
+/-- A positive stage lies above stage `0`. -/
+theorem zero_lt_of_not_isZero {ξ : Th} (h : ¬ ξ.IsZero) : Th.zero < ξ :=
+  lt_of_le_of_ne (zero_le ξ) (Ne.symm h)
 
-theorem ne_zero_of_isR {ξ : Th} (h : ξ.IsR) : ξ ≠ Th.zero := by
-  rintro rfl
-  exact not_isR_zero h
-
-theorem isR_succ {γ : Th} (h : γ.IsT) : γ.succ.IsR := ⟨γ, h, rfl⟩
-
-/-- The predecessor of the `R` layer `γ + 1` is `γ`. -/
-theorem pred_succ {γ : Th} (h : γ.IsT) : Th.pred γ.succ = γ := by
-  unfold Th.pred
-  rw [dite_eq_left (isR_succ h)]
-  have hc := Classical.choose_spec (isR_succ h)
-  exact (succ_injective hc.2).symm
-
-theorem isT_pred {ρ : Th} (h : ρ.IsR) : (Th.pred ρ).IsT := by
-  obtain ⟨γ, hγ, rfl⟩ := h
-  rw [pred_succ hγ]
-  exact hγ
-
-theorem succ_pred {ρ : Th} (h : ρ.IsR) : (Th.pred ρ).succ = ρ := by
-  obtain ⟨γ, hγ, rfl⟩ := h
-  rw [pred_succ hγ]
-
-theorem pred_lt {ρ : Th} (h : ρ.IsR) : Th.pred ρ < ρ := by
-  conv_rhs => rw [← succ_pred h]
-  exact lt_succ _
+/-- Stages above another stage are positive. -/
+theorem not_isZero_of_lt {η ξ : Th} (h : η < ξ) : ¬ ξ.IsZero := by
+  intro h0
+  rw [isZero_iff] at h0
+  subst h0
+  exact absurd (zero_le η) (not_le.2 h)
 
 /-- Coercion to `WithTop`. -/
 theorem coe_lt_coe {η ξ : Th} : (η : WithTop Th) < ξ ↔ η < ξ := WithTop.coe_lt_coe
@@ -149,40 +113,33 @@ theorem succ_le_of_coe_lt {ρ : Th} {β : WithTop Th} (h : (ρ : WithTop Th) < �
 
 end Th
 
-/-! ## Nodes of a layer -/
+/-! ## Nodes of a stage -/
 
-/-- The nodes computed at the layer `ξ` lie at the layer `ξ`. -/
+/-- The nodes computed at the stage `ξ` lie at the stage `ξ`. -/
 theorem mem_layerNodes_layer {H : Th → LayerSpec} {ξ : Th} {n : Node}
     (h : n ∈ layerNodes H ξ) : n.layer = ξ := by
   unfold layerNodes at h
-  split_ifs at h with h0 hT hR
+  split_ifs at h with h0
   · obtain ⟨i, rfl⟩ := h
     exact h0.symm
-  · obtain ⟨j, i, τ, rfl, -⟩ := h
+  · obtain ⟨j, i, rfl, -⟩ := h
     rfl
-  · obtain ⟨γ, j, i, k, rfl, -, hγ, -⟩ := h
-    exact hγ
-  · exact h.elim
 
 /-- `D(ξ)` as computed by `buildLayer`. -/
 theorem buildLayer_nodes (H : Th → LayerSpec) (ξ : Th) :
     (buildLayer H ξ).nodes = layerNodes H ξ := rfl
 
-/-- Legality at the layer `ξ` as computed by `buildLayer`, by kind of layer. -/
-theorem buildLayer_legal (H : Th → LayerSpec) (ξ : Th) (x : LDatum) :
+/-- Legality at the stage `ξ` as computed by `buildLayer`. -/
+theorem buildLayer_legal (H : Th → LayerSpec) (ξ : Th) (x : Datum) :
     (buildLayer H ξ).legal x =
-      if ξ.IsT then tLegal H ξ (layerNodes H ξ) x
-      else if ξ.IsR then rLegal H ξ (layerNodes H ξ) x
-      else {p | p ∈ Cset H ξ ∧ x = LDatum.empty} := rfl
+      if ξ.IsZero then {p | p ∈ Cset H ξ ∧ x = Datum.empty}
+      else posLegal H ξ (layerNodes H ξ) x := rfl
 
-/-- The strengthening relation at the layer `ξ` as computed by `buildLayer`, by kind of layer. -/
-theorem buildLayer_le (H : Th → LayerSpec) (ξ : Th) (x' x : LDatum) :
-    (buildLayer H ξ).le x' x =
-      if ξ.IsT then tLe H ξ x' x
-      else if ξ.IsR then rLe H ξ x' x
-      else Cset H ξ := rfl
+/-- The strengthening relation at the stage `ξ` as computed by `buildLayer`. -/
+theorem buildLayer_le (H : Th → LayerSpec) (ξ : Th) (x' x : Datum) :
+    (buildLayer H ξ).le x' x = if ξ.IsZero then Cset H ξ else posLe H ξ x' x := rfl
 
-/-- Extensionality of the data of a layer. -/
+/-- Extensionality of the data of a stage. -/
 theorem LayerSpec.ext' {s t : LayerSpec} (h1 : s.nodes = t.nodes) (h2 : s.legal = t.legal)
     (h3 : s.le = t.le) : s = t := by
   cases s
@@ -327,6 +284,7 @@ theorem val_bmap (e : P ≃o P') (φ : BForm P) : (bmap e φ).val = roMap e φ.v
 
 section Codes
 
+omit [Preorder P] [Preorder P']
 variable (f : P → P')
 
 theorem bmap_top : bmap f (BF.top : BForm P) = BF.top := by
@@ -441,7 +399,7 @@ end Codes
 
 end Transport
 
-/-! ## Locality: the objects computed at `α` only depend on the layers below `α` -/
+/-! ## Locality: the objects computed at `α` only depend on the stages below `α` -/
 
 section Locality
 
@@ -460,7 +418,7 @@ theorem Agree.refl (H : Th → LayerSpec) (α : WithTop Th) : Agree H H α := fu
 theorem Agree.mono {α β : WithTop Th} (h : Agree H H' α) (hβ : β ≤ α) : Agree H H' β :=
   fun η hη => h η (lt_of_lt_of_le hη hβ)
 
-/-- `D_{<α}` only depends on the layers below `α`. -/
+/-- `D_{<α}` only depends on the stages below `α`. -/
 theorem nodesBelow_congr {α : WithTop Th} (h : Agree H H' α) :
     nodesBelow H α = nodesBelow H' α := by
   ext n
@@ -470,18 +428,18 @@ theorem nodesBelow_congr {α : WithTop Th} (h : Agree H H' α) :
   · rintro ⟨η, hη, hn⟩
     exact ⟨η, hη, by rw [h η hη]; exact hn⟩
 
-/-- The conditions of `C_α` only depend on the layers below `α`. -/
+/-- The conditions of `C_α` only depend on the stages below `α`. -/
 theorem Cset_congr {α : WithTop Th} (h : Agree H H' α) : Cset H α = Cset H' α := by
   ext p
   simp only [Cset, Set.mem_ofPred_eq]
   refine and_congr_right fun _ => and_congr_right fun _ => forall_congr' fun η => ?_
   exact imp_congr_right fun hη => by rw [h η hη]
 
-/-- Membership in `C_α` only depends on the layers below `α`. -/
+/-- Membership in `C_α` only depends on the stages below `α`. -/
 theorem mem_Cset_congr {α : WithTop Th} (h : Agree H H' α) {p : Cond} :
     p ∈ Cset H α ↔ p ∈ Cset H' α := by rw [Cset_congr h]
 
-/-- The order relation of `C_α` only depends on the layers below `α`. -/
+/-- The order relation of `C_α` only depends on the stages below `α`. -/
 theorem Rle_congr {α : WithTop Th} (h : Agree H H' α) (p q : Cond) :
     Rle H α p q ↔ Rle H' α p q := by
   unfold Rle
@@ -491,7 +449,7 @@ theorem Rle_congr {α : WithTop Th} (h : Agree H H' α) (p q : Cond) :
 theorem CT.le_def {α : WithTop Th} {a b : CT H α} :
     a ≤ b ↔ Relation.ReflTransGen (fun a b : CT H α => Rle H α a.val b.val) a b := Iff.rfl
 
-/-- The order of `C_α` only depends on the layers below `α`. -/
+/-- The order of `C_α` only depends on the stages below `α`. -/
 theorem ct_le_congr {α : WithTop Th} (h : Agree H H' α) {p q : Cond} (hp : p ∈ Cset H α)
     (hq : q ∈ Cset H α) (hp' : p ∈ Cset H' α) (hq' : q ∈ Cset H' α) :
     (⟨p, hp⟩ : CT H α) ≤ ⟨q, hq⟩ ↔ (⟨p, hp'⟩ : CT H' α) ≤ ⟨q, hq'⟩ := by
@@ -520,7 +478,7 @@ def ctIso {α : WithTop Th} (h : Agree H H' α) : CT H α ≃o CT H' α where
 @[simp] theorem ctIso_symm_val {α : WithTop Th} (h : Agree H H' α) (a : CT H' α) :
     ((ctIso h).symm a).val = a.val := rfl
 
-/-- The order of `C_α` on raw conditions only depends on the layers below `α`. -/
+/-- The order of `C_α` on raw conditions only depends on the stages below `α`. -/
 theorem CLe_congr {α : WithTop Th} (h : Agree H H' α) (p q : Cond) :
     CLe H α p q ↔ CLe H' α p q := by
   constructor
@@ -531,10 +489,10 @@ theorem CLe_congr {α : WithTop Th} (h : Agree H H' α) (p q : Cond) :
     have hq0 := (mem_Cset_congr h).2 hq
     exact ⟨hp0, hq0, (ct_le_congr h hp0 hq0 hp hq).2 hpq⟩
 
-/-- Word legality only depends on the layers below `β` and on the clique valuation at the `R`
-layers below `β`. -/
+/-- Word legality only depends on the stages below `β` and on the clique valuation at the positive
+stages below `β`. -/
 theorem inSWith_congr {cv cv' : Th → Word → Set (Cond × Word)} {β : WithTop Th}
-    (h : Agree H H' β) (hcv : ∀ ρ : Th, ρ.IsR → (ρ : WithTop Th) < β → cv ρ = cv' ρ)
+    (h : Agree H H' β) (hcv : ∀ ρ : Th, ¬ ρ.IsZero → (ρ : WithTop Th) < β → cv ρ = cv' ρ)
     (w : Word) : inSWith H cv β w = inSWith H' cv' β w := by
   ext p
   simp only [inSWith, Set.mem_ofPred_eq, nodesBelow_congr h]
@@ -543,10 +501,11 @@ theorem inSWith_congr {cv cv' : Th → Word → Set (Cond × Word)} {β : WithTo
   refine imp_congr_right fun hR => imp_congr_right fun hρ => ?_
   rw [hcv ρ hR hρ]
 
-/-- The pairs of `C_α * S_β` only depend on the layers below `α` and `β` and on the clique valuation below `β`. -/
+/-- The pairs of `C_α * S_β` only depend on the stages below `α` and `β` and on the clique
+valuation below `β`. -/
 theorem PSet_congr {cv cv' : Th → Word → Set (Cond × Word)} {α β : WithTop Th}
     (hα : Agree H H' α) (hβ : Agree H H' β)
-    (hcv : ∀ ρ : Th, ρ.IsR → (ρ : WithTop Th) < β → cv ρ = cv' ρ) :
+    (hcv : ∀ ρ : Th, ¬ ρ.IsZero → (ρ : WithTop Th) < β → cv ρ = cv' ρ) :
     PSet H cv α β = PSet H' cv' α β := by
   ext x
   simp only [PSet, Set.mem_ofPred_eq, Cset_congr hα, inSWith_congr hβ hcv]
@@ -555,7 +514,7 @@ section PtIso
 
 variable {cv cv' : Th → Word → Set (Cond × Word)} {α β : WithTop Th}
   (hα : Agree H H' α) (hβ : Agree H H' β)
-  (hcv : ∀ ρ : Th, ρ.IsR → (ρ : WithTop Th) < β → cv ρ = cv' ρ)
+  (hcv : ∀ ρ : Th, ¬ ρ.IsZero → (ρ : WithTop Th) < β → cv ρ = cv' ρ)
 
 /-- `C_α * S_β` computed from two histories agreeing below `α` and `β`: the identity on pairs. -/
 def ptIso : PT H cv α β ≃o PT H' cv' α β where
@@ -593,20 +552,15 @@ theorem image_ptIso_setOf (Q : Cond × Word → Prop) :
   ext x
   exact CLe_congr hα _ _
 
-@[simp] theorem image_inAAtom (ρ : Th) (r : Node) (ξ : Om1) :
-    ptIso hα hβ hcv '' (inAAtom ρ r ξ) = inAAtom ρ r ξ :=
-  image_ptIso_setOf hα hβ hcv
-    (fun v => r ∈ (v.1 ρ).r.nodes ∧ ξ < (v.1 ρ).r.height ∧ (v.1 ρ).r.str r ξ = true)
-
 @[simp] theorem image_filledAtom (γ : Th) (t : Node) (ξ : Om1) :
     ptIso hα hβ hcv '' (filledAtom γ t ξ) = filledAtom γ t ξ :=
-  image_ptIso_setOf hα hβ hcv (fun v => (v.1 γ).t.stem t ξ ≠ none)
+  image_ptIso_setOf hα hβ hcv (fun v => (v.1 γ).seq t ξ ≠ none)
 
 @[simp] theorem mapBits_slotBits (γ : Th) (t : Node) (ξ : Om1) :
     mapBits (ptIso hα hβ hcv) (slotBits γ t ξ) = slotBits γ t ξ := by
   funext n b
   exact image_ptIso_setOf hα hβ hcv
-    (fun v => ∃ y : PCode, (v.1 γ).t.stem t ξ = some y ∧ ∃ w, (n, b, w) ∈ y.entries ∧ v.2 ≤ w)
+    (fun v => ∃ y : PCode, (v.1 γ).seq t ξ = some y ∧ ∃ w, (n, b, w) ∈ y.entries ∧ v.2 ≤ w)
 
 @[simp] theorem mapBits_codeBits (y : PCode) :
     mapBits (ptIso hα hβ hcv) (codeBits y) = codeBits y := by
@@ -632,34 +586,34 @@ end PtIso
 /-- The pairs `C_{ρ+1} * S_ρ` for two histories agreeing below `ρ + 1`. -/
 abbrev ptIsoR {cv cv' : Th → Word → Set (Cond × Word)} {ρ : Th}
     (h : Agree H H' (ρ.succ : WithTop Th))
-    (hcv : ∀ ρ' : Th, ρ'.IsR → (ρ' : WithTop Th) < ρ → cv ρ' = cv' ρ') :
+    (hcv : ∀ ρ' : Th, ¬ ρ'.IsZero → (ρ' : WithTop Th) < ρ → cv ρ' = cv' ρ') :
     PT H cv (ρ.succ : WithTop Th) (ρ : WithTop Th) ≃o PT H' cv' (ρ.succ : WithTop Th) ρ :=
   ptIso h (h.mono (le_of_lt (Th.coe_lt_coe.2 (Th.lt_succ ρ)))) hcv
 
-/-- The clique statement at the `R` layer `ρ` transported along `ptIsoR` (PROOF.md §2.4: it only uses the layers up to `ρ`). -/
+/-- The clique statement (4) at the stage `ρ` transported along `ptIsoR`: it only uses the
+stages up to `ρ`. -/
 theorem roMap_cliqueRO {cv cv' : Th → Word → Set (Cond × Word)} {ρ : Th}
     (h : Agree H H' (ρ.succ : WithTop Th))
-    (hcv : ∀ ρ' : Th, ρ'.IsR → (ρ' : WithTop Th) < ρ → cv ρ' = cv' ρ') (w : Word) :
+    (hcv : ∀ ρ' : Th, ¬ ρ'.IsZero → (ρ' : WithTop Th) < ρ → cv ρ' = cv' ρ') (w : Word) :
     roMap (ptIsoR h hcv) (cliqueRO H cv ρ w) = cliqueRO H' cv' ρ w := by
-  simp only [cliqueRO, roMap_iInf, roMap_inf, ← val_bmap, bmap_meets, bmap_adjF, image_inAAtom,
+  simp only [cliqueRO, roMap_iInf, roMap_inf, ← val_bmap, bmap_meets, bmap_adjF,
     image_filledAtom, mapBits_slotBits]
 
-/-- The pairs forcing the clique statement at `ρ` only depend on the layers up to `ρ`. -/
+/-- The pairs forcing the clique statement at `ρ` only depend on the stages up to `ρ`. -/
 theorem cliqueSet_congr {cv cv' : Th → Word → Set (Cond × Word)} {ρ : Th}
     (h : Agree H H' (ρ.succ : WithTop Th))
-    (hcv : ∀ ρ' : Th, ρ'.IsR → (ρ' : WithTop Th) < ρ → cv ρ' = cv' ρ') (w : Word) :
+    (hcv : ∀ ρ' : Th, ¬ ρ'.IsZero → (ρ' : WithTop Th) < ρ → cv ρ' = cv' ρ') (w : Word) :
     PT.val '' (cliqueRO H cv ρ w).carrier = PT.val '' (cliqueRO H' cv' ρ w).carrier := by
   rw [← roMap_cliqueRO h hcv w, image_val_roMap]
 
 /-- The recursion equation of the clique valuation. -/
 theorem cliqueVal_fix (H : Th → LayerSpec) (ρ : Th) :
-    cliqueVal H ρ = fun w => if ρ.IsR then
-      PT.val '' (cliqueRO H (fun ρ' => if ρ' < ρ then cliqueVal H ρ' else fun _ => ∅) ρ w).carrier
-    else Set.univ := by
+    cliqueVal H ρ = fun w => if ρ.IsZero then Set.univ else
+      PT.val '' (cliqueRO H (fun ρ' => if ρ' < ρ then cliqueVal H ρ' else fun _ => ∅) ρ w).carrier := by
   unfold cliqueVal
   exact WellFounded.fix_eq _ _ _
 
-/-- The clique valuation at `ρ` only depends on the layers up to `ρ`. -/
+/-- The clique valuation at `ρ` only depends on the stages up to `ρ`. -/
 theorem cliqueVal_congr : ∀ ρ : Th, Agree H H' (ρ.succ : WithTop Th) →
     cliqueVal H ρ = cliqueVal H' ρ := by
   intro ρ
@@ -668,25 +622,30 @@ theorem cliqueVal_congr : ∀ ρ : Th, Agree H H' (ρ.succ : WithTop Th) →
     intro h
     rw [cliqueVal_fix H ρ, cliqueVal_fix H' ρ]
     funext w
-    split_ifs with hR
+    split_ifs with h0
+    · rfl
     · refine cliqueSet_congr h (fun ρ' _ hρ' => ?_) w
       have hlt := Th.coe_lt_coe.1 hρ'
       simp only [ite_eq_left hlt]
       exact ih ρ' hlt (h.mono (Th.coe_le_coe.2 (Th.succ_le_succ_iff.2 hlt.le)))
-    · rfl
 
 /-- The unfolding of the clique valuation. -/
 theorem cliqueVal_eq (H : Th → LayerSpec) (ρ : Th) (w : Word) :
     cliqueVal H ρ w =
-      if ρ.IsR then PT.val '' (cliqueRO H (cliqueVal H) ρ w).carrier else Set.univ := by
+      if ρ.IsZero then Set.univ else PT.val '' (cliqueRO H (cliqueVal H) ρ w).carrier := by
   rw [cliqueVal_fix H ρ]
   beta_reduce
-  split_ifs with hR
+  split_ifs with h0
+  · rfl
   · refine cliqueSet_congr (Agree.refl H _) (fun ρ' _ hρ' => ?_) w
     simp only [ite_eq_left (Th.coe_lt_coe.1 hρ')]
-  · rfl
 
-/-- `p ⊩ w ∈ S_β` only depends on the layers below `β`. -/
+/-- At a positive stage the clique valuation is given by `cliqueRO`. -/
+theorem cliqueVal_pos (H : Th → LayerSpec) {ρ : Th} (h0 : ¬ ρ.IsZero) (w : Word) :
+    cliqueVal H ρ w = PT.val '' (cliqueRO H (cliqueVal H) ρ w).carrier := by
+  rw [cliqueVal_eq, ite_eq_right h0]
+
+/-- `p ⊩ w ∈ S_β` only depends on the stages below `β`. -/
 theorem inS_congr {β : WithTop Th} (h : Agree H H' β) (w : Word) : inS H β w = inS H' β w :=
   inSWith_congr h (fun ρ _ hρ => cliqueVal_congr ρ (h.mono (Th.succ_le_of_coe_lt hρ))) w
 
@@ -698,7 +657,7 @@ abbrev ptmIso {α β : WithTop Th} (hα : Agree H H' α) (hβ : Agree H H' β) :
 /-- `P_γ` for two histories agreeing below `γ`. -/
 abbrev pgIso {γ : Th} (h : Agree H H' (γ : WithTop Th)) : PG H γ ≃o PG H' γ := ptmIso h h
 
-/-- `p ⊩_{C_γ} (1_{S_γ} ⊩ φ)` only depends on the layers below `γ`. -/
+/-- `p ⊩_{C_γ} (1_{S_γ} ⊩ φ)` only depends on the stages below `γ`. -/
 theorem forcedOne_congr {γ : Th} (h : Agree H H' (γ : WithTop Th)) (φ : RO (PG H γ)) :
     forcedOne H γ φ = forcedOne H' γ (roMap (pgIso h) φ) := by
   ext p
@@ -727,119 +686,61 @@ theorem roMap_forcedOneRO {γ : Th} (h : Agree H H' (γ : WithTop Th)) (φ : RO 
     rw [forcedOne_congr h]
     exact hp
 
-/-- `[x ∈ X(𝒳)]` (formula (3)) only depends on the layers below `γ`. -/
-theorem roMap_inXRO {γ : Th} (h : Agree H H' (γ : WithTop Th)) (τ : TypeData) (y : PCode) :
-    roMap (pgIso h) (inXRO H γ τ (codeBits y)) = inXRO H' γ τ (codeBits y) := by
-  simp only [inXRO, roMap_iSup, roMap_inf, ← val_bmap, bmap_meets, bmap_eqF, image_condAtom,
-    image_wordAtom, mapBits_codeBits]
+/-- `[x ∈ F]` for a point tuple of codes only depends on the stages below `γ`. -/
+theorem roMap_memF_codes {γ : Th} (h : Agree H H' (γ : WithTop Th)) (F : CCode) (y : ℕ → PCode) :
+    roMap (pgIso h) (memF wordAtom F (fun i => codeBits (y i))).val =
+      (memF wordAtom F (fun i => codeBits (y i))).val := by
+  rw [← val_bmap, bmap_memF]
+  simp only [image_wordAtom, mapBits_codeBits]
 
-/-- `[x ∈ X_t]` only depends on the layers below `γ`. -/
-theorem roMap_inXtRO {γ : Th} (h : Agree H H' (γ : WithTop Th)) (t : Node) (y : PCode) :
-    roMap (pgIso h) (inXtRO H γ t (codeBits y)) = inXtRO H' γ t (codeBits y) := by
-  unfold inXtRO
-  split
-  · exact roMap_inXRO h _ y
-  · exact roMap_bot _
+/-- `p ⊩_{C_γ} (1_{S_γ} ⊩ y ∉ F)` only depends on the stages below `γ`. -/
+theorem forcedOne_notMemF_congr {γ : Th} (h : Agree H H' (γ : WithTop Th)) (F : CCode)
+    (y : ℕ → PCode) :
+    forcedOne H γ (memF wordAtom F (fun i => codeBits (y i))).valᶜ =
+      forcedOne H' γ (memF wordAtom F (fun i => codeBits (y i))).valᶜ := by
+  rw [forcedOne_congr h, roMap_compl, roMap_memF_codes h]
 
-/-- `p ⊩ (1 ⊩ y ∈ X_t)` only depends on the layers below `γ`. -/
-theorem forcedOne_inXtRO_congr {γ : Th} (h : Agree H H' (γ : WithTop Th)) (t : Node)
-    (y : PCode) :
-    forcedOne H γ (inXtRO H γ t (codeBits y)) = forcedOne H' γ (inXtRO H' γ t (codeBits y)) := by
-  rw [forcedOne_congr h, roMap_inXtRO h]
+/-- Rule (ii) of §3.2 (formula (2)) only depends on the stages below `γ`. -/
+theorem roMap_posRules {γ : Th} (h : Agree H H' (γ : WithTop Th)) (x' x : Datum) :
+    roMap (ctIso h) (posRules H γ x' x) = posRules H' γ x' x := by
+  simp only [posRules, roMap_iInf, roMap_forcedOneRO h, roMap_compl, roMap_memF_codes h]
 
-/-- The forcing statement in condition (4) only depends on the layers below `γ`. -/
-theorem forcedOne_cond4_congr {γ : Th} (h : Agree H H' (γ : WithTop Th)) (τ : TypeData)
-    (F : ℕ → CCode) (y : PCode) :
-    forcedOne H γ (inXRO H γ τ (codeBits y) ⊓
-        ⨅ j, (memF wordAtom (F j) (fun _ => codeBits y)).valᶜ) =
-      forcedOne H' γ (inXRO H' γ τ (codeBits y) ⊓
-        ⨅ j, (memF wordAtom (F j) (fun _ => codeBits y)).valᶜ) := by
-  rw [forcedOne_congr h]
-  congr 1
-  simp only [roMap_inf, roMap_inXRO, roMap_iInf, roMap_compl, ← val_bmap, bmap_memF,
-    image_wordAtom, mapBits_codeBits]
-
-/-- Condition (4) of PROOF.md §2.2 only depends on the layers below `γ` (「定义 (4) 仅涉及严格较早的强迫」). -/
-theorem Cond4_congr {γ : Th} (h : Agree H H' (γ : WithTop Th)) (τ : TypeData) :
-    Cond4 H γ τ ↔ Cond4 H' γ τ := by
-  unfold Cond4
-  simp only [nodesBelow_congr h, Cset_congr h, CLe_congr h, forcedOne_cond4_congr h]
-
-/-- Whether a type is included at the `T` layer `γ` only depends on the layers below `γ`. -/
-theorem Included_congr {γ : Th} (h : Agree H H' (γ : WithTop Th)) (τ : TypeData) :
-    Included H γ τ ↔ Included H' γ τ := by
-  unfold Included
-  simp only [nodesBelow_congr h, Cset_congr h, Cond4_congr h]
-
-/-- The rules 1 and 2 of PROOF.md §2.3 only depend on the layers below `γ`. -/
-theorem roMap_tRules {γ : Th} (h : Agree H H' (γ : WithTop Th)) (x' x : TData) :
-    roMap (ctIso h) (tRules H γ x' x) = tRules H' γ x' x := by
-  simp only [tRules, roMap_iInf, roMap_inf, roMap_iSup, roMap_forcedOneRO h, roMap_compl,
-    ← val_bmap, bmap_memF, bmap_eqColorF, image_wordAtom, mapBits_codeBits]
-
-/-- Legality at a `T` layer only depends on the layers below it. -/
-theorem tLegal_congr {γ : Th} (h : Agree H H' (γ : WithTop Th)) (D : Set Node) (x : LDatum) :
-    tLegal H γ D x = tLegal H' γ D x := by
+/-- Legality at a positive stage only depends on the stages below it. -/
+theorem posLegal_congr {γ : Th} (h : Agree H H' (γ : WithTop Th)) (D : Set Node) (x : Datum) :
+    posLegal H γ D x = posLegal H' γ D x := by
   ext p
-  simp only [tLegal, Set.mem_ofPred_eq, Cset_congr h, nodesBelow_congr h,
-    forcedOne_inXtRO_congr h]
+  simp only [posLegal, Set.mem_ofPred_eq, Cset_congr h, nodesBelow_congr h]
 
-/-- The strengthening relation of a `T` layer only depends on the layers below it. -/
-theorem tLe_congr {γ : Th} (h : Agree H H' (γ : WithTop Th)) (x' x : LDatum) :
-    tLe H γ x' x = tLe H' γ x' x := by
+/-- The strengthening relation at a positive stage only depends on the stages below it. -/
+theorem posLe_congr {γ : Th} (h : Agree H H' (γ : WithTop Th)) (x' x : Datum) :
+    posLe H γ x' x = posLe H' γ x' x := by
   ext p
   constructor
-  · rintro ⟨hp, h1, h2, h3, h4, h5⟩
-    refine ⟨(mem_Cset_congr h).1 hp, h1, h2, h3, h4, ?_⟩
-    rw [← roMap_tRules h]
-    exact (forces_roMap_apply (ctIso h) _ ⟨p, hp⟩).2 h5
-  · rintro ⟨hp, h1, h2, h3, h4, h5⟩
+  · rintro ⟨hp, h1, h2, h3, h4, h5, h6⟩
+    refine ⟨(mem_Cset_congr h).1 hp, h1, h2, h3, h4, h5, ?_⟩
+    rw [← roMap_posRules h]
+    exact (forces_roMap_apply (ctIso h) _ ⟨p, hp⟩).2 h6
+  · rintro ⟨hp, h1, h2, h3, h4, h5, h6⟩
     have hp0 := (mem_Cset_congr h).2 hp
-    refine ⟨hp0, h1, h2, h3, h4, ?_⟩
-    rw [← roMap_tRules h] at h5
-    exact (forces_roMap_apply (ctIso h) _ ⟨p, hp0⟩).1 h5
+    refine ⟨hp0, h1, h2, h3, h4, h5, ?_⟩
+    rw [← roMap_posRules h] at h6
+    exact (forces_roMap_apply (ctIso h) _ ⟨p, hp0⟩).1 h6
 
-/-- Legality at an `R` layer only depends on the layers below it. -/
-theorem rLegal_congr {ξ : Th} (h : Agree H H' (ξ : WithTop Th)) (D : Set Node) (x : LDatum) :
-    rLegal H ξ D x = rLegal H' ξ D x := by
-  ext p
-  simp only [rLegal, Set.mem_ofPred_eq, Cset_congr h]
-
-/-- The strengthening relation of an `R` layer only depends on the layers below it. -/
-theorem rLe_congr {ξ : Th} (h : Agree H H' (ξ : WithTop Th)) (x' x : LDatum) :
-    rLe H ξ x' x = rLe H' ξ x' x := by
-  ext p
-  simp only [rLe, Set.mem_ofPred_eq, Cset_congr h]
-
-/-- `D(ξ)` only depends on the layers below `ξ`. -/
+/-- `D(ξ)` only depends on the stages below `ξ`. -/
 theorem layerNodes_congr {ξ : Th} (h : Agree H H' (ξ : WithTop Th)) :
     layerNodes H ξ = layerNodes H' ξ := by
   unfold layerNodes
-  split_ifs with h0 hT hR
-  · rfl
-  · ext n
-    simp only [Set.mem_ofPred_eq, Included_congr h]
-  · ext n
-    simp only [Set.mem_ofPred_eq]
-    constructor
-    · rintro ⟨γ, j, i, k, rfl, hγ, hs, hm⟩
-      have hlt : (γ : WithTop Th) < ξ := by rw [← hs]; exact Th.coe_lt_coe.2 (Th.lt_succ γ)
-      exact ⟨γ, j, i, k, rfl, hγ, hs, by rw [← h γ hlt]; exact hm⟩
-    · rintro ⟨γ, j, i, k, rfl, hγ, hs, hm⟩
-      have hlt : (γ : WithTop Th) < ξ := by rw [← hs]; exact Th.coe_lt_coe.2 (Th.lt_succ γ)
-      exact ⟨γ, j, i, k, rfl, hγ, hs, by rw [h γ hlt]; exact hm⟩
-  · rfl
+  rw [nodesBelow_congr h]
 
-/-- `buildLayer H ξ` only depends on the layers of `H` below `ξ`. -/
+/-- `buildLayer H ξ` only depends on the stages of `H` below `ξ`. -/
 theorem buildLayer_congr {ξ : Th} (h : Agree H H' (ξ : WithTop Th)) :
     buildLayer H ξ = buildLayer H' ξ := by
   apply LayerSpec.ext'
   · exact layerNodes_congr h
   · funext x
-    rw [buildLayer_legal, buildLayer_legal, layerNodes_congr h, tLegal_congr h, rLegal_congr h,
-      Cset_congr h]
+    rw [buildLayer_legal, buildLayer_legal, layerNodes_congr h, posLegal_congr h, Cset_congr h]
   · funext x' x
-    rw [buildLayer_le, buildLayer_le, tLe_congr h, rLe_congr h, Cset_congr h]
+    rw [buildLayer_le, buildLayer_le, posLe_congr h, Cset_congr h]
 
 end Locality
 
@@ -851,14 +752,14 @@ theorem spec_fix (ξ : Th) :
   unfold spec
   exact WellFounded.fix_eq _ _ _
 
-/-- PROOF.md §2: each layer is computed from the layers below it. -/
+/-- Each stage is computed from the stages below it. -/
 theorem spec_eq (ξ : Th) : spec ξ = buildLayer spec ξ := by
   rw [spec_fix ξ]
   apply buildLayer_congr
   intro η hη
   simp only [ite_eq_left (Th.coe_lt_coe.1 hη)]
 
-/-- A history that agrees with `spec` below `ξ` computes the layer `ξ` of the construction. -/
+/-- A history that agrees with `spec` below `ξ` computes the stage `ξ` of the construction. -/
 theorem buildLayer_eq_spec {H : Th → LayerSpec} {ξ : Th} (h : ∀ η < ξ, H η = spec η) :
     buildLayer H ξ = spec ξ :=
   (buildLayer_congr fun η hη => h η (Th.coe_lt_coe.1 hη)).trans (spec_eq ξ).symm
@@ -873,116 +774,155 @@ theorem spec_nodes (ξ : Th) : (spec ξ).nodes = layerNodes spec ξ := by
   rw [spec_eq ξ]
   rfl
 
-/-- Legality at the layer `ξ` of the construction (PROOF.md §2.3–§2.5), by kind of layer. -/
-theorem spec_legal (ξ : Th) (x : LDatum) :
+/-- Legality at the stage `ξ` of the construction (§3.2): only the empty entry at stage `0`,
+`posLegal` at the positive stages. -/
+theorem spec_legal (ξ : Th) (x : Datum) :
     (spec ξ).legal x =
-      if ξ.IsT then tLegal spec ξ (spec ξ).nodes x
-      else if ξ.IsR then rLegal spec ξ (spec ξ).nodes x
-      else {p | p ∈ Cset spec ξ ∧ x = LDatum.empty} := by
+      if ξ.IsZero then {p | p ∈ Cset spec ξ ∧ x = Datum.empty}
+      else posLegal spec ξ (spec ξ).nodes x := by
   rw [spec_nodes, spec_eq ξ]
   rfl
 
-/-- The strengthening relation at the layer `ξ` of the construction, by kind of layer. -/
-theorem spec_le (ξ : Th) (x' x : LDatum) :
-    (spec ξ).le x' x =
-      if ξ.IsT then tLe spec ξ x' x
-      else if ξ.IsR then rLe spec ξ x' x
-      else Cset spec ξ := by
+/-- The strengthening relation at the stage `ξ` of the construction (§3.2). -/
+theorem spec_le (ξ : Th) (x' x : Datum) :
+    (spec ξ).le x' x = if ξ.IsZero then Cset spec ξ else posLe spec ξ x' x := by
   rw [spec_eq ξ]
   rfl
 
-/-! ### By kind of layer -/
+/-! ### Stage `0` and the positive stages -/
 
-/-- The Cohen layer has the `δ` Cohen nodes. -/
+/-- The Cohen stage has the `δ` Cohen nodes. -/
 theorem spec_nodes_zero : (spec Th.zero).nodes = {n | ∃ i, n = Node.cohen i} := by
   rw [spec_nodes]
   unfold layerNodes
-  rw [ite_eq_left (show Th.zero.IsZero from rfl)]
+  rw [ite_eq_left Th.isZero_zero]
 
-/-- The nodes of a `T` layer: the parent nodes of the included types. -/
-theorem spec_nodes_T {ξ : Th} (hT : ξ.IsT) :
-    (spec ξ).nodes = {n | ∃ j i τ, n = Node.parent ξ j i ∧ typeDec j = some τ ∧
-      Included spec ξ τ} := by
+/-- The nodes of a positive stage `ξ`: the copies `node ξ j i` over the downward closed
+`A ⊆ D_{<ξ}` of size at most `μ` coded by `j`. -/
+theorem spec_nodes_pos {ξ : Th} (h0 : ¬ ξ.IsZero) :
+    (spec ξ).nodes = {n | ∃ j i, n = Node.node ξ j i ∧ j ∈ Set.range predEnc ∧
+      predDec j ⊆ nodesBelow spec ξ ∧ DownClosed (predDec j)} := by
   rw [spec_nodes]
   unfold layerNodes
-  rw [ite_eq_right (show ¬ ξ.IsZero from Th.ne_zero_of_isT hT), ite_eq_left hT]
+  rw [ite_eq_right h0]
 
-/-- The nodes of an `R` layer: the copies of the parent nodes of the preceding `T` layer. -/
-theorem spec_nodes_R {ξ : Th} (hR : ξ.IsR) :
-    (spec ξ).nodes = {n | ∃ γ j i k, n = Node.rnode γ j i k ∧ γ.IsT ∧ γ.succ = ξ ∧
-      Node.parent γ j i ∈ (spec γ).nodes} := by
-  rw [spec_nodes]
-  unfold layerNodes
-  rw [ite_eq_right (show ¬ ξ.IsZero from Th.ne_zero_of_isR hR), ite_eq_right (Th.not_isT_of_isR hR), ite_eq_left hR]
+/-- Membership of a positive-stage node in `D(ξ)`. -/
+theorem node_mem_spec_nodes {ξ γ : Th} {j : Dl} {i : Om1} :
+    Node.node γ j i ∈ (spec ξ).nodes ↔ γ = ξ ∧ ¬ ξ.IsZero ∧ j ∈ Set.range predEnc ∧
+      predDec j ⊆ nodesBelow spec ξ ∧ DownClosed (predDec j) := by
+  by_cases h0 : ξ.IsZero
+  · rw [Th.isZero_iff] at h0
+    subst h0
+    rw [spec_nodes_zero]
+    simp only [Set.mem_ofPred_eq, reduceCtorEq, exists_false, false_iff, not_and]
+    intro _ h
+    exact absurd Th.isZero_zero h
+  · rw [spec_nodes_pos h0]
+    constructor
+    · rintro ⟨j', i', he, hj⟩
+      cases he
+      exact ⟨rfl, h0, hj⟩
+    · rintro ⟨rfl, -, hj⟩
+      exact ⟨j, i, rfl, hj⟩
 
-/-- The nodes of the `R` layer `γ + 1`. -/
-theorem mem_spec_nodes_succ {γ : Th} (hT : γ.IsT) {n : Node} :
-    n ∈ (spec γ.succ).nodes ↔
-      ∃ j i k, n = Node.rnode γ j i k ∧ Node.parent γ j i ∈ (spec γ).nodes := by
-  rw [spec_nodes_R (Th.isR_succ hT)]
-  constructor
-  · rintro ⟨γ', j, i, k, rfl, -, hs, hm⟩
-    obtain rfl := Th.succ_injective hs
-    exact ⟨j, i, k, rfl, hm⟩
-  · rintro ⟨j, i, k, rfl, hm⟩
-    exact ⟨γ, j, i, k, rfl, hT, rfl, hm⟩
+/-- Cohen nodes are exactly the nodes of stage `0`. -/
+theorem cohen_mem_spec_nodes {ξ : Th} {i : Dl} :
+    Node.cohen i ∈ (spec ξ).nodes ↔ ξ.IsZero := by
+  by_cases h0 : ξ.IsZero
+  · refine iff_of_true ?_ h0
+    rw [Th.isZero_iff] at h0
+    subst h0
+    rw [spec_nodes_zero]
+    exact ⟨i, rfl⟩
+  · refine iff_of_false ?_ h0
+    rw [spec_nodes_pos h0]
+    rintro ⟨j, i', he, -⟩
+    cases he
 
-/-- The trivial layers have no nodes. -/
-theorem spec_nodes_triv {ξ : Th} (h0 : ¬ ξ.IsZero) (hT : ¬ ξ.IsT) (hR : ¬ ξ.IsR) :
-    (spec ξ).nodes = ∅ := by
-  rw [spec_nodes]
-  unfold layerNodes
-  rw [ite_eq_right h0, ite_eq_right hT, ite_eq_right hR]
-
-/-- The nodes of the layer `ξ` lie at the layer `ξ`. -/
+/-- The nodes of the stage `ξ` lie at the stage `ξ`. -/
 theorem layer_of_mem_spec_nodes {ξ : Th} {n : Node} (h : n ∈ (spec ξ).nodes) : n.layer = ξ := by
   rw [spec_nodes] at h
   exact mem_layerNodes_layer h
 
-/-- Legality at a `T` layer (PROOF.md §2.3). -/
-theorem spec_legal_T {ξ : Th} (hT : ξ.IsT) (x : LDatum) :
-    (spec ξ).legal x = tLegal spec ξ (spec ξ).nodes x := by
-  rw [spec_legal, ite_eq_left hT]
+/-- `n ∈ D_{<β}` iff the stage of `n` is below `β` and `n ∈ D(stage n)`. -/
+theorem mem_nodesBelow_spec {β : WithTop Th} {n : Node} :
+    n ∈ nodesBelow spec β ↔ (n.layer : WithTop Th) < β ∧ n ∈ (spec n.layer).nodes := by
+  constructor
+  · rintro ⟨η, hη, hn⟩
+    rw [layer_of_mem_spec_nodes hn]
+    exact ⟨hη, hn⟩
+  · rintro ⟨h1, h2⟩
+    exact ⟨_, h1, h2⟩
 
-/-- Legality at an `R` layer (PROOF.md §2.4). -/
-theorem spec_legal_R {ξ : Th} (hR : ξ.IsR) (x : LDatum) :
-    (spec ξ).legal x = rLegal spec ξ (spec ξ).nodes x := by
-  rw [spec_legal, ite_eq_right (Th.not_isT_of_isR hR), ite_eq_left hR]
+/-- The predecessors of a node of `D(ξ)` lie in `D_{<ξ}`. -/
+theorem pred_subset_of_mem_spec_nodes {ξ : Th} {n : Node} (h : n ∈ (spec ξ).nodes) :
+    n.pred ⊆ nodesBelow spec ξ := by
+  cases n with
+  | cohen i =>
+    intro m hm
+    exact absurd hm (Set.notMem_empty m)
+  | node γ j i =>
+    exact (node_mem_spec_nodes.1 h).2.2.2.1
 
-/-- At the Cohen layer and the trivial layers only the empty datum is legal. -/
-theorem spec_legal_triv {ξ : Th} (hT : ¬ ξ.IsT) (hR : ¬ ξ.IsR) (x : LDatum) :
-    (spec ξ).legal x = {p | p ∈ Cset spec ξ ∧ x = LDatum.empty} := by
-  rw [spec_legal, ite_eq_right hT, ite_eq_right hR]
+/-- The predecessors of a node of `D(ξ)` form a downward closed set. -/
+theorem downClosed_pred_of_mem_spec_nodes {ξ : Th} {n : Node} (h : n ∈ (spec ξ).nodes) :
+    DownClosed n.pred := by
+  cases n with
+  | cohen i =>
+    intro m hm
+    exact absurd hm (Set.notMem_empty m)
+  | node γ j i =>
+    exact (node_mem_spec_nodes.1 h).2.2.2.2
 
-/-- The strengthening relation of a `T` layer (PROOF.md §2.3). -/
-theorem spec_le_T {ξ : Th} (hT : ξ.IsT) (x' x : LDatum) :
-    (spec ξ).le x' x = tLe spec ξ x' x := by
-  rw [spec_le, ite_eq_left hT]
+/-- The predecessors of a node of `D(ξ)` form a set of at most `μ` nodes. -/
+theorem mk_pred_le_of_mem_spec_nodes {ξ : Th} {n : Node} (h : n ∈ (spec ξ).nodes) :
+    Cardinal.mk n.pred ≤ μc := by
+  cases n with
+  | cohen i =>
+    show Cardinal.mk (∅ : Set Node) ≤ μc
+    exact (Cardinal.mk_eq_zero _).trans_le zero_le
+  | node γ j i =>
+    obtain ⟨A, hA⟩ := (node_mem_spec_nodes.1 h).2.2.1
+    show Cardinal.mk (predDec j) ≤ μc
+    rw [← hA, predDec_predEnc]
+    exact A.2
 
-/-- The strengthening relation of an `R` layer (PROOF.md §2.4). -/
-theorem spec_le_R {ξ : Th} (hR : ξ.IsR) (x' x : LDatum) :
-    (spec ξ).le x' x = rLe spec ξ x' x := by
-  rw [spec_le, ite_eq_right (Th.not_isT_of_isR hR), ite_eq_left hR]
+/-- `D_{<α}` is downward closed. -/
+theorem downClosed_nodesBelow_spec (α : WithTop Th) : DownClosed (nodesBelow spec α) := by
+  intro n hn m hm
+  obtain ⟨η, hη, hnη⟩ := hn
+  obtain ⟨ζ, hζ, hm'⟩ := pred_subset_of_mem_spec_nodes hnη hm
+  exact ⟨ζ, lt_trans hζ hη, hm'⟩
 
-/-- At the Cohen layer and the trivial layers the strengthening relation only asks that the prefix lies in `C_ξ`. -/
-theorem spec_le_triv {ξ : Th} (hT : ¬ ξ.IsT) (hR : ¬ ξ.IsR) (x' x : LDatum) :
-    (spec ξ).le x' x = Cset spec ξ := by
-  rw [spec_le, ite_eq_right hT, ite_eq_right hR]
+/-- Legality at stage `0`: only the empty entry. -/
+theorem spec_legal_zero (x : Datum) :
+    (spec Th.zero).legal x = {p | p ∈ Cset spec Th.zero ∧ x = Datum.empty} := by
+  rw [spec_legal, ite_eq_left Th.isZero_zero]
 
-/-- The Cohen layer: only the empty datum is legal. -/
-theorem spec_legal_zero (x : LDatum) :
-    (spec Th.zero).legal x = {p | p ∈ Cset spec Th.zero ∧ x = LDatum.empty} :=
-  spec_legal_triv Th.not_isT_zero Th.not_isR_zero x
+/-- Legality at a positive stage (§3.2). -/
+theorem spec_legal_pos {ξ : Th} (h0 : ¬ ξ.IsZero) (x : Datum) :
+    (spec ξ).legal x = posLegal spec ξ (spec ξ).nodes x := by
+  rw [spec_legal, ite_eq_right h0]
 
-/-- The Cohen layer: the strengthening relation only asks that the prefix lies in `C_0`. -/
-theorem spec_le_zero (x' x : LDatum) : (spec Th.zero).le x' x = Cset spec Th.zero :=
-  spec_le_triv Th.not_isT_zero Th.not_isR_zero x' x
+/-- The strengthening relation at stage `0` only asks that the prefix lies in `C_0`. -/
+theorem spec_le_zero (x' x : Datum) : (spec Th.zero).le x' x = Cset spec Th.zero := by
+  rw [spec_le, ite_eq_left Th.isZero_zero]
+
+/-- The strengthening relation at a positive stage (§3.2). -/
+theorem spec_le_pos {ξ : Th} (h0 : ¬ ξ.IsZero) (x' x : Datum) :
+    (spec ξ).le x' x = posLe spec ξ x' x := by
+  rw [spec_le, ite_eq_right h0]
 
 /-- The clique valuation of the construction. -/
 theorem cliqueVal_spec (ρ : Th) (w : Word) :
     cliqueVal spec ρ w =
-      if ρ.IsR then PT.val '' (cliqueRO spec (cliqueVal spec) ρ w).carrier else Set.univ :=
+      if ρ.IsZero then Set.univ else PT.val '' (cliqueRO spec (cliqueVal spec) ρ w).carrier :=
   cliqueVal_eq spec ρ w
+
+/-- The clique valuation of the construction at a positive stage. -/
+theorem cliqueVal_spec_pos {ρ : Th} (h0 : ¬ ρ.IsZero) (w : Word) :
+    cliqueVal spec ρ w = PT.val '' (cliqueRO spec (cliqueVal spec) ρ w).carrier :=
+  cliqueVal_pos spec h0 w
 
 end
 

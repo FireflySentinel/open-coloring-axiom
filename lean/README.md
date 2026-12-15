@@ -1,47 +1,55 @@
-# Lean formalization: OCA is consistent with 2^ℵ₀ > ℵ₂
+# The Open Coloring Axiom and the size of the continuum
 
-This directory contains a complete Lean 4 formalization of the theorem that the Open Coloring Axiom is consistent with `2^ℵ₀ > ℵ₂` relative to ZF.
+The Lean formalization proves that there is a set forcing which forces the Open Coloring Axiom together with `2^ℵ₀ > ℵ₂`. The proof uses a countably closed preparation followed by a ccc forcing.
 
-## Main theorem
+## Statements
+
+[Theorem 1.2](OCA.lean) is a forcing assertion about a single first-order sentence. Here `PO` consists of the nonzero elements of the regular open algebra of the two-step forcing.
+
+```lean
+theorem OCA.main_forcing (p : OCA.PO) :
+    OCA.sys.Forces Fin.elim0 p (OCA.Sent.OCA.conj OCA.Sent.contGtAleph2)
+```
+
+[The consistency theorem](OCA/Main.lean) uses the first-order language with equality and membership.
 
 ```lean
 theorem OCA.main_consistency :
     OAI.PartitionConsistency.Consistent OAI.PartitionConsistency.SetLanguage.ZF →
       OAI.PartitionConsistency.Consistent OCA.finalTheory
-
-def OCA.finalTheory : OAI.PartitionConsistency.Theory :=
-  SetLanguage.ZF ∪ {SetLanguage.AC, OCA.Sent.OCA, OCA.Sent.contGtAleph2}
 ```
 
-`Consistent T` means that there is no finite first-order derivation of a contradiction from `T` in the pure language of `=` and `∈`. `SetLanguage.ZF` is full ZF (all instances of Separation and Replacement) and `SetLanguage.AC` is the axiom of choice.
+The theory `OCA.finalTheory` is ZF with choice and the two [sentences](OCA/Final/Sentences.lean) below. Consistency means the absence of a finite formal derivation of a contradiction.
 
-`#print axioms OCA.main_consistency` gives `[propext, Classical.choice, Quot.sound]`. The development contains no `sorry`, no `axiom` declarations and no `native_decide`.
+* `Sent.OCA` represents the reals by Dedekind cuts of a countable dense linear order without endpoints. For every set of reals and every open graph on it, there is an uncountable clique or a cover by countably many independent sets.
+* `Sent.contGtAleph2` asserts that there are sets `x, y` with `ω ≺ x ≺ y ≺ 𝒫(ω)`, where `a ≺ b` means that `a` injects into `b` and `b` does not inject into `a`.
 
-### The two sentences (`OCA/Final/Sentences.lean`)
+## Proof
 
-* `Sent.contGtAleph2`: there are `x, y` with `ω ≺ x ≺ y ≺ 𝒫(ω)`, where `a ≺ b` means that `a` injects into `b` and `b` does not inject into `a`. In ZFC this is `2^ℵ₀ > ℵ₂`.
-* `Sent.OCA`: for every dense linear order `R` without endpoints on `ω` (so `(ω, R) ≅ (ℚ, <)`), let the reals be the Dedekind cuts of `(ω, R)` with the topology whose basic open sets are the intervals with endpoints in `ω`. For every set `X` of reals and every open `U ⊆ [X]²`, either `X` contains an uncountable `U`-clique (uncountable meaning that it does not inject into `ω`), or `X` is the union of countably many `U`-independent sets.
+The graph on `3^ω` joins two points if some coordinate takes the values 0 and 1 on them. The construction prepares sequences of point names. A positive-stage node `(γ, A, i)` specifies a stage, a set of earlier coordinates and a copy index. A new position is determined by `(A, ξ)`. Writing the same point at index `ξ` in every listed copy over `A` creates just one position, so only unary colors have to be avoided.
 
-## Structure
+| Paper | Lean | Result |
+| --- | --- | --- |
+| §2 | [Space](OCA/Space/Basic.lean), [Codes](OCA/Codes/Eval.lean), [Projection](OCA/Codes/Proj.lean) | Closed independent sets, sections and the projection in (1). |
+| §3 | [Stage](OCA/Construction/Stage.lean), [Layers](OCA/Construction/Layers.lean), [Tail](OCA/Construction/Tail.lean), [Cover](OCA/CCC/Cover.lean) | The preparation, the tail property (3), finite cliques and the covering property (5). |
+| §4 | [Factor](OCA/Factor.lean), [CCC](OCA/CCC.lean), [ThetaCC](OCA/ThetaCC.lean), [Permutations](OCA/Construction/Perm.lean) | Complete suborders, the product decomposition, the two chain conditions and permutations of copies. |
+| §5 | [Pair](OCA/Pair/Basic.lean) | Lemma 5.1 bounds the interval of indices to be omitted. The comparison in (10) transfers the conclusion to a second product. |
+| §6 | [Successor step](OCA/Completion/Succ.lean), [Completion](OCA/Completion.lean) | At a clique stage, fresh copies are blank on the omitted interval. Lemma 6.1 completes a restriction up to a permutation fixing the retained coordinates. |
+| §7 | [Closure](OCA/One/Closure.lean), [Proposition 7.1](OCA/One/Prop.lean), [Cliques](OCA/One/Main.lean) | One family of copies works simultaneously for all the given names. |
+| Theorem 1.2 | [Ground form](OCA/MainGround.lean), [OCA](OCA/Final/OCAForced.lean), [Continuum](OCA/Final/Continuum.lean), [Consistency](OCA/Main.lean) | The dichotomy for the fixed graph implies OCA. The chain conditions and distinct Cohen reals give the strict continuum inequality. |
 
-* `OCA/Forcing`: the regular open algebra of a preorder and the forcing relation; Borel statements and the truth lemma for filters meeting countably many dense sets; names for subsets and elements of ground sets in an extension (countability, Δ-systems, maximal antichains); two-step iterations with a countably closed first step (ccc, codes for real names, preservation of ω₁).
-* `OCA/Space`, `OCA/Codes`, `OCA/Combinatorics`: the space `Z = 3^ω` with the open graph `G`, colors (closed independent sets), the projection operation and sections; point codes and color codes with their Boolean values; the Δ-system lemma.
-* `OCA/Construction`: nodes, words, codes and preparation conditions; the recursion over the layers below `θ` defining `C_α` and `S_α`; transitivity, countable closure and completeness of initial segments; the automorphisms given by permutations of nodes.
-* `OCA/Layers`: properties of the `T` layers (filling slots, side items, the genericity criterion) and of the `R` layers (copies of retained sets, covering of finite cliques).
-* `OCA/Lemma1.lean`, `OCA/Lemma2.lean` with `OCA/L2`, `OCA/Lemma3.lean`: complete suborders and the product decomposition; the countable chain condition of `S_α` in `V[H_α]` and the uncountable cliques; the `θ`-chain condition of `C_θ`.
-* `OCA/Sec4.lean`: projection of closed sets with two conditions (the lemmas on countable forbidden sets and on shrinking retained sets).
-* `OCA/Sec5`: the countable model `M`, the descending sequence meeting its dense sets, the restrictions `h^λ` and their completion (Lemma 6).
-* `OCA/Lemma7.lean` with `OCA/Sec6`: the selection property from uncountable chromatic number of old vertices.
-* `OCA/Sec7` and `OCA/MainGround.lean`: reflection of an arbitrary set of vertices to a layer below `θ` and the ground form of the main theorem.
-* `OCA/Final` and `OCA/Main.lean`: the final forcing `ℙ = C_θ * S_θ` as a forcing over the whole universe, the forcing of ZF, AC, `2^ℵ₀ > ℵ₂` (chain conditions, preservation of ω₁, distinct Cohen reals) and OCA (reduction of an arbitrary open coloring of a set of reals to `Z` and `G`), and the consistency theorem.
+In §7 a table represents a name for a set of vertices by pairs of a condition and a point code. Given a family of tables of size at most the ground-model continuum `μ`, `OCA.One.cliques_for_family` first fixes countably many copies with the same predecessor set. For each table and each condition forcing uncountable chromatic number, some stronger condition forces one of those cliques to meet the named set at unboundedly many indices below `ω₁`. The bound is on the number of tables. Each table may use all the coordinates of the forcing.
 
-`OAI/` contains the files `lean/OAI/SetTheory/PartitionConsistency/Logic/*.lean` and the general forcing files of `lean/OAI/SetTheory/PartitionConsistency/Forcing/` from https://github.com/openai/math (commit d8a83e95f2784780115951f4e26343f0de305676), unchanged: first-order syntax and proofs in the language of set theory, names as sets of pairs, the forcing relation for formulas, symmetric systems, the forcing of ZF and the consistency theorem for forcing interpretations. The final model uses the symmetric system with the trivial group, i.e. the full forcing extension. These files are distributed under the Apache License 2.0 (`LICENSE-OAI`).
+## Building and checking
 
-## Building
-
-Lean `v4.36.0` and Mathlib `v4.36.0` are pinned in `lean-toolchain` and `lakefile.toml`.
+The toolchain and Mathlib are pinned to version 4.36.0. Run the following commands in this directory.
 
 ```sh
 lake exe cache get
 lake build
+lake env lean Check.lean
 ```
+
+[Check.lean](Check.lean) prints the two statements and the axiom dependencies of the main results. The proofs use `propext`, `Classical.choice` and `Quot.sound`.
+
+The [OAI](OAI/SOURCE.md) files come from [OpenAI's PartitionConsistency library](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/SetTheory/PartitionConsistency) under [Apache 2.0](LICENSE-OAI). They supply the first-order calculus and the forcing interpretation. The [system](OCA/Final/System.lean) uses the trivial group, giving the full forcing extension.

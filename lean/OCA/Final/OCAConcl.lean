@@ -1,5 +1,5 @@
 import OCA.Final.OCABits
-import OCA.Sec7.Defs
+import OCA.Construction.Tables
 
 /-!
 # The two alternatives of `OCA` in the final model

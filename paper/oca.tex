@@ -35,11 +35,11 @@
 \maketitle
 
 \begin{abstract}
-Todor\v{c}evi\'c asked whether the Open Coloring Axiom determines the size of the continuum. We prove in ZFC that the axiom and $2^{\aleph_0}>\aleph_2$ can be forced simultaneously. In fact the continuum can be arbitrarily large. The proof reflects a name for an open graph of uncountable chromatic number to a small family of names for vertices. We show that these names suffice to choose a vertex outside any proposed countable coloring, even when the coloring uses coordinates outside the family.
+Todor\v{c}evi\'c asked whether the Open Coloring Axiom determines the size of the continuum. We prove in ZFC that the axiom can hold with the continuum arbitrarily large. We reduce OCA to a dichotomy for the induced subgraphs of a fixed open graph on $3^\omega$. A countably closed forcing prepares sequences of names for vertices, and a ccc forcing adds cliques on the sequences. For a suitable elementary submodel we obtain countably many cliques such that every set of uncountable chromatic number named in the submodel meets one of them in uncountably many points.
 \end{abstract}
 
 \section{Introduction}
-Let $X$ be a separable metric space. A graph on $X$ is \emph{open} if any two adjacent vertices have neighborhoods such that every point of one is adjacent to every point of the other. A countable coloring of such a graph can be described by a sequence of closed sets, since the closure of an independent set is independent. An uncountable clique rules out any such coloring. Todor\v{c}evi\'c's Open Coloring Axiom~\cite{Tod89} asserts the converse.
+Let $X$ be a separable metric space. We take graphs to be symmetric and irreflexive. A graph on $X$ is \emph{open} if any two adjacent vertices have neighborhoods such that every point of one is adjacent to every point of the other. A countable coloring of such a graph can be described by a sequence of closed sets, since the closure of an independent set is independent. An uncountable clique rules out any such coloring. Todor\v{c}evi\'c's Open Coloring Axiom~\cite{Tod89} asserts the converse.
 
 \begin{quote}
 \textup{(OCA)} Every open graph on a separable metric space is countably chromatic or contains an uncountable clique.
@@ -72,11 +72,9 @@ Consequently $\operatorname{Con}(\mathsf{ZFC})$ implies $\operatorname{Con}(\mat
 
 Moore~\cite[Question~2]{Moo21} asked whether OCA and $\mathfrak c>\aleph_2$ can be forced by a ccc poset over some model of CH. Our forcing consists of a countably closed preparation followed by a ccc forcing. Starting with CH, the preparation preserves it, so the second forcing answers Moore's question affirmatively.
 
-To see why the size of the graph matters, suppose that we have added $\delta$ Cohen reals and that each vertex has a name using only countably many coordinates. If the graph has fewer than $\delta$ vertices, all these names together leave $\delta$ unused coordinates. A graph on $\delta$ vertices can use every coordinate. In our construction we first restrict the family of vertex names to an elementary submodel. We then keep the restricted family fixed throughout the argument. At each stage we need to prescribe the images of only countably many further coordinates.
+A difficulty is that the name of a graph on $\mathfrak c$ vertices may use every coordinate of the forcing. In particular, it need not itself occur early enough for us to add a clique to it at a later stage. We index our sequences by sets of coordinates. If $W$ is a suitable elementary submodel and $I$ is its set of coordinates, we show that the sequences for $I$ suffice for \emph{every} name in $W$ for a set of uncountable chromatic number. The sequences need not consist of vertices of that set. It suffices to put such a vertex at arbitrarily high positions, one at a time.
 
-Adding cliques to earlier graphs introduces dependencies between the coordinates. For each of these graphs we first choose a sequence of names for vertices. We use many subsets of $\omega_1$ to specify which terms are available for a finite approximation to a clique. Any two subsets for the same sequence agree on a tail. Every bounded change of one of them occurs again. We show that deleting countably many indices suffices to meet the restrictions imposed by all the later sequences in a countable elementary submodel. Thus we can change the choice of indices without moving the vertex names. This is what allows a graph of size $\mathfrak c$ to be treated at a proper initial stage.
-
-The public repository \url{https://github.com/FireflySentinel/open-coloring-axiom} contains a Lean formalization of the proof and the latest version of this manuscript.
+A condition in $W$ will force that the new term is in the given set. This leaves a problem of compatibility with restrictions on the sequence coming from outside $W$. To restore those restrictions while fixing the condition in $W$, we use copies of the sequence which agree on a tail. We may leave an interval blank in a new copy. The key point of \Cref{sec:pair,sec:completion} is that an interval between the heights of two countable elementary submodels suffices. We apply this to one new term in \Cref{sec:main}. The public repository \url{https://github.com/FireflySentinel/open-coloring-axiom} contains a Lean formalization of the proof and the latest version of this manuscript.
 
 \section{Open graphs and closed independent sets}\label{sec:prelim}
 
@@ -91,10 +89,10 @@ In particular $2^\omega$ is a clique in $G$.
 OCA is equivalent to the assertion that every induced subgraph of $G$ is countably chromatic or has an uncountable clique.
 \end{observation}
 \begin{proof}
-Given an open graph $U$ on a separable metric space $X$, take a countable base and enumerate the pairs of disjoint basic sets $B_n,C_n$ with $B_n\times C_n\subseteq U$, allowing empty sets. Send $x$ to the partial function that takes the value $0$ on indices with $x\in B_n$ and $1$ on those with $x\in C_n$. Every edge has a basic rectangular neighborhood of this kind. Thus two vertices are adjacent exactly when their images are incompatible. Pull back a coloring of the image, or choose one preimage for each vertex of a clique.
+Given an open graph $U$ on a separable metric space $X$, take a countable base and enumerate the pairs of disjoint basic sets $B_n,C_n$ with $B_n\times C_n\subseteq U$, allowing empty sets. We send $x$ to the partial function that takes the value $0$ on indices with $x\in B_n$ and $1$ on those with $x\in C_n$. Every edge has a basic rectangular neighborhood of this kind. Thus two vertices are adjacent exactly when their images are incompatible. A countable coloring of the image pulls back to a countable coloring of $U$, and choosing one preimage of each vertex turns a clique in the image into a clique in $U$.
 \end{proof}
 
-For a nonempty finite set of coordinates $d$, let $G^d$ on $Z^d$ require adjacency in every coordinate. Let $\mathcal I_d$ denote the closed $G^d$-independent subsets of $Z^d$. In particular $\mathcal I_1$ consists of the closed independent sets in $Z$. Throughout we use basic clopen boxes. For $e\subseteq d$ and $y\in Z^e$ write $F[y]=\{z\in Z^{d\setminus e}:y\cup z\in F\}$.
+For a nonempty finite set of coordinates $d$, let $G^d$ on $Z^d$ require adjacency in every coordinate. Let $\mathcal I_d$ denote the closed $G^d$-independent subsets of $Z^d$. We identify any one-coordinate power with $Z$ and write $\mathcal I_1$ for the closed independent subsets of $Z$. Throughout we use basic clopen boxes. For $e\subseteq d$ and $y\in Z^e$ write $F[y]=\{z\in Z^{d\setminus e}:y\cup z\in F\}$.
 
 \begin{lemma}\label{lem:sections}
 Suppose $F\in\mathcal I_d$ and $\varnothing\ne e\subsetneq d$. For basic boxes $U,V$ with $U\times V\subseteq G^{d\setminus e}$ let
@@ -111,807 +109,425 @@ Then $D_{e,U,V}(F)\in\mathcal I_e$, and
 The set in \eqref{eq:projection} is an intersection of two projections of compact sets. Adjacent points in the intersection could be extended, one through $U$ and one through $V$, to adjacent points in $F$. Finally, an edge in a section is witnessed by a pair of boxes as in \eqref{eq:projection}.
 \end{proof}
 
-Use trees of finite strings to code closed sets, taking all branches in the model under consideration. Nonemptiness of a closed set in a basic box is absolute by finite branching. The same holds for independence, since failure of independence is witnessed by two basic boxes meeting the closed set with their product contained in the graph. These observations also apply to sections at given points and to \eqref{eq:projection}.
+Closed sets are coded by trees of finite strings, and a code is interpreted as the set of all branches in the model under consideration. Nonemptiness of a closed set in a basic box is absolute by finite branching. The same holds for independence, since failure of independence is witnessed by two basic boxes meeting the closed set with their product contained in the graph. These observations also apply to sections at given points and to \eqref{eq:projection}.
 
-We order forcing conditions with stronger conditions smaller. For background on forcing, complete suborders and iterations we refer to Jech~\cite[Chapters~14--16]{Jec03}. For a forcing $Q$, a $Q$-name $\dot F$ forced to belong to $\mathcal I_d$, and $a\in Q$, put
-\begin{equation}\label{eq:trace}
-  P_a^Q(\dot F)=\{x\in Z^d:a\Vdash_Q\check x\in\dot F\}.
-\end{equation}
-A point $x$ belongs to $P_a^Q(\dot F)$ exactly when $a$ forces that $\dot F$ meets every basic neighborhood of $x$. In particular $P_a^Q(\dot F)$ is closed. If $a,b$ are compatible then $P_a^Q(\dot F)\cup P_b^Q(\dot F)$ is independent, since a common extension forces all its points to belong to $\dot F$.
-
-\begin{lemma}\label{lem:comparison}
-Suppose $Q'\subseteq Q$ and compatibility of members of $Q'$ is the same in the two orders. Let $\dot F',\dot F$ be names for closed sets in the respective orders. Suppose for each basic box there is a common maximal antichain in the two orders deciding, with the same truth values, whether the corresponding closed set meets the box. Then for $a\in Q'$,
+For example, put $A=\{0,2\}^\omega$, let $a$ be the constantly $2$ function and fix $b\in Z$. The set
 \[
-                 P_a^{Q'}(\dot F')=P_a^Q(\dot F).
+                  F=(\{a\}\times Z)\cup(A\times\{b\})
 \]
-\end{lemma}
-\begin{proof}
-A condition forces that the set meets a given box exactly when it is incompatible with every member of its antichain giving a negative answer. Apply the neighborhood characterization of \eqref{eq:trace}.
-\end{proof}
+is independent in $G^2$, since its first projection is independent. Yet $F[a]=Z$. The sets in \eqref{eq:projection} for the first coordinate exclude just this exceptional value. For $y\in A\setminus\{a\}$ the remaining restriction is simply to avoid $b$.
 
-We will apply \Cref{lem:comparison} after forcing with an order $B$. If the common antichains are given by concrete pairs $(b,a)$ in the two iterations, then keeping the second components for which $b$ belongs to the generic filter gives the required antichains in the $B$-extension. Indeed, if two surviving entries were compatible, one could strengthen both first components in the filter to force a common extension of the second components. This would contradict incompatibility in the iteration. Similarly, a name for a condition incompatible with all surviving entries would contradict maximality in the iteration.
+\section{The forcing}\label{sec:forcing}
 
-\section{Forcing uncountable cliques}\label{sec:forcing}
-
-In the ground model let
+Work in ZFC and put
 \[
- \mu=2^{\aleph_0},\qquad \theta=\mu^+,\qquad \delta=2^\theta .
+       \mu=2^{\aleph_0},\qquad \theta=\mu^+,\qquad \delta=2^\theta .
 \]
-Thus $\mu^\omega=\mu$. For $\alpha\leq\theta$ we define a countably closed forcing $C_\alpha$ and, in the extension by a $C_\alpha$-generic filter $H_\alpha$, a finite support forcing $S_\alpha$. The forcing of \Cref{thm:main} will be $C_\theta*\dot S_\theta$. The order of the two forcings matters. The preparation $C_\theta$ chooses names for vertices, and $S_\theta$ adds cliques among their interpretations.
+Our forcing is $C_\theta*\dot S_\theta$. The preparation $C_\theta$ adds sequences of names for vertices. In its extension the finite support iteration $S_\theta$ adds a clique on each sequence. The two forcings are defined together, since the terms of a sequence may be names over the earlier part of the finite support iteration. As shown in \Cref{fig:forcing}, $C_\alpha$ and $S_\alpha$ are the forcings up to but excluding stage $\alpha$. We write $H_\alpha$ for the preparation generic. Each $S_\alpha$ is computed from $H_\alpha$. We write $q\leq p$ if $q$ extends $p$. For forcing terminology see Jech~\cite[Chapters~14--16]{Jec03}.
 
-Suppose first that we wish to add a clique to just one graph. We would like to choose vertices $w_\xi$, $\xi<\omega_1$, and then force with the finite sets of indices on which the vertices form a clique. An uncountable antichain in this order would give, after thinning, an independent set of tuples of vertices. We shall choose the sequence so that every closed independent set of tuples misses all tuples of distinct positions sufficiently far out in the sequence. This is why the preparation deals with finite powers of $Z$ even though the original graph is on $Z$.
+\subsection{Coordinates and names}
 
-There is a second consideration when the construction is iterated. Changing an early vertex can affect every later graph whose definition uses it. We shall keep the sequence of names fixed and vary the subset of $\omega_1$ on which the clique forcing acts. In particular, we shall be able to omit a prescribed countable set of indices without changing any of the names. This accounts for the two stages of the preparation devoted to each graph.
-
-Let $D(\xi)$ be the set of nodes at stage $\xi$ and let $D_{<\alpha}=\bigcup_{\xi<\alpha}D(\xi)$. These are ground model sets. Each node has a specified set of predecessors at earlier stages. A set of nodes containing the predecessors of all its members is called downward closed. Write $S[J]$ for the suborder of $S_\alpha$ using nodes in $J\subseteq D_{<\alpha}$.
-
-At stage $0$ there are $\delta$ Cohen nodes with no predecessors. The preparation is trivial and the finite support forcing adds one Cohen real at each node. Each nonzero limit $\gamma<\theta$ and its successor $\beta=\gamma+1$ give two successive stages, denoted by $T_\gamma$ and $R_\beta$ in the preparation. At $\gamma$ we choose sequences of names for vertices. At $\beta$ we choose subsets of their index sets and introduce the corresponding clique forcings. Other stages are trivial.
-
-In \Cref{fig:iteration}, $\operatorname{Add}(\omega,\delta)$ adds the Cohen reals and $\mathbb K_\beta$ is the product~\eqref{eq:product}.
-
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}[
-  x=1cm,y=1cm,inner sep=2.5pt,outer sep=0pt,
-  iterand/.style={-{Latex[length=4.2pt,width=3.6pt]},line width=.48pt},
-  data/.style={-{Latex[length=4pt,width=3.3pt]},line width=.4pt,
-               dash pattern=on 2.6pt off 2pt},
-  lab/.style={font=\small,inner sep=2pt}]
-  \foreach \P/\y in {C/0,S/-2.05}{
-    \node (\P-0) at (0,\y) {$\P_0$};
-    \node (\P-1) at (2.85,\y) {$\P_1$};
-    \node at (3.82,\y) {$\cdots$};
-    \node (\P-g) at (4.8,\y) {$\P_\gamma$};
-    \node (\P-b) at (7.85,\y) {$\P_\beta$};
-    \node (\P-c) at (11.1,\y) {$\P_{\beta+1}$};
-    \node at (12.28,\y) {$\cdots$};
-    \node at (13.25,\y) {$\P_\theta$};
-  }
-  \node at (-1.33,0) {$V$};
-  \node at (-1.33,-2.05) {$V[H_\theta]$};
-  \draw[iterand] (C-0) -- node[lab,above] {$\mathbf 1$} (C-1);
-  \draw[iterand] (C-g) -- coordinate (T) node[lab,above] {$\dot T_\gamma$} (C-b);
-  \draw[iterand] (C-b) -- coordinate (R) node[lab,above] {$\dot R_\beta$} (C-c);
-  \draw[iterand] (S-0) -- node[lab,above] {$\operatorname{Add}(\omega,\delta)$} (S-1);
-  \draw[iterand] (S-g) -- node[lab,above] {$\mathbf 1$} (S-b);
-  \draw[iterand] (S-b) -- node[lab,above] (K) {$\dot{\mathbb K}_\beta$} (S-c);
-  \draw[data] ([yshift=-3pt]T) -- node[lab,below left,pos=.48] {$w_{t,\xi}$} (K.north west);
-  \draw[data] ([yshift=-3pt]R) -- node[lab,right] {$A_r$} (K.north);
-\end{tikzpicture}
-\caption{The two iterations in $C_\theta*\dot S_\theta$, with countable support above and finite support below. Horizontal arrows are labeled by the iterands. The dashed arrows show how $K_r$ at $\beta=\gamma+1$ uses the names $w_{t,\xi}$ with $\xi\in A_r$, where $t$ is the parent of $r$.}
-\label{fig:iteration}
-\end{figure}
-
-\subsection{Names for vertices}
-
-The conditions of $S_\alpha$ are finite words. A letter specifies a finite binary string at a Cohen node or a finite subset of $\omega_1$ at a coordinate $(r,n)$, where $r$ is a node at a stage $\beta$ of the second kind and $n<\omega$. The empty string and the empty set can be omitted. Extensions add letters, extend strings and enlarge sets. At every such $\beta$ the restriction of the word to earlier stages must force the indicated finite sets to be cliques as specified below. These words give a dense presentation of the finite support iteration, since a finite list of names for finite sets of ordinals can be decided by strengthening the earlier condition.
-
-A code for a real is a countable set of pairs $(n,s)$ of natural numbers and finite words. It gives the set of all $n$ for which some associated word belongs to the generic filter. Illegal words are ignored. Use fixed codings of points of $Z$ and trees for closed sets in $Z^d$, with default values for malformed codes. A code for an element of $\mathcal I_d$ is interpreted as the empty set if the closed set so obtained fails to be independent. We allow finite expressions formed from these codes by \eqref{eq:projection} and by taking sections at point codes, with the same convention for a section that fails to be independent. This syntax uses no additional nodes. Arbitrary codes can be specified before deciding the legality of the words. For a ccc order every name for a real has such a code, by taking maximal antichains deciding its bits.
-
-For example, if $c$ is a Cohen node, let $s_{c,u}$ be the one-letter word with value $u\in 2^{<\omega}$ at $c$. The pairs $(n,s_{c,u})$ with $|u|=n+1$ and $u(n)=1$ code the real at $c$. More generally, the support of a code consists of the nodes occurring in its words, including the words of all its arguments if it is a formal expression. An enumeration of the nodes in the support is unnecessary. This lets us apply a permutation simply by replacing each letter with its image.
-
-Suppose the construction has reached $\gamma$. For a downward closed $I\subseteq D_{<\gamma}$ consider a set $\mathcal X$ of triples $(p,s,y)$, where $p\in C_\gamma$, $s$ is a finite word and $y$ is a point code, all supported by $I$. Support here includes all nodes mentioned in a word, in a preparation condition or in the codes it contains. We call $\mathcal X$ a table and interpret it by
+Write $D(\gamma)$ for the nodes of stage $\gamma$ and $D_{<\alpha}$ for their union over $\gamma<\alpha$. The nodes at stage zero are $\delta$ Cohen coordinates without predecessors. For $0<\gamma<\theta$, take
 \[
- X(\mathcal X)=\{y[G_I]:(p,s,y)\in\mathcal X,\ p\in H_\gamma,\ s\in G_I\},
+ D(\gamma)=\{(\gamma,A,i): A\subseteq D_{<\gamma}\text{ is downward closed},
+                      \ |A|\leq\mu,\ i<\omega_1\}.
 \]
-where $G_I$ is the $S[I]$-generic filter. We will see that $S[I]$ is a complete suborder whenever $I$ is downward closed. Hence in a larger extension we may always use the restricted filter.
+The predecessors of $t=(\gamma,A,i)$ are the nodes in $A=A_t$. Downward closure means containing all predecessors of each member. Nodes at the same stage with the same $A$ are called copies. All nodes are defined in the ground model.
 
-At a nonzero limit $\gamma$ take all ground model injections $e:\mu\longrightarrow D_{<\gamma}$ with downward closed range $I$, and all ground model tables $\mathcal X$ supported by $I$ of size at most $\mu$. Use the pair $(e,\mathcal X)$ if $C_\gamma$ forces the following property.
-\begin{equation}\label{eq:selection}
- \begin{gathered}
- \text{For every sequence of $S_\gamma$-codes $F_n$ for members of $\mathcal I_1$}\\
- \text{there is an $S[I]$-code $y$ for a point such that }
- 1_{S_\gamma}\Vdash y\in X(\mathcal X)\setminus\bigcup_{n<\omega}F_n .
- \end{gathered}
-\end{equation}
-The distinction between the supports of $F_n$ and $y$ is essential. The maximum principle applied in $S_\gamma$ alone could give a name using coordinates outside $I$. Compare condition~(8) and Remark~4.1 of Neeman~\cite[Section~4]{Nee26}.
+A word on $D_{<\alpha}$ assigns a finite binary string to each of finitely many Cohen nodes and a finite subset of $\omega_1$ to each of finitely many other nodes. Empty entries can be omitted. Extensions lengthen strings and enlarge finite sets. The conditions of $S_\alpha$ are the legal words, with legality at each positive stage given below. We write $S[J]$ for the suborder on $J\subseteq D_{<\alpha}$.
 
-For each such pair introduce $\delta$ nodes $t=(\gamma,e,\mathcal X,i)$, $i<\delta$, called parents. They constitute $D(\gamma)$. Write $I_t=I$ for the predecessor set of $t$ and $X_t=X(\mathcal X)$. This definition refers only to the earlier forcing. The complete suborder assertion for that forcing, used here to interpret $X_t$, is proved by induction in \Cref{lem:factor}.
+A real code is a countable set of pairs $(n,s)$, where $n<\omega$ and $s$ is a word. It gives the set of $n$ for which some associated word is in the generic filter. Illegal words are ignored. For example, the pairs $(n,s)$ with $s$ a string of length $n+1$ ending in $1$ at a fixed Cohen coordinate give the real there. Under the ccc every name for a real has such a code, by deciding its bits on maximal antichains.
 
-Here is an example at the first nonzero limit $\gamma=\omega$. The preparation so far is trivial. Take a set $I$ of $\mu$ Cohen nodes and let the table consist of the triples $(1,\varnothing,y_c)$, $c\in I$, where $y_c$ codes the Cohen real at $c$, viewed as a point of $2^\omega\subset Z$. Given $F_n$ as in \eqref{eq:selection}, choose $c\in I$ outside the union of their countable supports. Factor out all Cohen coordinates except $c$. In that extension each $F_n$ meets the clique $2^\omega$ in at most one point. A closed subset of $2^\omega$ with at most one point acquires no new points on further forcing, as one sees from its tree. The Cohen real at $c$ therefore misses every $F_n$. The same $c$ works below every condition, and $y_c$ is supported by $I$, as required.
-
-\subsection{Sequences of names}
-
-In $V[H_\gamma]$ a condition of $T_\gamma$ consists of a countable set of parents, a common height $\zeta<\omega_1$, a stem of length $\zeta$ for each listed parent, and a countable set of commitments. At position $(t,\xi)$ the stem is either empty or gives an $S[I_t]$-code $w$ with $1_{S_\gamma}\Vdash w\in X_t$. A commitment is a pair $((t_i)_{i\in d},F)$ with a nonempty finite list of listed parents, repetitions allowed, and an $S_\gamma$-code $F$ for a member of $\mathcal I_d$. We use finite subsets of $\omega$ as index sets. The commitments are closed under the operation
-\[
- ((t_i)_{i\in d},F)\longmapsto ((t_i)_{i\in e}, D_{e,U,V}(F))
-\]
-of \Cref{lem:sections}.
-
-An extension keeps all parents and commitments and end-extends all stems. For each old commitment, choose distinct nonempty positions $(t_i,\xi_i)$ for $i\in e$, $\varnothing\ne e\subseteq d$, with all $\xi_i$ in the interval from the old height up to the new one. Write $y$ for their tuple of codes.
-\begin{enumerate}[label=(\roman*),leftmargin=2.5em]
- \item If $e=d$, then $1_{S_\gamma}$ must force $y\notin F$.
- \item If $e\subsetneq d$, the new commitments must include one on $(t_i)_{i\in d\setminus e}$ whose code is forced by $1_{S_\gamma}$ to equal the section $F[y]$.
-\end{enumerate}
-The first clause applied to the projections guarantees independence of the section in the second clause. Hence the formal section code works. For transitivity split a tuple across successive extensions. The earlier part, if proper and nonempty, has left its section as a commitment for the later part. Applying the clauses to this section gives the required assertion for the whole tuple, since successive sections equal the section by the combined tuple. A decreasing $\omega$-sequence has its union as greatest lower bound, since every finite choice of positions occurs at a finite step.
-
-For a binary commitment at $(t_0,t_1)$, consider what happens if the two positions are filled at different times. When the first is filled with $y$, each possible later value at the second position must avoid $F[y]$. This restriction can itself be imposed as a unary commitment only if $F[y]$ is independent. For example, put $A=\{0,2\}^\omega$, let $a$ be the constantly $2$ function and fix $b\in Z$. The set
-\[
- F=(\{a\}\times Z)\cup(A\times\{b\})
-\]
-is independent in $G^{\{0,1\}}$ since its first projection is independent. Yet $F[a]=Z$. The sets $D_{\{0\},U,V}(F)$ exclude precisely this exceptional first value. For $y\in A\setminus\{a\}$ the remaining commitment just excludes $b$. In higher arities the same argument applies to whichever coordinates are filled first.
-
-We may list additional parents with empty stems, add countably many commitments and close under projections without increasing the height. We may always increase the height with empty entries. To fill one new position at a specified parent leave the other new entries empty. Only countably many unary commitments have to be avoided, which is possible by \eqref{eq:selection}. Add the sections required in (ii) and close under projections. Thus the generic sequence at each parent has unboundedly many nonempty positions. Denote their codes by $w_{t,\xi}$. At this stage $S_{\gamma+1}=S_\gamma$.
-
-\begin{lemma}\label{lem:tails}
-For any finite list of parents and any $S_\gamma$-code $F$ for a closed independent set of the corresponding arity in $V[H_\gamma]$, some $\tau<\omega_1$ has the following property. Every tuple of distinct nonempty positions for this list, all of index at least $\tau$, is forced by $1_{S_\gamma}$ to lie outside $F$.
-
-A condition belongs to the $T_\gamma$-generic filter exactly when its stems agree with the generic sequences and the preceding assertion holds for all its commitments with $\tau$ equal to its height.
-\end{lemma}
-\begin{proof}
-For the first assertion add the given commitment. This also proves necessity in the second assertion. For sufficiency take any condition in the filter and extend it in the filter to list all the indicated parents and reach at least the required height. Add the proposed commitments and the sections required by the entries already made, closing under projections. The avoidance hypothesis for the projections makes these sections independent. This gives compatibility with every condition in the filter, which suffices by genericity.
-\end{proof}
-
-\subsection{Choosing indices and adding cliques}
-
-In Todor\v{c}evi\'c's proof of the consistency of OCA~\cite{Tod89}, one first thins the vertex set so that the forcing of finite cliques has the countable chain condition (see also~\cite[Lemma~1]{Moo21}). Here we need this property for a product in which several factors may use the same sequence of names.
-
-At $\beta=\gamma+1$ let $D(\beta)$ consist of all $r=(\beta,t,i)$ with $t\in D(\gamma)$ and $i<\delta$. Write $t(r)=t$. The predecessors of $r$ are $t$ and the predecessors of $t$. We call $r$ a child of $t$.
-
-A condition in $R_\beta$ assigns binary strings of a common length $\zeta<\omega_1$ to countably many children. Extensions may add children and end-extend strings. On the new interval, children of the same parent listed in the \emph{old} condition must agree. The strings of newly added children are unrestricted. Countable decreasing sequences again have unions as greatest lower bounds. Let $A_r\subseteq\omega_1$ be the set of indices at which the generic string for $r$ takes value $1$. By extending a generic condition to include a specified countable set of children and to a specified height, we see that a condition belongs to the filter exactly when its strings agree with the generic ones and its children with the same parent agree from its height onwards.
-
-For instance, two children may first be listed together with strings $101$ and $010$ of length three. From index $3$ on, their bits must agree. A third child first listed at height $\omega$ may have an arbitrary string of length $\omega$, but from $\omega$ on all three must agree. The freedom at the moment a child is introduced gives the following property.
-
-\begin{lemma}\label{lem:copies}
-Each $A_r$ contains unboundedly many indices of nonempty positions at $t(r)$. The sets $A_r$ for a given parent differ by bounded sets. If $A\triangle A_r$ is bounded, then $A=A_{r'}$ for $\delta$ many children $r'$ of the same parent.
-\end{lemma}
-\begin{proof}
-To retain a nonempty position above a prescribed height, put $1$ there for all listed children of its parent. For eventual agreement list both children in one condition. For the last assertion partition each family of children in the ground model into $\delta$ blocks of size $\delta$. Given a block and a replacement initial segment of countable length, first list $r$ and extend past that length. Add a fresh child from the block, give it that initial segment and copy the rest of the current string of $r$. The two strings agree from then on. This works for every replacement since the preparation adds no countable sequences of ground model symbols. This proves the assertion with a witness in every ground model block. The same argument covers bounded modifications in all later preparation extensions, since their countable initial segments are already present.
-\end{proof}
-
-After $S_\beta$ let $K_r$ consist of finite $a\subseteq A_r$ such that the positions $(t(r),\xi)$ for $\xi\in a$ are nonempty and their values at distinct indices are pairwise adjacent. In particular two equal values cannot occur at distinct indices of $a$. Use reverse inclusion. At this stage $S$ adds the finite support product
-\begin{equation}\label{eq:product}
-               \mathbb K_\beta=\prod_{r\in D(\beta),\ n<\omega}^{\fs}K_r .
-\end{equation}
-For each $r$, the countably many generic cliques cover every finite member of $K_r$ in the sense that each such member is contained in one of the cliques. Indeed, it can be inserted at an unused coordinate $(r,n)$. By \Cref{lem:copies} there are uncountably many singletons to cover. Once we have verified preservation of $\omega_1$, it will follow that at least one of the cliques is uncountable.
+We fix codings by reals of points of $Z$ and of closed sets in its finite powers, with fixed default interpretations for malformed codes. A code for a closed set which is not independent is interpreted as the empty set. For a nonempty finite set $d\subseteq\omega$, a code for a member of $\mathcal I_d$ is called a \emph{color}. Colors may also be formal expressions for \eqref{eq:projection} and for sections at point codes, and a section which is not independent is again interpreted as the empty set. The support of a code consists of the nodes in all its words, including the words of its arguments. A code \emph{on} $J$ means one with support contained in $J$. This convention is syntactic. We can specify a color before deciding the legality of any word.
 
 \subsection{The preparation}
 
-Concretely $C_\alpha$ consists of countably supported functions on the stages below $\alpha$ with values the data just described. A prefix must force that the next entry is a condition. In comparing two functions, the stronger prefix must force the extension relation at that stage. Omitted stages stand for the empty condition of height zero. An empty domain of nodes may also have positive height. Strengthening any initial segment while keeping the later data gives a stronger condition. Thus the initial segments are complete suborders. For a successor stage, assume the preceding preparation is countably closed. An entry at the new stage can be described by a countable sequence of ground model symbols, including the words in its codes. Below a condition forcing a name to be such an entry, decide the symbols one by one and take a lower bound. The resulting prefix forces that the name is a particular concrete entry. In particular we may use the ordinary two-step description at each successor.
+At a positive stage $\gamma$ a preparation entry consists of
+\begin{itemize}[leftmargin=2em]
+\item a countable set of nodes $T\subseteq D(\gamma)$ and a height $\ell<\omega_1$,
+\item a sequence of length $\ell$ at each $t\in T$, each place either blank or occupied by a point code $w_{t,\xi}$ supported by $A_t$,
+\item a countable set $\mathcal F$ of colors on $D_{<\gamma}$, closed under \eqref{eq:projection} and under taking sections on nonempty proper sets of coordinates at tuples of the point codes in the entry.
+\end{itemize}
+Closure here and below is syntactic. Closing a countable set requires only countably many expressions. No agreement between the sequences of copies is required within an entry.
 
-The same argument gives the concrete presentation at a limit. In the usual countable support iteration, enumerate the support of a given condition. For each coordinate in turn, strengthen the prefix to a concrete condition deciding the entry there, and keep the later names. A coordinate previously made concrete remains concrete, since the new prefix is itself concrete whenever it reaches that coordinate. A coordinate newly introduced into a prefix is concrete from its first appearance. Taking unions of the eventual concrete entries gives a lower bound, by the closure argument below applied to the prefixes.
+A condition of $C_\alpha$ consists of such entries at countably many positive stages below $\alpha$. Missing entries are empty of height zero. We write $T^p_\gamma,\ell^p_\gamma,\mathcal F^p_\gamma$ for the nodes, height and colors of $p$ at $\gamma$. To extend $p$ to $q$, retain all nodes and colors, keep or increase the heights, and end-extend all sequences. At each stage $\gamma$ the following rules apply to the nodes listed in $p$ and the interval $[\ell^p_\gamma,\ell^q_\gamma)$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.5em]
+\item Copies agree throughout this interval, including at blanks. Hence a position on this interval may be denoted by $(A_t,\xi)$, regardless of the copy used.
+\item For every $F\in\mathcal F^p_\gamma$ of arity $d$ and every tuple $z=(w_{t_j,\xi_j})_{j\in d}$ of nonblank entries at distinct positions $(A_{t_j},\xi_j)$ on this interval, require
+\begin{equation}\label{eq:avoid}
+ q\restriction\gamma\Vdash_{C_\gamma}
+       1_{S_\gamma}\Vdash z\notin F .
+\end{equation}
+\end{enumerate}
+In \eqref{eq:avoid} a code denotes the corresponding name. Only the earlier forcings occur in the test. Both rules concern old nodes. A newly listed copy may have an arbitrary initial sequence, even if another copy was already listed. For instance, one copy can have a point at index $0$ and another can be blank there. After they have both been listed, writing a new term at all copies over $A$ adds just one position for the purposes of (ii). Only unary colors have to be avoided if everything else in the new interval is blank.
 
-Indeed, by induction on the length, the coordinatewise union of a descending $\omega$-sequence is its greatest lower bound. The union of the prefixes forces that the entries at the next stage form a descending sequence with their union as greatest lower bound. This proves countable closure, including at limits by countable support. The generic filter is closed under these unions. Any such sequence in the extension is in the ground model, and it is dense either to be incompatible with one term or to extend every term. It follows also that the quotient $C_\alpha/H_\xi$ is countably closed, using conditions whose restriction belongs to $H_\xi$.
+For transitivity consider two successive extensions and a tuple straddling their intervals. The part $y$ in the first interval avoids the projections of $F$, by (ii) for the first extension. By \Cref{lem:sections} the formal section at $y$ therefore gives the actual section. It is among the intermediate colors, so (ii) for the second extension gives \eqref{eq:avoid} for the entire tuple. This also explains why we close under sections at codes already written into an entry.
 
-Membership of a concrete condition in $H_\alpha$ may be checked stage by stage. At successors this follows from the iteration. At a limit it suffices to consider unbounded support, in which case a countable cofinal sequence of restrictions has the condition as its union.
+A stronger prefix may always be substituted while keeping the rest of a condition. Thus each $C_\gamma$ is a complete initial segment, with restriction as reduction. The coordinatewise union of a decreasing $\omega$-sequence is its greatest lower bound. Indeed any finite tuple in an extension test already occurs at a finite step and the union of the prefixes is stronger by induction on the stage. The same finiteness gives closure of the union of the color sets. In particular the preparation adds no countable sequences of ground model symbols.
 
-\section{Complete suborders and chain conditions}\label{sec:chain}
+At unchanged height we may list further nodes or add colors, taking the indicated closure. We may increase heights using blanks. Thus the generic gives a sequence of length $\omega_1$ at every positive-stage node, with blanks allowed. Any two copies agree from the height of a condition listing them both. More generally, for any finite list of nodes at $\gamma$ and any color $F$ on $D_{<\gamma}$, there is a $\tau<\omega_1$ such that the following holds.
+\begin{equation}\label{eq:tail}
+ \begin{gathered}
+ \text{For distinct nonblank positions on this list with all indices at least }\tau,\\
+            1_{S_\gamma}\Vdash (w_{t_j,\xi_j})_{j\in d}\notin F .
+ \end{gathered}
+\end{equation}
+Indeed take a condition listing the nodes and $F$ and use its height for $\tau$. A stronger condition in the filter reaching past the chosen indices verifies \eqref{eq:avoid}.
 
-The construction uses an earlier word first in the model where its coordinates were introduced and then in later preparation extensions. We spell out why the order on those words is unchanged. There is a separate issue of restricting the set of coordinates within one preparation extension.
+\subsection{Adding the cliques}
 
-\begin{lemma}\label{lem:absolute}
-Let $\xi\leq\alpha$ and $H_\xi=H_\alpha\cap C_\xi$. The order $S_\xi$ computed in $V[H_\xi]$ is the order on the words below $\xi$ in $V[H_\alpha]$. For codes on these words, forcing membership of a point in a closed set, or adjacency of two points, gives the same answer in both models.
-\end{lemma}
-\begin{proof}
-Write $N=V[H_\xi]$ and $N'=V[H_\alpha]$. First suppose an order $Q$ is the same set with the same ordering in $N$ and $N'$. A $Q$-generic filter $g$ over $N'$ is also generic over $N$. A real code in $N$ reads the same bits in $N[g]$ and $N'[g]$, since both use the same test for membership of a word in $g$. In particular the tree coding a closed set is unchanged. Its set of branches might grow, but the question whether it meets a given basic box is decided by the existence of nodes at every finite height in the corresponding subtree. This proves agreement for the box tests and hence for independence. Sections at points of $N[g]$ and the projections in \eqref{eq:projection} commute with this interpretation, by the same finite-height test. Thus the convention of replacing a nonindependent set by the empty set also gives the same answer. Induction on expressions now gives agreement for all the stated tests.
+At stage zero use $\operatorname{Add}(\omega,\delta)$. At a positive stage $\gamma$ let $E_t\subseteq\omega_1$ be the nonblank indices of $t$. In the $S_\gamma$-extension put
+\begin{equation}\label{eq:cliques}
+ K_t=\{a\in[E_t]^{<\omega}:(\forall \xi\ne\xi'\in a)\
+        w_{t,\xi}\,G\,w_{t,\xi'}\},\qquad
+ \mathbb K_\gamma=\prod_{t\in D(\gamma)}^{\fs} K_t .
+\end{equation}
+The values in this formula are the interpretations of the point codes. The order in each factor is reverse inclusion. A word is legal at $\gamma$ if its earlier part forces its letters there to be in the indicated factors. This completes the recursion. Concrete words are dense in the finite support iteration, since the earlier condition may be strengthened to decide a name for a finite assignment of ordinals.
 
-If a condition forces one of these assertions in $N$, every $g$ over $N'$ containing it satisfies the assertion in $N'[g]$. Conversely, if the condition fails to force it in $N$, a stronger condition in $N$ forces its negation, which persists by the same argument. This proves agreement of the two forcing relations for these assertions.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,inner sep=2pt,
+ arr/.style={-{Latex[length=4.3pt,width=3.8pt]},line width=.48pt},
+ lab/.style={font=\small}]
+ \foreach \P/\y in {C/0,S/-1.85}{
+    \node (\P-0) at (0,\y) {$\P_0$};
+    \node (\P-1) at (3.15,\y) {$\P_1$};
+    \node at (4.35,\y) {$\cdots$};
+    \node (\P-g) at (5.55,\y) {$\P_\gamma$};
+    \node (\P-p) at (9.45,\y) {$\P_{\gamma+1}$};
+    \node at (10.85,\y) {$\cdots$};
+    \node (\P-t) at (12,\y) {$\P_\theta$};
+ }
+ \node at (-1.32,0) {$V$};
+ \node at (-1.32,-1.85) {$V[H_\theta]$};
+ \draw[arr] (C-0) -- node[lab,above] {trivial} (C-1);
+ \draw[arr] (S-0) -- node[lab,above] {$\operatorname{Add}(\omega,\delta)$} (S-1);
+ \draw[arr] (C-g) -- coordinate (T) node[lab,above] {sequences at $\gamma$} (C-p);
+ \draw[arr] (S-g) -- coordinate (K) node[lab,below] {$\mathbb K_\gamma$} (S-p);
+ \draw[arr,dashed] ([yshift=-2pt]T) -- node[lab,right] {$E_t,\ w_{t,\xi}$} ([yshift=2pt]K);
+\end{tikzpicture}
+\caption{The preparation and the finite support iteration. A term written at $\gamma$ is a name over $S_\gamma$. Its value is used to test a finite clique at the same stage.}
+\label{fig:forcing}
+\end{figure}
 
-Now induct on the length of a prefix of $S_\xi$. The Cohen letters are the same in both models. At a stage $\beta$ of children, the sets $A_r$, the domains of the sequences and the point codes at their nonempty positions have already been determined by $H_\xi$. For a finite set of indices the only further questions are whether the earlier word forces adjacency for each pair. Apply the preceding argument to the common prefix order. Parent stages and trivial stages add no letters. At a limit every word is finite and hence belongs to an earlier prefix. This proves the assertion about $S_\xi$ and then the assertion about its codes.
-\end{proof}
+Write $U_t$ for the union of the finite cliques in the generic at $t$. If $t_n$, $n<\omega$, are distinct copies, then
+\begin{equation}\label{eq:cover}
+           \bigcap_{n<\omega} E_{t_n}\ \subseteq\
+           \bigcup_{n<\omega}U_{t_n}.
+\end{equation}
+For each index on the left it is dense to put that index at a coordinate $t_n$ outside the finite support. This proves \eqref{eq:cover} for any such sequence of copies fixed before forcing with $\mathbb K_\gamma$. We will arrange that unboundedly many indices on the left name vertices of the desired graph at every $t_n$.
 
-In particular the statement that a specific word is illegal is preserved as well. Also, by countable closure of the preparation quotient, any countable sequence of codes on the earlier words in the larger preparation model already belongs to the smaller one.
+\section{Suborders and chain conditions}\label{sec:chain}
 
 \begin{lemma}\label{lem:factor}
-In $V[H_\alpha]$, if $J\subseteq D_{<\alpha}$ is downward closed then $S[J]$ is a complete suborder of $S_\alpha$ and $s\restriction J$ is a reduction of $s$. If $D_{<\beta}\subseteq J$ and $L\subseteq D(\beta)\setminus J$ consists of children, then
+In $V[H_\alpha]$ the following hold.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.5em]
+\item At $\gamma\leq\alpha$ the order $S_\gamma$ and the forcing tests in \eqref{eq:avoid} agree with those computed in $V[H_\gamma]$.
+\item For downward closed $J\subseteq D_{<\alpha}$ the order $S[J]$ is complete in $S_\alpha$ and $s\restriction J$ is a reduction of $s$.
+\item If $J$ is downward closed, $\beta<\alpha$, $D_{<\beta}\subseteq J$ and $L\subseteq D(\beta)\setminus J$, then
 \begin{equation}\label{eq:factor}
- S[J\cup L]\simeq B*\dot K,\qquad
- B=S[J],\qquad K=\prod^{\fs}_{r\in L,\ n<\omega} K_r .
+                S[J\cup L]\simeq B*\dot K,\qquad
+                B=S[J],\quad K=\prod_{t\in L}^{\fs}K_t
 \end{equation}
-The analogous factorization holds for Cohen nodes.
+for $\beta>0$. At $\beta=0$ take the Cohen product on $L$ for $K$.
+\end{enumerate}
 \end{lemma}
+
 \begin{proof}
-Induct on the length of the iteration, simultaneously for all downward closed sets. We prove that the legal words supported by $J$ can be computed using only the earlier nodes of $J$ in each forcing test. At length zero this is immediate. Cohen coordinates just restrict the domain of a finite function. At a parent stage neither order gets a new letter, and at a limit a proposed word and any given finite extension are already present at a shorter length.
+For (i), if an order is the same in two preparation extensions, a generic over the larger is generic over the smaller. It reads the same bits of each code. The tests for edges, membership in a closed set and independence agree by the tree observations of \Cref{sec:prelim}, including for sections and projections. The forcing relations for these tests therefore agree. In fact, if a condition fails to force a test in the smaller model, an extension forcing its negation there still forces the negation in the larger model. Induction on the stages now gives equality of the orders. The sequences have already been fixed and the only question at a new letter is whether the earlier word forces the specified edges. At limits each word occurs at an earlier stage.
 
-Suppose the new stage is $\beta$ and $r\in J\cap D(\beta)$. Write $J^-=J\cap D_{<\beta}$. The codes for the values at $t(r)$ use only $I_{t(r)}\subseteq J^-$. By induction the full generic below $\beta$ restricts to a generic for $S[J^-]$. The same words of a code on $J^-$ are legal in the two orders, and the restricted filter reads exactly the same bits. Thus a given finite set is a clique at $r$ in the restricted extension if and only if it is one in the full extension. This is a test on finitely many points, each computed from the restricted filter.
+For (ii) induct on the length, simultaneously for all $J$. At $t\in J$ the codes of all the vertices use only earlier nodes in $J$. By induction the earlier generic restricts to a generic there which reads the same vertices. Hence if the full prefix forces legality at $t$, its restriction does too. Otherwise an extension of the restriction forcing failure could be amalgamated with the full prefix by induction. The converse follows by restricting generics. Thus the restricted word is legal, and words on $J$ may be tested entirely within $J$.
 
-Let $s$ be a legal full word. If its restricted prefix did not force the clique test for a retained letter, some extension in $S[J^-]$ would force failure. By the reduction assertion at the shorter length that extension is compatible with the full prefix. A common extension would force both answers. Conversely, when the restricted prefix forces legality, every full generic containing the prefix reads a legal letter. This also shows that a word using only $J$ is legal internally exactly when it is legal in the full order.
+Given $b\leq s\restriction J$ in $S[J]$, use $b$ on $J$ and $s$ elsewhere. At coordinates of $J$ legality follows from the preceding argument, and at the other coordinates the prefix strengthens the old one. This proves the reduction assertion. Restricting a common extension gives preservation of incompatibility. Every maximal antichain on $J$ is predense in the full order by the reduction assertion, proving completeness. At stage zero the argument is just union of assignments, and at limits all the words involved have finite support.
 
-For the reduction assertion, if $b\leq s\restriction J$ in $S[J]$, form the word which equals $b$ on $J$ and $s$ elsewhere. At a retained coordinate the preceding argument applies to $b$, and at an omitted coordinate its earlier prefix strengthens the corresponding prefix of $s$. Induction therefore makes this a common extension of $b$ and $s$. Restricting a common extension proves preservation of incompatibility. Every maximal antichain in $S[J]$ is predense in the full order by the reduction assertion, proving completeness.
-
-In \eqref{eq:factor} take concrete pairs $(b,a)$ with $b\Vdash_B a\in K$. The legality of $a$ depends only on stages below $\beta$. By the reduction just proved, the restriction of $b$ to those stages already forces legality. Conversely, later letters of $b$ use only predecessors in $J$ and so cannot depend on a node in $L$. Inserting $a$ leaves those letters legal. Thus $b$ and $a$ together form a word, and splitting the word gives the inverse correspondence.
+Finally, the legality of a letter on $L$ depends only on stages below $\beta$. By (ii) a condition of $B$ forces this legality exactly when its restriction below $\beta$ does. Later letters on $J$ do not depend on $L$. Thus a word on $J\cup L$ splits into a pair $(b,a)$ with $b\in B$ forcing $a\in K$, and every such concrete pair gives a word. This proves (iii).
 \end{proof}
 
 \begin{proposition}\label{prop:ccc}
-Each $C_\alpha$ forces that $S_\alpha$ is ccc. For each parent $t$ introduced at $\gamma$, the set $X_t$ contains an uncountable clique after stage $\gamma+1$, and this remains true at all later stages.
+For every $\alpha\leq\theta$, $C_\alpha$ forces that $S_\alpha$ is ccc.
 \end{proposition}
+
 \begin{proof}
-Countably closed forcing preserves the ccc of a ground model order. Otherwise by recursion of length $\omega_1$, taking lower bounds at countable limits, we could decide successive terms of a name for an uncountable antichain and obtain one in the ground model. This applies to the later preparation quotients. The Cohen product is ccc by the $\Delta$-system lemma. At a limit we use the finite support iteration theorem of Solovay and Tennenbaum~\cite{ST71}. Indeed, thin an uncountable family to a $\Delta$-system of finite stage supports. A proper initial segment containing the root supplies two compatible restrictions by induction. The remaining supports are disjoint.
+Work in $V[H_\alpha]$ and induct through the stages of $S_\alpha$. The Cohen product is ccc. At a limit use the finite support argument of Solovay and Tennenbaum~\cite{ST71}. Thin the finite stage supports to a $\Delta$-system. In a proper initial segment containing the root, two restrictions are compatible by induction. Above it the supports are disjoint.
 
-It remains to check \eqref{eq:product} at $\beta=\gamma+1$. Work after preparation through $\beta$ and after forcing with $S_\beta=S_\gamma$. Suppose there were an uncountable antichain in this product. Thin the finite supports to a $\Delta$-system of factors $(r,n)$. Only the common factors matter for compatibility. In each condition collect the positions $(t(r),\xi)$ in these factors, counting a position just once even if it occurs in several factors. Thin again to a $\Delta$-system of these finite sets of positions. Fix which common factors contain each root position. Enumerate the remaining positions so that their number $k$, their parents and their incidences with the common factors are fixed. If $k=0$ the conditions are compatible.
+For the successor step it suffices to prove the ccc of $\mathbb K_\gamma$ in the $S_\gamma$-extension, where $\gamma>0$. Suppose there were an uncountable antichain in $\mathbb K_\gamma$. Thin to a $\Delta$-system of supports with finite root $T$. Only factors in $T$ can prevent compatibility. Choose $\tau$ beyond which copies in $T$ agree. By thinning we may fix all entries below $\tau$ in the common factors, since there are only countably many choices for them.
 
-Whenever two different enumeration indices occur in one factor, their values are adjacent within each condition. By openness and a countable base we may thin to make the corresponding values adjacent also across conditions. Compatibility with root positions already follows from each condition. Hence adjacency in $G^k$ of two tuples of the remaining values would give compatibility by taking unions. Their closure is therefore a member of $\mathcal I_k$.
+For each remaining condition collect the positions $(A_t,\xi)$ with $t\in T$ and $\xi\geq\tau$ used by its letters. A position used several times has just one value. Thin these finite sets of positions to a $\Delta$-system and fix the incidences of the root positions with the factors. Enumerate the private positions so that their number $d$, the corresponding $A_t$ and their incidences with the factors are constant. If $d=0$, two conditions are compatible.
 
-To apply the avoidance property, we need a code from before $T_\gamma$ was forced with. In the preparation extension through $\beta$, take an $S_\gamma$-name for the tree of this closed set and use countable antichains deciding its bits. The resulting code is a countable sequence of ground model symbols, hence belongs to $V[H_\gamma]$. It can be read as a code for a member of $\mathcal I_k$ in every generic extension, with the empty set as default. By \Cref{lem:absolute} the forcing tests on the vertex names and this code agree in the two preparation models. In the extension containing our antichain the default is not used, since the closure there is independent.
+Whenever distinct enumeration indices occur in one factor, their values in each condition are adjacent. By openness and a countable base, thin so that these adjacencies also hold across conditions. All edges involving the fixed entries are already tested. Thus if two tuples of the $d$ private values were adjacent in $G^d$, coordinatewise union would give compatibility. The closure of the set of tuples is consequently in $\mathcal I_d$.
 
-By \Cref{lem:tails} every tuple with all indices sufficiently high avoids this set. But the remaining positions are disjoint from condition to condition and have a fixed finite list of parents. Only countably many tuples can use an index below a given countable bound. This is a contradiction.
-
-Now the covering property of \eqref{eq:product} and \Cref{lem:copies} give an uncountable clique of indices for each parent. Its values are distinct and belong to $X_t$. The triples witnessing membership stay active by \Cref{lem:factor}, and $\omega_1$ is preserved.
+By the induction hypothesis $S_\gamma$ is ccc, so this closure has an $S_\gamma$-code in $V[H_\alpha]$, using the empty default if needed in other generics. It is a countable sequence of ground model symbols, hence already available in $V[H_\gamma]$. By \Cref{lem:factor}(i) we may use \eqref{eq:tail} for this code and a fixed choice of representing nodes in $T$. Only countably many private tuples can meet any bounded interval of indices, since the positions are disjoint between tuples and only finitely many $A_t$ occur. We have contradicted \eqref{eq:tail}.
 \end{proof}
 
 \begin{lemma}\label{lem:theta}
-The preparation $C_\theta$ is $\theta$-cc.
+The forcing $C_\theta$ is $\theta$-cc.
 \end{lemma}
 \begin{proof}
-Let $\mathcal A$ be an antichain of size $\theta$. Take $W\prec H(\chi)$ for sufficiently large regular $\chi$ containing $\mathcal A$ and the construction, with $|W|=\mu$, $\mu+1\subset W$ and $W^\omega\subseteq W$. Such a model exists since $\mu^\omega=\mu$, by taking an elementary chain of length $\omega_1$ including all countable sequences from each model at the next step. For $t\in W$ a parent, $I_t\subset W$ by the enumeration of $I_t$.
+Suppose $\mathcal A$ were an antichain of size $\theta$. Take $W\prec H(\chi)$ for large regular $\chi$, containing $\mathcal A$ and the construction, with $|W|=\mu$, $\mu+1\subseteq W$ and $W^\omega\subseteq W$. Such a model exists by $\mu^\omega=\mu$, using an elementary chain of length $\omega_1$ and including all countable sequences from each model in the next. For a positive-stage node $t\in W$ we have $A_t\subseteq W$ since $|A_t|\leq\mu$.
 
-Choose $p\in\mathcal A\setminus W$. For the stages of $p$ in $W$ record their heights and the nodes listed there that belong to $W$, together with their stems or binary strings. For a parent in $W$ all codes in its stem use nodes in $I_t$. Hence this countable record belongs to $W$. By elementarity some $q\in\mathcal A\cap W$ has the prescribed data. All stages and nodes listed by $q$ belong to $W$, so on common stages heights agree and on common nodes the entries agree. Uniting the data stage by stage gives a common extension. On common stages no height increases, so commitments can be united and no new agreements of bits are required. This is a contradiction.
+Take $p\in\mathcal A\setminus W$. On the stages of its support in $W$ record the heights and the listed nodes in $W$ with their sequences. This is a countable record in $W$, since the codes in these sequences use only predecessors. By elementarity some $q\in\mathcal A\cap W$ has the prescribed data. Its stages and listed nodes are all in $W$. On common stages the heights agree and on common nodes the sequences agree. We unite the entries and close the colors under projections and sections. No height on a common stage has increased, so neither extension rule requires a test there. This contradicts incompatibility.
 \end{proof}
 
-The construction admits the following permutations. Permute the Cohen nodes arbitrarily. At a parent stage the permutation $\pi$ already defined sends $(e,\mathcal X)$ to $(\pi\circ e,\pi\mathcal X)$. Take any bijection between the corresponding sets of $\delta$ copies. Likewise map the children of $t$ bijectively to those of $\pi t$. Stages, indices in $\omega_1$ and factor numbers $n$ stay fixed. To see that this recursion is well defined, suppose that the action through all stages below $\gamma$ is already defined. Write $S_\gamma^H$ for the word order computed from $H=H_\gamma$. If $g$ is generic for $S_\gamma^H$, the image of each word of a code is in $\pi g$ exactly when the original word is in $g$. The same holds for the preparation part of a triple in a table. Consequently
-\[
-  (\pi y)[\pi g]=y[g],\qquad
-  X(\pi\mathcal X)[\pi H,\pi g]=X(\mathcal X)[H,g],
-\]
-where the brackets indicate the filters used to interpret the codes. The identity for point codes extends to closed set codes since taking sections and projections commutes with the action. As $\pi$ maps $S[I]$ onto the order on $\pi I$ computed from $\pi H$, the quantifiers in \eqref{eq:selection} have precisely the same ranges after translation. The inverse permutation proves the converse. This pairs the admissible types bijectively.
+We will use permutations of the nodes, defined by recursion on the stages. On the Cohen nodes the permutation is arbitrary. At a stage $\gamma>0$ it maps the copies over $A$ bijectively onto the copies over $\pi A$, where $\pi$ is the permutation already defined below $\gamma$. Acting on words and codes by renaming their nodes gives an automorphism of $C_\alpha$ and an isomorphism between the word orders at $H_\alpha$ and $\pi H_\alpha$. Indeed a word belongs to a filter exactly when its image belongs to the image filter. Thus codes read the same values after translation, preserving \eqref{eq:avoid} and \eqref{eq:cliques} inductively.
 
-The extension rules for stems and commitments are now preserved, since the list of indices and the assertions about their values are preserved. At a child stage the equality of bits required for siblings is unchanged, as is the clique test for every letter. This gives the next isomorphisms. At limits they agree on overlaps, and they preserve countable supports in the preparation and finite supports in the word order. Thus $\pi$ is an automorphism of the preparation and induces an isomorphism $S_\alpha^H\longrightarrow S_\alpha^{\pi H}$. In particular a forcing assertion at $H$ is carried to the assertion with all its parameters translated at $\pi H$.
+If $I$ is downward closed, a permutation on an initial segment fixing the nodes of $I$ there extends to a permutation fixing $I$ pointwise. Each later $t\in I$ has all its predecessors fixed. In the construction of \Cref{sec:forcing} we take $I$ to contain all copies of each of its positive-stage nodes. Thus at a stage over $A$ with no copy in $I$ we may prescribe countably many distinct images in the corresponding family and then extend to a bijection.
 
-Fixing a node fixes all its predecessors pointwise, by the use of the enumeration $e$. A permutation on an initial segment fixing the part of a downward closed set $I$ there extends to one fixing $I$ pointwise. Indeed each later node of $I$ has its type or parent fixed. When $|I|\leq\mu$, in each family of copies we may also prescribe countably many distinct images outside $I$ for nodes outside $I$ before extending the bijection.
+\section{Omitting an interval of indices}\label{sec:pair}
 
-\section{Closed sets in the clique extension}\label{sec:pair}
+We need to keep a point $x$ out of a closed independent set named in a clique extension. For a forcing $Q$, a name $F$ for a member of $\mathcal I_d$ and $a\in Q$, write
+\begin{equation}\label{eq:trace}
+         P_a^Q(F)=\{x\in Z^d:a\Vdash_Q\check x\in F\}.
+\end{equation}
+Membership means that $a$ forces $F$ to meet each basic neighborhood of $x$. Thus $P_a^Q(F)$ is closed. If $a,b$ are compatible, $P_a^Q(F)\cup P_b^Q(F)$ is independent, since a common extension puts all its points into $F$.
 
-Consider a closed independent set named in a product extension. We want to exclude a given point $x$ from the set by removing countably many indices from the factors of the product. For each condition $a$ we know the closed set $P_a^K(F)$ of points which $a$ puts into $F$. Thus we need to remove at least one index used by each $a$ with $x\in P_a^K(F)$. There is a restriction on this operation. Some indices have already been prescribed, and at some factors even the tail of the set of indices is determined.
-
-Fix \eqref{eq:factor} with $L$ countable. Call a parent of a member of $L$ \emph{free} if it has no child in $J$. For $a\in K$ write $a_f$ for the part over free parents and $a_o$ for the rest. View $a_f$ as a finite set of triples $(r,n,\xi)$. We say that $a$ uses the position $(t(r),\xi)$ for each such triple.
-
-In the $B$-extension $K$ is ccc by \Cref{prop:ccc,lem:factor}. Moreover the product on the factors of $a_o$ is $\sigma$-linked, that is, a countable union of families of pairwise compatible conditions. Indeed for $r\in L$ with a sibling $s\in J$, $A_r\setminus A_s$ is countable. Given $a\in K_r$, record its intersection with that difference and the index of a generic clique at $s$ covering the remainder. Two members with the same record have a union in $K_r$. In a countable finite support product we record also the finite support and one such label per factor. In the full $S_\alpha$-extension the entire $K$ is $\sigma$-linked by the same argument, using the generic cliques at the nodes of $L$ themselves.
-
-If the entire product were already $\sigma$-linked in the $B$-extension, we could take, for each linked family $\mathcal L$, the closed set
-\[
-                  \overline{\bigcup_{a\in\mathcal L}P_a^K(F)}.
-\]
-It is independent since any two of its constituent sets have independent union. Avoiding these countably many closed sets would exclude $x$ from every $P_a^K(F)$ without removing any indices.
-
-For a free factor we have only the ccc at our disposal. Suppose that no countable set of positions meets all the conditions in question above a fixed height. We can then find two compatible conditions $a,b$ putting $x$ into $F$, with disjoint sets of positions above that height and the same free part $p$ below it. Their compatibility away from $p$ can be witnessed by basic neighborhoods. These neighborhoods need only ensure compatibility of a left condition with a right condition. Two left conditions need not be compatible. This suggests using $P_a^K(F)\cap P_b^K(F)$ for each pair and taking the union over pairs with the same neighborhoods. We shall need the resulting family for each $p$ to be defined before the height is chosen.
+Let $K$ be a ccc finite support product of countably many orders of finite cliques as in \eqref{eq:cliques}. Here the sets $E_t$ and the values $w_{t,\xi}$ are given. Identify a condition with its finite set of pairs $(t,\xi)$. One would like to avoid all the sets $P_a^K(F)$ using countably many colors. For each finite set $p$ of pairs we construct a countable family $\Gamma(p,F)\subseteq\mathcal I_d$. If $x$ avoids every member of $\Gamma(p,F)$ for all $p$ with indices below $\eta$, then there is a countable $\tau>\eta$ such that every $a$ with $x\in P_a^K(F)$ uses an index in $[\eta,\tau)$.
 
 \begin{lemma}\label{lem:pair}
-In the $B$-extension let $F$ be a $K$-name for a member of $\mathcal I_d$. For each finite set $p$ of triples on free factors, called a root, there is a countable family $\Gamma(p,F)\subseteq\mathcal I_d$ with the following property. If $\eta<\omega_1$ and $x\in Z^d$ avoids every member of $\Gamma(p,F)$ for every $p$ with indices below $\eta$, there is a countable set $E$ of free positions of index at least $\eta$ such that
-\[
- x\in P_a^K(F)\quad\Longrightarrow\quad a\text{ uses some position in }E .
-\]
-\end{lemma}
-\begin{proof}
-Use the empty family $\Gamma(p,F)$ if $p$ is not a legal free part. Cover the product on the factors of $a_o$ by linked families $\mathcal L_m$, $m<\omega$. For fixed $p$ and $m$ consider pairs $(a,b)$ with $p\subseteq a_f\cap b_f$ and $a_o,b_o\in\mathcal L_m$. Specify finite lists for $a_f\setminus p$ and $b_f\setminus p$, giving for each entry its factor $(r,n)$ and a basic neighborhood of its vertex value. Whenever a left entry and a right entry have the same factor, require that their neighborhoods have product contained in $G$. Empty lists are allowed. For each specification put in $\Gamma(p,F)$ the set
-\[
- \overline{\bigcup_{(a,b)}
-       \bigl(P^K_a(F)\cap P^K_b(F)\bigr)},
-\]
-where the pairs realize the specification. The list of factors is countable, the base of $Z$ is countable and no indices outside $p$ are specified. In particular this family is countable even when there are uncountably many pairs realizing one specification.
-
-To check independence take $x_0\in P^K_a(F)\cap P^K_b(F)$ and $x_1\in P^K_{a'}(F)\cap P^K_{b'}(F)$ from two pairs realizing the same specification. We claim that $a$ and $b'$ have a common extension. Their parts on the nonfree factors belong to $\mathcal L_m$. On a free factor the union of the two finite sets is a clique. Indeed, pairs meeting $p$ are already tested in $a$ or $b'$, and the remaining cross pairs have their values in the prescribed left and right neighborhoods. A common extension therefore forces both $x_0$ and $x_1$ into $F$, ruling out adjacency. Openness gives independence of the closure. The construction has made no reference to $\eta$.
-
-For example, if the two lists consist of one entry each at the same factor, a specification may require the left value to take value $0$ at $k$ and the right value to take value $1$ there. The integer $k$ witnesses all the required cross edges at once. The positions producing these two values may vary from pair to pair.
-
-Now fix $\eta$ and $x$ as in the statement. If $x\in P_a^K(F)$ and all free indices of $a$ are below $\eta$, the pair $(a,a)$ with $p=a_f$ and both lists empty gives a member of $\Gamma(p,F)$ containing $x$. Thus every condition putting $x$ into $F$ uses at least one free position of index at least $\eta$.
-
-If the conclusion fails, choose such conditions $a_i$ for $i<\omega_1$ as follows. At step $i$ take as proposed $E$ all free positions of index at least $\eta$ used by any $a_j$, $j<i$. This is countable, so we can choose $a_i$ avoiding it. The sets of high free positions are nonempty and pairwise disjoint. The possible triples below $\eta$ form a countable set, since $L$ and $\eta$ are countable. Thin to fix the finite set $p$ of these triples and a common linked family $\mathcal L_m$ for the nonfree parts.
-
-By the ccc there are two compatible conditions left. In a common free factor the entries on opposite sides outside $p$ have distinct indices by disjointness. Compatibility therefore makes their values adjacent. For each such cross pair choose basic neighborhoods witnessing adjacency, and for each entry intersect the finitely many neighborhoods chosen for it. This gives a specification realized by our pair, so the resulting member of $\Gamma(p,F)$ contains $x$. This contradiction proves the lemma.
-\end{proof}
-
-If $x$ is a $B$-name forced to satisfy the hypothesis, we can choose $E$ before forcing with $B$. Indeed, deciding each entry of a name for an enumeration of $E$ on a maximal antichain gives a countable set containing all possible entries, by the ccc of $B$. In particular the resulting set meets the free part of every condition forcing membership, simultaneously in every $B$-extension.
-
-We next need a single countable set of positions that works for a possibly uncountable family of tuples. The key is to pass to the full extension to obtain a countable cover by linked families, while keeping the codes of the resulting closed sets available before the sequences of vertices are chosen.
-
-\begin{lemma}\label{lem:uniform}
-Work in $V[H_\gamma]$ for a stage $\gamma$ introducing parents. Let $B*K$ be the factorization in \eqref{eq:factor} for a stage $\beta<\gamma$ and $L$ countable, with $J\cup L\subseteq D_{<\gamma}$. Let $F$ be a $B*K$-code for a closed independent set in $Z^d$. For $\varnothing\ne e\subseteq d$, let
-\[
-  \mathcal D_e(F)=
-   \begin{cases}
-    \{F\} & e=d,\\
-    \{D_{e,U,V}(F): U\times V\subseteq G^{d\setminus e}\} &e\ne d,
-   \end{cases}
-\]
-where $U,V$ range over basic boxes. Fix $B$-names for the families in \Cref{lem:pair}, for each $D$ above in place of $F$. Fix $\eta<\omega_1$ and a list $(t_i)_{i\in d}$ of parents at $\gamma$ with $I_{t_i}\subseteq J$ for all $i$, where $B=S[J]$.
-
-In $V[H_{\gamma+1}]$ consider all tuples $z=(w_{t_i,\xi_i})_{i\in d}$ at distinct nonempty positions with $\xi_i\geq\eta$. Suppose that for every such tuple, every nonempty $e\subseteq d$, every $D\in\mathcal D_e(F)$ and every free root $p$ below $\eta$, we have
-\[
-    1_B\Vdash z\restriction e\notin\bigcup\Gamma(p,D).
-\]
-There is a countable set $E$ of free positions of index at least $\eta$ such that for all these tuples,
-\[
-   1_B\Vdash(\forall a\in K)\,
-   \bigl(a\text{ avoids }E\ \Longrightarrow\ z\notin P_a^K(F)\bigr).
-\]
+For a $K$-name $F$ for a member of $\mathcal I_d$, there are countable families $\Gamma(p,F)\subseteq\mathcal I_d$, indexed by the finite sets $p$ of pairs, with the following property. Let $\eta<\omega_1$ and suppose $x$ misses every member of $\Gamma(p,F)$ for every $p$ with indices below $\eta$. Then some $\tau\in(\eta,\omega_1)$ satisfies
+\begin{equation}\label{eq:gap}
+        x\in P_a^K(F)\quad\Longrightarrow\quad
+        (\exists (t,\xi)\in a)\ \eta\leq\xi<\tau .
+\end{equation}
 \end{lemma}
 
 \begin{proof}
-All forcing assertions about a particular tuple are taken in $V[H_\gamma]$. Indeed, each of its finitely many point codes belongs to that model, although we select their positions using the $T_\gamma$-generic filter. By \Cref{lem:pair} and the observation following it, for each tuple $x$ we may therefore choose a countable $E_x$ in $V[H_\gamma]$ satisfying the conclusion for $x$.
+Consider pairs $a,b\in K$ containing $p$. Specify finite lists for $a\setminus p$ and $b\setminus p$, giving for each entry its factor and a basic neighborhood of its vertex value, but omitting its ordinal index. For entries on opposite sides in the same factor require that the product of their neighborhoods be contained in $G$. There are countably many specifications, including the two empty lists. For each put in $\Gamma(p,F)$ the set
+\begin{equation}\label{eq:paired}
+      \overline{\bigcup_{(a,b)} \bigl(P_a^K(F)\cap P_b^K(F)\bigr)},
+\end{equation}
+where the pairs realize the specification.
 
-Suppose now that no countable set works for all the tuples. Recursively choose tuples $x_i$ and concrete pairs $(b_i,a_i)$ for $i<\omega_1$ such that
-\[
- b_i\Vdash_B a_i\in K\ \text{ and }\ x_i\in P_{a_i}^K(F).
-\]
-At step $i$ exclude from $a_i$ every free position of index at least $\eta$ used by a previous $a_j$, as well as $\bigcup_{j<i} E_{x_j}$. This excludes only countably many positions. The $x_i$ are distinct, and each free position of index at least $\eta$ occurs in at most one $a_i$.
+For any two such pairs $(a,b)$ and $(a',b')$, the union of $a$ and $b'$ is legal. All edges involving $p$ are already tested, and the remaining cross edges hold by the neighborhoods. Hence any two points of the union in \eqref{eq:paired} lie in $P_a^K(F)$ and $P_{b'}^K(F)$ for compatible $a,b'$. This proves independence, also after closure. Taking the intersection within each pair is important. Two left sides with the same specification need not be compatible.
 
-Apply the $\Delta$-system lemma to the finite sets of positions giving the $x_i$. Each set of positions gives at most $|d|!$ tuples. After thinning, the root occupies a fixed set $e\subsetneq d$ of coordinates in a fixed order. Write $y$ for the corresponding subtuple. The remaining positions are disjoint from tuple to tuple. For every $\tau<\omega_1$ all but countably many tuples thus have all their remaining indices at least $\tau$, since only finitely many parents occur.
+Now fix $\eta,x$. For each $p$ below $\eta$, take a maximal family $\mathcal A_p$ of pairwise incompatible conditions of $K$ among those $a$ with $x\in P_a^K(F)$ and with part below $\eta$ exactly $p$. There are countably many such $p$ and each $\mathcal A_p$ is countable. Choose $\tau\in(\eta,\omega_1)$ strictly above every index occurring in these families.
 
-If $e\ne\varnothing$, apply \Cref{lem:pair} to $y$ and each of the sets $D_{e,U,V}(F)$. The hypothesis on the subtuple supplies exactly the avoidance required by that lemma. Taking a countable union gives $E_y\in V[H_\gamma]$ such that
-\[
-  1_B\Vdash y\notin P_a^K(D_{e,U,V}(F))
-  \quad\text{for all }U,V\text{ and all }a\in K\text{ avoiding }E_y.
-\]
-If $e=\varnothing$, put $E_y=\varnothing$ and interpret a section at $y$ as the original set.
-
-In the $B$-extension, if $a,a'\in K$ are compatible and both avoid $E_y$, then
-\[
- P_a^K(F)[y]\ \cup\ P_{a'}^K(F)[y]\ \in\ \mathcal I_{d\setminus e}.
-\] Indeed, an edge in this union has endpoints in basic boxes $U,V$ with $U\times V\subseteq G^{d\setminus e}$. The common extension $a\cup a'$ still avoids $E_y$ and forces that $F[y]$ meets both boxes. For $e\ne\varnothing$ this forces $y\in D_{e,U,V}(F)$, a contradiction. For $e=\varnothing$ it contradicts independence of $F$.
-
-The assertion about these closed sections persists in the full $S_\gamma$-extension. There $K$ is a countable union of linked families. In each family, take the closure of the union of the sections corresponding to conditions avoiding $E_y$. The resulting closed independent sets cover every such section. Choose $S_\gamma$-codes for them in $V[H_\gamma]$. Their definition uses only $y$ and $E_y$ in addition to the original data, so it makes no reference to the sequence of counterexamples.
-
-By \Cref{lem:tails} and regularity of $\omega_1$, there is a common $\tau<\omega_1$ beyond which every tuple of the remaining positions is forced to avoid all these closed sets. Choose $i$ with all remaining indices at least $\tau$ and $a_i$ avoiding $E_y$. Each requirement omits only countably many $i$. But $b_i$, viewed in $S_\gamma$, forces that the remaining part of $x_i$ belongs to $P_{a_i}^K(F)[y]$. This is a contradiction.
+If $a$ violated \eqref{eq:gap}, let $p$ be its part below $\eta$. By maximality, $a$ is compatible with some $b\in\mathcal A_p$. The indices in $a\setminus p$ are at least $\tau$, and those in $b\setminus p$ are below $\tau$. In each common factor all cross pairs outside $p$ are therefore edges. By openness choose neighborhoods witnessing them simultaneously. This gives a specification for $(a,b)$, so \eqref{eq:paired} contains $x$, a contradiction. This includes the case $a=p$, for which one may simply use the pair $(a,a)$.
 \end{proof}
 
-We record a further consequence of finite support for use at limit stages.
-\begin{lemma}\label{lem:limit}
-Let $J$ be downward closed and let $(J_\nu)_{\nu\in A}$ be a nonempty increasing chain of downward closed subsets of $J$. Put $B=S[J]$ and $B_\nu=S[J_\nu]$. Suppose that a closed set code $F$ is supported by $\bigcup_{\nu\in A}J_\nu$ and that a tuple of point codes $x$ of the same arity is supported by every $J_\nu$. If
+Two features of the lemma will be used. The families in \eqref{eq:paired} do not depend on $\eta$. Also, if $K,F,x$ are given after a ccc forcing $B$ and $1_B$ forces the hypothesis for a fixed $\eta$, we may choose $\tau$ before forcing with $B$. Bound the possible values of a name for $\tau$ on a countable maximal antichain.
+
+We record how to use \eqref{eq:gap} when the product itself changes. Suppose $K'$ is obtained by restricting the sets $E_t$, keeping the values at all retained indices. Compatibility in $K'$ is the restriction of compatibility in $K$, by the union test. Suppose names $F',F$ for closed sets in $K',K$ have, for each basic box, a common maximal antichain deciding with the same answers whether the set meets the box. Then
+\begin{equation}\label{eq:compare}
+                 P_a^{K'}(F')=P_a^K(F)\qquad(a\in K').
+\end{equation}
+Indeed $a$ forces a positive answer exactly when it is incompatible with every member giving a negative answer. The claim follows from the neighborhood characterization of \eqref{eq:trace}. In particular, if $K'$ omits the interval in \eqref{eq:gap}, then $1_{K'}\Vdash\check x\notin F'$. No completeness of the inclusion $K'\subseteq K$ is needed.
+
+\section{Completing a restriction}\label{sec:completion}
+
+Fix $\alpha\leq\theta$ and a downward closed $I\subseteq D_{<\alpha}$ containing all copies of its positive-stage nodes. We want to work on $I$ even if the given preparation condition uses many other nodes. We first strengthen the condition using a countable elementary submodel.
+
+Take $M\prec H(\chi)$ countable, containing $\alpha,I$ and the construction, for sufficiently large regular $\chi$. We may include the relevant forcing relations as predicates. In $V$ take a decreasing sequence $(g_i)_{i<\omega}$ in $M\cap C_\alpha$ meeting all dense sets in $M$, starting with any prescribed $g_0\in M\cap C_\alpha$. Put
 \[
-  1_{B_\nu}\Vdash x\notin P^{B/G_{B_\nu}}_1(F)
-  \qquad(\nu\in A),
+             \eta=M\cap\omega_1,\qquad h=\bigwedge_i g_i .
 \]
-then $1_B\Vdash x\notin F$.
-\end{lemma}
-\begin{proof}
-Put $J_*=\bigcup_{\nu\in A}J_\nu$. If $b\in B$ forces $x\in F$, so does its restriction to $J_*$. Indeed, a condition below that restriction forcing the opposite in $S[J_*]$ could be amalgamated with $b$, and membership of a point in a coded closed set is absolute. Since the restriction is finite, it belongs to some $B_\nu$. In $B_\nu$ it therefore forces the top of the quotient to force $x\in F$, a contradiction.
-\end{proof}
+At every positive stage $\gamma\in M\cap\alpha$, $h$ has height $\eta$, lists precisely the nodes of that stage in $M$ and includes all the colors on $D_{<\gamma}$ in $M$. Indeed each of these requirements is dense for a specified node, color or lower bound on the height. Conversely every countable set in $M$ is a subset of $M$. At stages outside $M$ the entry of $h$ is empty.
 
-
-\section{Extending permutations}\label{sec:completion}
-
-Fix $\alpha\leq\theta$ and a downward closed $I\subseteq D_{<\alpha}$ of size at most $\mu$. Suppose a preparation condition $p$ forces a statement about a table supported by $I$. The condition may mention nodes outside $I$. Merely omitting these nodes could destroy the statement, or even leave an illegal condition. Instead we shall strengthen $p$ to a condition $h$ obtained from a countable elementary submodel. The restriction of $h$ to $I$ will then suffice to put some image of $p$ into the generic filter by a permutation fixing $I$ pointwise.
-
-There are two different uses of countability here. The model supplies countably many names for closed sets. Each of those names, occurring in a commitment at a later stage, can constrain uncountably many tuples from the generic sequences. We shall use \Cref{lem:uniform} to handle all the tuples for one commitment before taking the union over the model.
-
-\subsection{Restrictions of a preparation condition}
-
-Take a countable $M\prec H(\chi)$ containing $\alpha,I$ and the construction, where $\chi$ is sufficiently large and regular. We include the relevant forcing relations as predicates. In $V$ choose a descending sequence $(g_i)_{i<\omega}$ of conditions in $M\cap C_\alpha$ meeting every dense subset of $C_\alpha$ belonging to $M$. We may start with any prescribed $g_0\in M\cap C_\alpha$, by enumerating these dense sets and using elementarity at each step. Put
+For $\lambda\in M\cap(\alpha+1)$, called a cut, write
 \[
-              \eta=M\cap\omega_1,\qquad h=\bigwedge_{i<\omega}g_i.
+          J_\lambda=I\cup D_{<\lambda},\qquad
+          J^\gamma_\lambda=J_\lambda\cap D_{<\gamma}.
 \]
-If $\gamma\in M\cap(\alpha+1)$, the sequence $(g_i\restriction\gamma)_{i<\omega}$ has the same property for $C_\gamma$. Indeed the inverse image of a dense set under restriction is dense, since a stronger prefix can be substituted without changing any later entry. Its lower bound is $h\restriction\gamma$.
-
-Every countable set belonging to $M$ is contained in $M$. In particular all stages and nodes appearing in the $g_i$ belong to $M$, and all heights are below $\eta$. Conversely, at a stage $\xi\in M\cap\alpha$ of parents or children, the requirements to list a given node in $M$ and to exceed a given height below $\eta$ are dense and belong to $M$. Thus $h$ has height $\eta$ at $\xi$ and lists exactly $M\cap D(\xi)$. At a parent stage the same argument applies to every commitment in $M$. Here it matters that arbitrary syntactic codes are allowed. Adding a commitment requires no prior decision about which of its words will be legal. We conclude that for every finite list of parents in $M$ at this stage the commitments of $h$ on that list consist of all the codes of the appropriate arity in $M$.
-
-Call the elements of $M\cap(\alpha+1)$ \emph{cuts}. For such a cut $\lambda$ put
-\[
-      J_\lambda=I\cup D_{<\lambda},\qquad
-      J^\gamma_\lambda=J_\lambda\cap D_{<\gamma},\qquad
-      B^\gamma_\lambda=S[J^\gamma_\lambda].
-\]
-We will use $B^\gamma_\lambda$ in the model with its indicated preparation generic. Define $h^\lambda$ by keeping the heights of $h$ and the entries at the nodes of $J_\lambda$. At a parent stage $\gamma$ retain a commitment if its parents are retained and its code is supported by $J^\gamma_\lambda$. This restriction is closed under \eqref{eq:projection} because a projection uses no additional nodes. In particular $h^\alpha=h$, and $h^0$ keeps just the nodes of $I$.
-
-For $\gamma\in M\cap(\alpha+1)$, restriction of $h^\lambda$ to $\gamma$ gives the very same data as starting with $h\restriction\gamma$ and $I\cap D_{<\gamma}$ and taking the cut $\min(\lambda,\gamma)$. This identity permits induction on $\alpha$. The first task of the induction will be to prove that all these restrictions are conditions.
+Let $h^\lambda$ be obtained from $h$ by keeping the heights, the nodes in $J_\lambda$ with their sequences, and at each $\gamma$ the colors supported by $J^\gamma_\lambda$. This is a condition. All predecessors of a retained node are retained, and the prescribed closure of the colors uses no further nodes. We have $h^\alpha=h$ and $h^\lambda\leq h^\xi$ for $\xi\leq\lambda$.
 
 \begin{lemma}[Completion]\label{lem:completion}
-For every cut $\lambda$, $h^\lambda$ is a condition of $C_\alpha$. If $h^\lambda\in H_\alpha$, there is a permutation $\pi$ in $V$ fixing $J_\lambda$ pointwise such that $\pi h\in H_\alpha$.
+For every cut $\lambda$ and every $p\leq h^\lambda$ there are $q\leq p$ and a permutation $\pi$ fixing $J_\lambda$ pointwise such that $q\leq\pi h$.
 \end{lemma}
 
-At a stage $\beta$ of children put $N_\beta=M\cap(D(\beta)\setminus I)$. We will need to specify the tails of the images of these children. Call $r\in N_\beta$ free if its parent has no child in $I$. This agrees with the convention of \Cref{sec:pair} when the old set of nodes is $J_\beta$. If $r$ is not free, $t(r)$ belongs to $M$ and elementarity gives a child $s$ of $t(r)$ in $M\cap I$. When $h^\beta\in H_\alpha$, all such $s$ have the same tail $A_s\setminus\eta$, by the genericity criterion at $\beta$. Write $a_r$ for the set of ones in the string of length $\eta$ at $r$ in $h$.
+\subsection{Decisions on a prefix}\label{sec:prefix}
 
-\begin{lemma}\label{lem:choice}
-Suppose $h^\beta\in H_\alpha$ at a cut $\beta<\alpha$ introducing children. For every parent $t$ of a free child in $N_\beta$ there is a set $U_t\subseteq[\eta,\omega_1)$ differing from $A_r\setminus\eta$ by a bounded set for every child $r$ of $t$. Choose any $U'_t\subseteq U_t$ with $U_t\setminus U'_t$ countable.
+We prove \Cref{lem:completion} by induction on $\alpha$, the case $\alpha=0$ being immediate. Suppose it holds at all shorter lengths. If $\gamma\in M\cap\alpha$, the sequence $g_i\restriction\gamma$ meets all dense subsets of $C_\gamma$ in $M$, since a stronger prefix can be substituted. Its union is $h\restriction\gamma$ and taking a cut commutes with taking this prefix, using $I\cap D_{<\gamma}$ and the cut $\min(\lambda,\gamma)$.
 
-There is a permutation $\rho$ in $V$ fixing $J_\beta$ pointwise such that, for each $r\in N_\beta$,
-\begin{equation}\label{eq:choice}
- A_{\rho(r)}=a_r\cup
- \begin{cases}
- U'_{t(r)} & \text{if $r$ is free},\\
- A_s\setminus\eta & \text{if $s\in M\cap I$ is a sibling of $r$}.
- \end{cases}
+Suppose $C_\gamma$ forces the existence of a countable sequence of ground model symbols with a specified property, with parameters in $M$. Some $g_i\restriction\gamma$ already forces that a particular sequence in $M$ works. Indeed the set of conditions deciding a witness is dense by countable closure and belongs to $M$. Once a term of the sequence meets it, elementarity supplies the witness in $M$.
+
+Here is how such decisions pass to a restriction. Write $\varphi(c,H_\gamma)$ for an assertion about word orders and codes in the preparation extension, with all the parameters, including a chosen witness, collected in $c$. We use assertions invariant under renaming, so that $\varphi(c,H_\gamma)$ is equivalent to $\varphi(vc,vH_\gamma)$. If all nodes of $c$ lie in $J^\gamma_\lambda$, then for every permutation $\rho$,
+\begin{equation}\label{eq:prefix}
+ h\restriction\gamma\Vdash\varphi(c,\dot H_\gamma)
+ \quad\Longrightarrow\quad
+ \rho(h^\lambda\restriction\gamma)\Vdash\varphi(\rho c,\dot H_\gamma).
 \end{equation}
-Every such permutation satisfies $\rho h^{\beta+1}\in H_\alpha$.
-\end{lemma}
+Indeed, pull any $r\leq\rho(h^\lambda\restriction\gamma)$ back by $\rho$. By the induction hypothesis for \Cref{lem:completion} at length $\gamma$, there are $s\leq\rho^{-1}r$ and $u$ fixing $J^\gamma_\lambda$ with $s\leq u(h\restriction\gamma)$. Thus $\rho s\leq r$ forces the translated assertion, since $\rho u c=\rho c$. This proves \eqref{eq:prefix} by density.
 
-The freedom to pass from $U_t$ to $U'_t$ will be used in \Cref{sec:selection}. The sets $U_t$ must take account of all later commitments, whereas the extra omissions will serve to keep one particular point out of a countable collection of closed sets.
+We need the following countable witnesses.
+\begin{itemize}[leftmargin=2em]
+\item If $B_0=S[J_0]\subseteq B_1=S[J_1]$ are given by nested downward closed sets and $F$ is a $B_1$-color, use the factorization of $B_1$ over $B_0$. Choose a $B_0$-code for $P_1^{B_1/G_{B_0}}(F)$, the closed independent set of points in the $B_0$-extension which the top of the quotient forces into $F$. If the quotient is a Cohen product we may use any specified condition in place of the top.
+\item For \eqref{eq:factor} with $L$ countable and $F$ supported by $J\cup L$, choose maximal antichains of concrete pairs $(b,a)$ in $B*\dot K$ deciding whether $F$ meets each basic box, and record the answers. In the clique case, for each specified finite $p$ on $L$ also choose a sequence of $B$-codes for the sets in \eqref{eq:paired}, using the indicated factors of $K$.
+\end{itemize}
+The codes exist by the maximum principle and the ccc of the indicated complete suborders. The antichains are countable for the same reason. In the second case $B$ forces that $K$ is ccc by \eqref{eq:factor}. For data in $M$ we take these witnesses in $M$ as above. Thus all indices in the clique parts of the deciding antichains are below $\eta$. Since $L$ is countable and belongs to $M$, each finite $p$ on $L$ with indices below $\eta$ belongs to $M$. We make the choices separately for these $p$. It is crucial here that the definition of the families $\Gamma(p,F)$ did not use $\eta$, which is not in $M$.
 
-\subsection{Names in the countable model}\label{subsec:witnesses}
+\subsection{Induction through the cuts}
 
-We first describe how a permutation putting $h\restriction\gamma$ into $H_\gamma$ gives information about names at length $\gamma$. This argument involves no assumption about the existence of such a permutation.
-
-For ground model data $c,b$, write $\varphi(c,b,H_\gamma)$ for an assertion about the orders and codes interpreted using $H_\gamma$. We use assertions invariant under simultaneous renaming of the nodes, in the sense that
-\begin{equation}\label{eq:rename}
-       \varphi(c,b,H_\gamma)\quad\Longleftrightarrow\quad
-       \varphi(uc,ub,uH_\gamma).
+Starting from $p_\lambda=p$ and $\pi_\lambda$ the identity, construct decreasing $p_\nu$ and permutations $\pi_\nu$ for the cuts $\nu\geq\lambda$ so that
+\begin{equation}\label{eq:cut}
+ p_\nu\leq\pi_\nu h^\nu,\qquad
+ \pi_\nu\restriction J_\xi=\pi_\xi\restriction J_\xi
+                 \quad(\lambda\leq\xi<\nu,\ \xi\text{ a cut}).
 \end{equation}
-The two generic extensions here are the same model, with the word orders identified by the isomorphism of \Cref{sec:chain}.
+All the permutations fix $I$. There are only countably many cuts. A successor ordinal in $M$ has its predecessor in $M$, and below a limit ordinal in $M$ the cuts have no last member. We describe the common part of the construction at a new cut $\nu$.
 
-\begin{observation}\label{obs:witness}
-Let $\gamma\in M\cap(\alpha+1)$ and $b\in M$. Suppose $C_\gamma$ forces the existence of a countable sequence $c$ of ground model symbols satisfying $\varphi(c,b,\dot H_\gamma)$. There is a sequence $c\in M$ for which
-\[
-      g_i\restriction\gamma\Vdash_{C_\gamma}\varphi(\check c,\check b,\dot H_\gamma)
-      \quad\text{for some }i<\omega .
-\]
-For this same $c$, whenever $u(h\restriction\gamma)\in H_\gamma$ we have $\varphi(uc,ub,H_\gamma)$.
-\end{observation}
-\begin{proof}
-By countable closure, conditions deciding a particular ground model witness are dense. This dense set belongs to $M$, so some $g_i\restriction\gamma$ belongs to it. With this condition as a parameter, elementarity gives a witness in $M$. Now $u^{-1}H_\gamma$ contains $h\restriction\gamma$ and hence $g_i\restriction\gamma$. Thus $\varphi(c,b,u^{-1}H_\gamma)$ holds. Apply \eqref{eq:rename}.
-\end{proof}
+At a successor $\nu=\beta+1$ pull back by $\pi_\beta$, so that we start below $h^\beta$ and seek a permutation $\rho$ fixing $J_\beta$. We can then compose on the left by $\pi_\beta$. At a limit take the union of the earlier actions on the $J_\xi$ and extend to a permutation $\rho$ fixing $I$. Indeed the actions already give a permutation on the union of the initial segments, and every predecessor of a node of $I$ stays fixed. This works even if $M\cap\nu$ is bounded in $\nu$.
 
-We use the following three instances. In each case \eqref{eq:rename} holds because renaming the coordinates carries filters to filters, preserves the values of the corresponding point and closed set codes, and respects restriction to the indicated suborders.
+At a successor let $k$ denote the current condition, possibly strengthened. At a limit take $k$ to be the greatest lower bound of the earlier conditions. In the latter case $k\leq\rho h^\xi$ at all earlier cuts $\xi\geq\lambda$, since $\rho$ agrees with $\pi_\xi$ on all the nodes in $h^\xi$. We will form $q\leq k$ by including the data of $\rho h^\nu$ at the heights of $k$ and closing the color sets. At a successor the new sequences at $\beta$ will be described below. At a limit, every stage of $h$ below $\nu$ has already been dealt with, since for each such stage $\xi$ its successor is an earlier cut or is at most $\lambda$.
 
-\begin{enumerate}[label=(\roman*),ref=\roman*,leftmargin=2.5em]
-\item\label{it:quotient} Suppose $J_0'\subseteq J_1'$ are downward closed sets of nodes below $\gamma$ in $M$. Let $B_i=S[J_i']$ and let $F\in M$ be a $B_1$-code for a closed independent set. In the $B_0$-extension there is a closed independent set
-\[
-                    P_1^{B_1/G_{B_0}}(F).
-\]
-Choose a $B_0$-code for this set in $M$. If the extra coordinates are countably many Cohen nodes, we may do the same for $P_a(F)$ at any specified finite Cohen condition $a\in M$. The codes exist because the quotient forces independence and $B_0$ is ccc. When $u$ fixes $J_0'$ pointwise the chosen code stays fixed, even if $u$ moves the extra coordinates.
-
-\item\label{it:antichain} In \eqref{eq:factor} let $J,L,F$ belong to $M$, with $L$ countable and $F$ supported by $J\cup L$. For each basic box take a maximal antichain of concrete pairs $(b,a)$ deciding whether $F$ meets the box. Include the truth value in the record of each pair. Since $B*\dot K$ is ccc, the whole sequence of labeled antichains can be chosen in $M$ by \Cref{obs:witness}. Every pair in these antichains belongs to $M$. In particular all indices in its clique part are below $\eta$.
-
-\item\label{it:gamma} With the same $J,L,F$, fix a finite free root $p\in M$. Choose in $M$ a sequence of $B$-codes for the family $\Gamma(p,F)$ of \Cref{lem:pair}. In the $B$-extension one can choose a countable linked cover of the nonfree part and form the family from it. The maximum principle gives names for the resulting closed sets and the ccc gives countable codes. Only the closed sets require codes. The linked families themselves may be large. For an illegal root we may fill the sequence with empty sets. Different roots may use different linked covers, since the proof of \Cref{lem:pair} fixes the root before choosing two compatible conditions. We make the same choices for $D_{e,U,V}(F)$, always using the original set of factors $L$.
-\end{enumerate}
-
-In these applications $L$ will be the nodes of a specified stage outside $I$ occurring in the words of $F$. Thus $L\in M$ and $L\subseteq M$. Every finite root on these factors whose indices are below $\eta$ belongs to $M$, since each of those indices belongs to $M$. We choose the witnesses separately for each root. At no point do we need $\eta$ or the set of all roots below $\eta$ to be an element of $M$.
-
-The following comparison will be used twice. It explains why the agreement of the strings below $\eta$ is important even when we are free to omit indices above $\eta$.
-
-\begin{lemma}\label{lem:twoimages}
-Let $\gamma\in M\cap(\alpha+1)$ and let $\beta\in M\cap\gamma$ be a stage of children. Take $J,L,F$ as in \textup{(\ref{it:antichain})} with $D_{<\beta}\subseteq J$ and $J\cup L\subseteq D_{<\gamma}$. Suppose $u$ and $v$ fix $J$ pointwise and
-\[
-    u(h\restriction\gamma),\,v(h\restriction\gamma)\in H_\gamma,\qquad
-    A_{v(r)}\subseteq A_{u(r)}\quad(r\in L).
-\]
-In the $B=S[J]$-extension use the labels $(r,n)\in L\times\omega$ for the products $K^u,K^v$ over $u(L),v(L)$ respectively. Then $K^v\subseteq K^u$, and
-\begin{equation}\label{eq:twoimages}
-           P_a^{K^v}(vF)=P_a^{K^u}(uF)\qquad(a\in K^v).
+At $\gamma\geq\nu$ in $M\cap\alpha$ the retained nodes are just those in $M\cap I$ at that stage. Their sequences through $\eta$ are fixed and already present. Only the colors can change. To verify $q\leq\rho h^\nu$ at this stage, assume inductively
+\begin{equation}\label{eq:step}
+                 q\restriction\gamma\leq\rho(h^\nu\restriction\gamma).
 \end{equation}
-\end{lemma}
-\begin{proof}
-Both maps fix the parent of each $r\in L$ and all its predecessors. Thus in the $B$-extension the two factors at $(r,n)$ use exactly the same vertex values wherever the smaller factor is defined. This proves inclusion, and compatibility for conditions of the smaller product agrees in the two products since in each it is tested by the coordinatewise union.
-
-The strings of $u(r)$ and $v(r)$ below $\eta$ both equal the string of $r$ in $h$. Translate the witnesses of \textup{(\ref{it:antichain})} first by $u$ and then by $v$. By \Cref{obs:witness} each translation gives maximal antichains with the recorded decisions in its own iteration. For every pair $(b,a)$ the $B$-part is unchanged. Every triple $(r,n,\xi)$ of $a$ has $\xi<\eta$, so after identifying the labels the same pair occurs on the two lists, with the same decision. Keeping the pairs with $b$ in the $B$-generic filter gives common deciding antichains as in \Cref{lem:comparison}. This proves \eqref{eq:twoimages}.
-\end{proof}
-
-\subsection{Induction on the length of the preparation}
-
-We prove \Cref{lem:completion,lem:choice} together by induction on $\alpha$. At length zero the only condition is the empty one. Suppose that both lemmas hold at all shorter lengths. We first verify legality, then give the successor and limit steps of the induction through the cuts. In the successor step at a stage of children we prove \Cref{lem:choice} at the current length.
-
-\medskip\noindent\emph{Legality of the restrictions.}
-Fix a cut $\lambda$ and suppose $h^\lambda\restriction\gamma$ has been shown to be a condition. At an omitted stage there is nothing to check. At a stage of children only initial strings are specified, and these are legal without any test on earlier values. The issue at a parent stage $\gamma\in M\cap\alpha$ is that a nonempty entry $w$ at a retained parent $t$ has to satisfy
-\begin{equation}\label{eq:stemlegal}
-                1_{S_\gamma}\Vdash w\in X_t .
+Take a tuple $z$ from the sequences in $k$ on the retained nodes, at distinct nonblank positions of indices at least $\eta$. Its point codes use only $I\cap D_{<\gamma}$, since every predecessor of a retained node is in $I$. For every color $F$ of the same arity in $M$ supported by $J^\gamma_\nu$ we must show
+\begin{equation}\label{eq:goal}
+ q\restriction\gamma\Vdash_{C_\gamma}
+                   1_{S_\gamma}\Vdash z\notin\rho F .
 \end{equation}
-This is forced by $h\restriction\gamma$, whereas the prefix we have kept may be weaker.
+This is exactly rule (ii). Rule (i) already holds on the retained nodes. By \Cref{lem:factor} we may check \eqref{eq:goal} on any downward closed set supporting both codes. The induction hypothesis \eqref{eq:step} allows us to apply \eqref{eq:prefix} at this point.
 
-Take any $H_\gamma$ containing $h^\lambda\restriction\gamma$. At length $\gamma$ we may use \Cref{lem:completion} with the model $M$, the restricted sequence, the set $I\cap D_{<\gamma}$ and the cut $\min(\lambda,\gamma)$. Thus some $u$ fixing $J^\gamma_\lambda$ pointwise satisfies $u(h\restriction\gamma)\in H_\gamma$. All the predecessors of $t$ lie in $J^\gamma_\lambda$. The table of $t$ and the name $w$ therefore remain fixed, even if the permutation on length $\gamma$ has not yet been extended to $t$ itself. Translating the assertion forced by $h\restriction\gamma$ proves \eqref{eq:stemlegal} in this arbitrary extension. So the restricted prefix forces it.
+\subsection{Limit cuts and Cohen coordinates}
 
-The commitments have the required syntax and are closed under projections. This finishes the successor step. At limits the support is countable and each prefix is a condition, as required by the definition of $C_\alpha$. Also, for cuts $\nu\leq\lambda$,
-\begin{equation}\label{eq:cutorder}
-                       h\leq h^\lambda\leq h^\nu .
+At a limit pull back by $\rho$, so that $k\leq h^\xi$ at every earlier cut $\xi\geq\lambda$. Fix $\gamma,z,F$ as in \eqref{eq:goal}. For each such $\xi$, set $B_\xi=S[J^\gamma_\xi]$ and put $B=S[J^\gamma_\nu]$. By \eqref{eq:prefix} a $B_\xi$-color in $M$ names
+\[
+                         P_1^{B/G_{B_\xi}}(F).
+\]
+The color belongs to $h^\xi$ at $\gamma$, so $k\leq h^\xi$ gives avoidance of this set by $z$ over $B_\xi$.
+
+All nodes of $F$ outside $I$ occur at stages in $M\cap\nu$, since $F$ is a countable code in $M$. Thus $F$ is supported by the union of the $J^\gamma_\xi$. Suppose $b\in B$ forced $z\in F$. Its restriction to the union would still force it, since any contrary decision on the union could be amalgamated with $b$ by \Cref{lem:factor}(ii). The restriction is a finite word, so it belongs to some $B_\xi$ even when the support of $F$ is spread over all earlier cuts. This word in $B_\xi$ forces that the top of $B/G_{B_\xi}$ puts $z$ into $F$, contrary to the preceding avoidance. This proves \eqref{eq:goal}.
+
+For the step from $0$ to $1$ leave the Cohen nodes fixed and take $k=p_0$. The extra nodes used by $F$ form a countable set $L\in M$ of Cohen coordinates. Over $B=S[J^\gamma_0]$ they give a countable Cohen order $Q$ by \eqref{eq:factor}. Every $a\in Q$ is in $M$. By \eqref{eq:prefix} the $B$-color chosen in $M$ for $P_a^Q(F)$ gives precisely this set. Since $k\leq h^0$, $z$ avoids each of these colors. If $(b,a)$ forced $z\in F$, then $b$ would force $z\in P_a^Q(F)$, since $z$ is already a $B$-name. This proves \eqref{eq:goal}.
+
+\subsection{The successor step at a clique forcing}\label{sec:successor}
+
+Let $\nu=\beta+1$ with $\beta>0$. In the coordinates pulled back as above we start with $p_\beta\leq h^\beta$. We will put the missing copies of stage $\beta$ into the condition. Their initial segments are prescribed by $h$. The choice of where to resume the sequences must take account of the later colors which use these copies.
+
+Take a second countable elementary model $N$ containing $M,h,I,p_\beta,\alpha,\beta$ and the construction. In particular $M\subseteq N$ and $\eta\in N$. Put
+\[
+                  \zeta=N\cap\omega_1>\eta .
+\]
+Starting at $p_\beta$, take a decreasing sequence in $N$ meeting all dense sets of $C_\alpha$ in $N$ and let $k$ be its union. Thus $k\leq h^\beta$. At each positive stage of $N$ its height is $\zeta$ and it lists exactly the nodes in $N$ at that stage. Each of its individual point codes belongs to $N$.
+
+Choose $\rho$ fixing $J_\beta$ and sending all the nodes in $M\cap(D(\beta)\setminus I)$ to distinct copies of their respective families outside $N$. This is possible since a family meeting $I$ is entirely contained in $I$, and every other family has $\omega_1$ copies. At $\beta$ add these fresh nodes to $k$, using the entries of $h$ below $\eta$ and leaving $[\eta,\zeta)$ blank. Explicitly, for each moved node $t$, use
+\begin{equation}\label{eq:blank}
+             w^q_{\rho(t),\xi} =
+              \begin{cases}
+               w^h_{t,\xi} & \xi<\eta,\\
+               \text{blank} & \eta\leq\xi<\zeta.
+              \end{cases}
 \end{equation}
-Indeed each comparison adds nodes and commitments at unchanged heights, so there are no new positions to be tested in the extension relation.
+At all stages include the colors of $\rho h^\nu$ and take the indicated closures. This defines $q\leq k$, with no change of height at any stage. Below $\beta$ we already have $k\restriction\beta\leq h\restriction\beta$. At $\beta$ the colors of $h^\beta$ and $h^\nu$ coincide. By \eqref{eq:blank} every new copy is blank on the added interval and has no retained copy in $I$. Thus both extension rules for $\rho h^\nu$ hold at $\beta$. It remains to verify \eqref{eq:goal} at later stages.
 
-\medskip\noindent\emph{The induction through the cuts.}
-Suppose $h^\lambda\in H_\alpha$. At successive cuts $\nu$ from $\lambda$ to $\alpha$ we construct ground model permutations $\sigma_\nu$ fixing $I$ pointwise such that
-\begin{equation}\label{eq:cutinduction}
-  \sigma_\nu h^\nu\in H_\alpha,\qquad
-  \sigma_\nu\restriction J_\xi=\sigma_\xi\restriction J_\xi
-  \quad(\xi<\nu\text{ an earlier cut}).
+\medskip\noindent\emph{Choosing a comparison copy in $N$.}
+Fix such a $\gamma$ and assume \eqref{eq:step}. Write
+\[
+ J=J^\gamma_\beta,\qquad B=S[J],\qquad
+ L=\{t\in D(\beta)\setminus I:t\text{ occurs in }F\}.
+\]
+Then $L\in M$ is countable and $L\subseteq M$. The purpose of the next choice is to study $F$ on copies already in $k$, where we can apply \Cref{lem:pair} before passing to the new copies. By the induction hypothesis for \Cref{lem:completion} at length $\gamma$, applied with the cut $\beta$, the conditions extending some $u(h\restriction\gamma)$ with $u$ fixing $J$ are dense below $h^\beta\restriction\gamma$. This density assertion has parameters in $N$. Since the sequence forming $k$ meets the corresponding dense set on the prefix, we obtain
+\begin{equation}\label{eq:reference}
+       u\in N,\qquad u\restriction J=\mathrm{id},\qquad
+       k\restriction\gamma\leq u(h\restriction\gamma).
 \end{equation}
-For $\nu\leq\lambda$ use the identity, by \eqref{eq:cutorder}. If $\nu$ is a successor ordinal, its predecessor belongs to $M$. If $\nu$ is a nonzero limit, $M\cap\nu$ has no last member, since the successor of each of its elements also belongs to it. These are precisely the two kinds of steps in the well ordering of the cuts.
+Indeed, add to the dense set the conditions incompatible with $h^\beta\restriction\gamma$, and use elementarity at the term of the sequence meeting it. In particular all the nodes $u(t)$ for $t\in L$ are listed in $k$. The comparison map $u$ may depend on $\gamma$, whereas the fresh copies chosen by $\rho$ work at every later stage.
 
-A permutation fixing $I$ preserves each $J_\xi$ setwise. At a successor step out of $\beta$ we may therefore replace $H_\alpha$ by $\sigma_\beta^{-1}H_\alpha$ and assume $h^\beta\in H_\alpha$. A solution $\rho$ fixing $J_\beta$ in this new generic gives $\sigma_{\beta+1}=\sigma_\beta\rho$ in the original generic. This explains why each step below starts with the identity. It also shows that the argument will work if a prescribed permutation has already put the initial restriction in the filter.
+For $v=u,\rho$, use the labels of $L$ to write $K^v$ for the product over $v(L)$ in the $B$-extension. Both maps fix $J$. Thus $vF$ is a name over $B*\dot K^v$ by \eqref{eq:factor}. We first work below $k\restriction\gamma$, using $u$.
 
-\medskip\noindent\emph{Checking a later parent stage.}
-We give the verification that will be common to several steps. Suppose $\rho$ fixes $I$ and we want to show $\rho h^\nu\in H_\alpha$. We check its restrictions in order of stage, using closure of the filter at limits as in \Cref{sec:forcing}. At a parent stage $\gamma\in M\cap\alpha$ with $\gamma\geq\nu$, exactly the parents of $M\cap I$ at this stage are retained. Their stems, including all their point codes, are fixed. Once the prefix through the stages below $\gamma$ belongs to $H_\gamma$, the additional test for a commitment is
-\begin{equation}\label{eq:test}
-                  1_{B^\gamma_\nu}\Vdash z\notin\rho F .
+For every finite part $p$ on $L$ below $\eta$, the $B$-codes in $M$ chosen in \Cref{sec:prefix} name the family $\Gamma(p,uF)$ in $K^u$, by \eqref{eq:reference}. Indeed $u$ fixes their support and we have identified the labels. These codes were all retained as colors of $h^\beta$ at $\gamma$. Since $k\leq h^\beta$, the tuple $z$ in \eqref{eq:goal} misses every one of them, as forced by $1_B$. In particular all the hypotheses of \Cref{lem:pair} hold for $z$ and $uF$. By that lemma and the ccc of $B$, $k\restriction\gamma$ forces the existence of a countable ordinal $\tau>\eta$ with
+\begin{equation}\label{eq:ubound}
+       1_B\Vdash(\forall a\in K^u)\
+            \bigl(z\in P_a^{K^u}(uF)\ \Longrightarrow\
+               a\text{ uses an index in }[\eta,\tau)\bigr).
 \end{equation}
-Here the list $(t_i)_{i\in d}$ consists of retained parents. The tuple $z$ runs over the names $w_{t_i,\xi_i}$ at distinct nonempty positions of the actual generic sequences, all $\xi_i\geq\eta$, and $F$ runs over all codes of arity $d$ in $M$ supported by $J^\gamma_\nu$.
 
-Indeed the indicated lists are finite lists of members of $M$, so every such combination of a list and a code is a commitment of $h^\nu$. In the other direction these exhaust the commitments there. Each $z$ uses only nodes of $I\cap D_{<\gamma}$ and $\rho F$ is supported by $J^\gamma_\nu$. By \Cref{lem:factor}, the assertion with $B^\gamma_\nu$ in \eqref{eq:test} is equivalent to the one with $S_\gamma$ in \Cref{lem:tails}. Although the generic sequence selects the positions, any one tuple consists of finitely many codes already in $V[H_\gamma]$. The forcing assertion about that tuple is taken in this model. For example, if the old cut belongs to the filter, a generic condition extending its entry at $\gamma$ and reaching past all the chosen positions verifies the assertion for each old commitment.
+Here we can take $\tau<\zeta$. The parameters for the assertion that a bound in \eqref{eq:ubound} exists are in $N$, including $u,\eta$ and the individual tuple $z$ of codes in $k$. The sequence forming $k\restriction\gamma$ meets the dense set deciding a witness if one exists, or forcing nonexistence. The latter is impossible by what we just proved. Elementarity gives a witness in $N\cap\omega_1$. This argument applies to each tuple separately. Neither $k$ nor a list of all the tuples has to belong to $N$.
 
-We will frequently need a witness from \Cref{obs:witness} while checking \eqref{eq:test}. Once
+\medskip\noindent\emph{Passing to the fresh copies.}
+Now work below $q\restriction\gamma$. For each $t\in L$ the sequences of $u(t)$ and $\rho(t)$ agree below $\eta$ by \eqref{eq:reference} and the choice of the new sequences. They agree from $\zeta$ on, since the two copies are listed together in $q$ at height $\zeta$. The two rows in the following display show where the entries come from. The last column is determined only in the generic extension.
 \[
-                  \rho(h^\nu\restriction\gamma)\in H_\gamma ,
+\begin{array}{c|ccc}
+ & [0,\eta) & [\eta,\zeta) & [\zeta,\omega_1)\\ \hline
+ u(t) & h\text{ at }t & k\text{ at }u(t) & \text{common tail}\\
+ \rho(t) & h\text{ at }t & \text{blank} & \text{common tail}
+\end{array}
 \]
-pull $H_\gamma$ back by $\rho$ restricted to length $\gamma$. Apply the induction hypothesis at length $\gamma$ to the cut $\nu$ and compose the resulting permutation on the left with $\rho$. This gives a ground model permutation $v$ on that length with
-\begin{equation}\label{eq:prefixcompletion}
- v(h\restriction\gamma)\in H_\gamma,\qquad
- v\restriction J^\gamma_\nu=\rho\restriction J^\gamma_\nu .
+In particular the values used to test edges at every retained index are identical. Thus after forcing with $B$,
+\[
+                  K^\rho=\{a\in K^u:a\text{ uses no index in }[\eta,\zeta)\}.
+\]
+
+For each basic box consider the labeled antichain of \Cref{sec:prefix}, which $h\restriction\gamma$ forces to be a maximal antichain of $S[J\cup L]$ deciding, with the recorded answers, whether $F$ meets the box. Since $q\restriction\gamma\leq k\restriction\gamma\leq u(h\restriction\gamma)$ by \eqref{eq:reference}, $q\restriction\gamma$ forces that its translation by $u$ is a maximal antichain of $B*\dot K^u$ deciding, with the same answers, whether $uF$ meets the box. By \eqref{eq:step} and \eqref{eq:prefix}, $q\restriction\gamma$ also forces that its translation by $\rho$ is a maximal antichain of $B*\dot K^\rho$ deciding, with the same answers, whether $\rho F$ meets the box. Here $F$ and the deciding antichain are supported by $J\cup L\subseteq J^\gamma_\nu$. The $B$-parts are fixed and the clique parts use only the first column of the display. With our labeling these are the very same pairs with the same answers in both iterations.
+
+In the $B$-extension keep the second components of pairs whose first component belongs to the generic. This gives a maximal deciding antichain in each product. Indeed compatibility of two surviving members would give a common extension in the iteration by strengthening in the filter. A name for a condition incompatible with all survivors would likewise contradict maximality in the iteration. Consequently \eqref{eq:compare} applies. If $a\in K^\rho$ forced $z\in\rho F$, then $z\in P_a^{K^u}(uF)$. By \eqref{eq:ubound} the condition $a$ would have to use an index in $[\eta,\tau)\subseteq[\eta,\zeta)$, which is impossible. This proves \eqref{eq:goal} by \eqref{eq:factor} and completeness.
+
+We have obtained $q\leq\rho h^\nu$ in every case. Returning to the original coordinates gives \eqref{eq:cut}. At the last cut $\alpha$ this is \Cref{lem:completion}, completing the induction on the length.\hfill$\square$
+
+\section{Choosing one vertex}\label{sec:main}
+
+Put $\mathbb P=C_\theta*\dot S_\theta$. We regard a $\mathbb P$-name as an $S_\theta$-name once the preparation generic has been fixed. Take $W$ as in the proof of \Cref{lem:theta}, containing the construction, and let
+\[
+              \kappa=W\cap\theta,\qquad I=W\cap D_{<\theta}.
+\]
+Here $\kappa$ is a nonzero limit ordinal below $\theta$. Indeed each ordinal in $W\cap\theta$ has size at most $\mu$ and so is contained in $W$, and $W\cap\theta$ is closed under successors. Every node in $I$ has stage below $\kappa$. Moreover $I$ is downward closed and contains all copies of its positive-stage nodes, since $\omega_1\subseteq W$. Fix the nodes
+\[
+                   t_n=(\kappa,I,n),\qquad n<\omega .
+\]
+We will use these same copies for every name in $W$ for a subset of $Z$ forced to have uncountable chromatic number.
+
+\begin{proposition}\label{prop:one}
+Suppose $\dot X\in W$ and $1_{\mathbb P}$ forces that $\dot X\subseteq Z$ is not countably chromatic. Then $C_\theta$ forces that for unboundedly many $\xi<\omega_1$,
+\begin{equation}\label{eq:one}
+        \xi\in\bigcap_{n<\omega} E_{t_n}
+        \qquad\text{and}\qquad
+        1_{S_\theta}\Vdash (\forall n<\omega)\ w_{t_n,\xi}\in\dot X .
 \end{equation}
-Thus the witnesses about $F$ apply to $vF=\rho F$. This use of induction requires only the prefix already checked. In particular we need no assertion about the entry at $\gamma$ in order to obtain $v$.
-
-\subsection{Cohen nodes and parents}\label{subsec:easycuts}
-
-At a successor step with $D(\beta)$ empty there is no change. We consider the two types of nontrivial successor steps which do not add children.
-
-\medskip\noindent\emph{Cohen nodes.}
-Assume $h^0\in H_\alpha$ and $\alpha>0$. We show $h^1\in H_\alpha$ without moving any node. Stage zero has trivial preparation. At every later stage of children the retained strings and nodes are unchanged. At a later parent stage the stems are also unchanged, but a commitment whose code uses Cohen nodes outside $I$ may now appear for the first time.
-
-Take $\gamma,z,F$ as in \eqref{eq:test} with $\nu=1$, assuming $h^1\restriction\gamma\in H_\gamma$. Let $L$ consist of the Cohen nodes outside $I$ used by $F$. It is countable, belongs to $M$ and is contained in $M$. Over $B=B^\gamma_0$ the additional forcing on $L$ is the countable order $Q$ of finite assignments of binary strings to members of $L$. Indeed, no node in $I$ can depend on one of these Cohen nodes. By \Cref{lem:factor} we may work in $B\times Q$.
-
-For any $a\in Q$, all the data of $a$ are in $M$. Apply \eqref{eq:prefixcompletion} at cut $1$ with $\rho$ the identity. The resulting $v$ fixes $J^\gamma_1$, including $L$. Thus the witness of \textup{(\ref{it:quotient})} for $a,F$ is a $B$-code $D_a\in M$ which in the present model names $P_a^Q(F)$. Since $h^0$ is in the generic, the commitment for the same list of parents and $D_a$ gives
-\[
-                    1_B\Vdash z\notin D_a\qquad(a\in Q).
-\]
-If a pair $(b,a)$ forced $z\in F$, then $b$ would force $z\in D_a$, since $z$ is a $B$-name. So the top of $B\times Q$ forces $z\notin F$. Passing to $B^\gamma_1$ by completeness proves \eqref{eq:test}. The stage-by-stage verification now gives $h^1\in H_\alpha$.
-
-\medskip\noindent\emph{Parents.}
-Let $\beta$ be a stage of parents and assume $h^\beta\in H_\alpha$. The new nodes to be put into the generic are the parents of $M\cap D(\beta)$ outside $I$. Their predecessors are already fixed. We prove density below $h^\beta$ of conditions extending some $\rho h^{\beta+1}$, where $\rho$ fixes $J_\beta$ pointwise.
-
-Given $q\leq h^\beta$, send each new parent to a distinct copy of its own type outside $I$ and outside the list of $q$ at $\beta$. This is possible since there are $\delta$ copies of each type. Extend these assignments to a permutation $\rho$ fixing $J_\beta$. Write $\zeta$ for the height of $q$ at $\beta$, so $\zeta\geq\eta$. Keep the entry of $q$ and add the translated stems of length $\eta$, filling every position in $[\eta,\zeta)$ at the new parents with an empty entry. The prefix $q\restriction\beta$ strengthens $h\restriction\beta$, since all earlier stages were already included at cut $\beta$. It therefore certifies legality of the added stems.
-
-Consider a translated commitment of $\rho h^{\beta+1}$ at $\beta$. If a full tuple of distinct nonempty positions for it can be chosen in $[\eta,\zeta)$, then every parent in its list is old. The code uses only stages below $\beta$. Thus the commitment itself occurred in $h^\beta$ and the tuple satisfies it by $q\leq h^\beta$. If we can fill just a nonempty proper subset $e$ of the list, every parent indexed by $e$ is old. All the projections to $e$ of this commitment occurred in $h^\beta$, including those obtained by projecting away a new parent. Their avoidance implies that the section at the chosen tuple is independent, by \Cref{lem:sections}.
-
-We may therefore adjoin the translated commitments and the required sections, using formal section codes, and close under projections. There are only countably many choices of finite tuples to consider. This extends the entry of $q$ without increasing its height and also extends the entry of $\rho h^{\beta+1}$ by the two clauses for $T_\beta$.
-
-At every later stage the retained nodes belong to $I$, along with all their predecessors. Moreover no word can have a letter at a parent node. Hence allowing the parents of stage $\beta$ changes none of the later retained codes, and $\rho$ fixes those codes. Keeping the rest of $q$ gives a common extension. This proves the density assertion and gives the successor step in \eqref{eq:cutinduction}.
-
-\subsection{Children and the choice of a common tail}\label{subsec:childcut}
-
-Let $\beta$ introduce children and suppose $h^\beta\in H_\alpha$. We prove \Cref{lem:choice}. Putting the strings of the new children into the generic at $\beta$ requires agreement below $\eta$ with $h$, and agreement with one another above $\eta$ for children of the same parent. The later stages impose a further requirement. A later commitment can mention any of the new children in its code, even though it is imposed on parents that are fixed. We first consider these requirements separately for each later stage.
-
-\medskip\noindent\emph{A choice for one later stage.}
-Let $\gamma\in M\cap\alpha$ be a parent stage above $\beta$. By the induction hypothesis at length $\gamma$ applied to $h^\beta\restriction\gamma$, choose $u_\gamma$ fixing $J^\gamma_\beta$ pointwise with
-\[
-                        u_\gamma(h\restriction\gamma)\in H_\gamma.
-\]
-In particular the whole entry of $h$ at $\beta$, translated by $u_\gamma$, is in the generic there. For each $r\in N_\beta$ we have
-\[
-          A_{u_\gamma(r)}\cap\eta=a_r .
-\]
-For children $r$ of one parent $t$ in $N_\beta$, the sets $A_{u_\gamma(r)}\setminus\eta$ are equal. Denote their common value by $U^\gamma_t$. If $t$ has a child $s\in M\cap I$, that child is fixed and the common value is $A_s\setminus\eta$. For a free parent $t$ the value may depend on $\gamma$.
-
-Fix a commitment $((t_i)_{i\in d},F)$ at $\gamma$ retained by $h^{\beta+1}$. All $t_i$ belong to $M\cap I$, and $F$ uses only $J^\gamma_{\beta+1}$. Put
-\[
-  J=J^\gamma_\beta,\qquad B=S[J],\qquad
-  L=\{r\in D(\beta)\setminus I:r\text{ occurs in a word of }F\}.
-\]
-Then $L\subseteq N_\beta$. Abbreviate $u_\gamma$ to $u$. The map $u$ need not fix $F$, but it fixes $J$, and $uF$ is supported by $J\cup u(L)$. Use \Cref{lem:factor} for this last set. We regard $uF$ as a $K^u$-name after forcing with $B$, where $K^u$ is the product indexed by $L\times\omega$ as in \Cref{lem:twoimages}. All this takes place in $V[H_\gamma]$.
-
-\medskip\noindent\emph{The positions to omit for this commitment.}
-In the generic sequences at $\gamma$ consider any tuple
-\[
-              z=(w_{t_i,\xi_i})_{i\in d}
-\]
-of distinct nonempty positions with all $\xi_i\geq\eta$. We explain why the hypothesis of \Cref{lem:uniform} holds for $uF$ and these tuples. Let $\varnothing\ne e\subseteq d$ and take $D\in\mathcal D_e(F)$ as defined there. In particular $D=F$ if $e=d$. Use the same $L$ for all $D$, so the free roots in question have a common indexing. For a root $p$ with indices below $\eta$, the witnesses in \textup{(\ref{it:gamma})} give $B$-codes $D_j\in M$, $j<\omega$. Because $u(h\restriction\gamma)$ belongs to $H_\gamma$, these codes after translation name the members of $\Gamma(p,uD)$, in the indexing by $L$. But $u$ fixes every node of the $D_j$.
-
-The list $(t_i)_{i\in e}$ with any one of these codes is a commitment of $h^\beta$ at $\gamma$. Indeed all the listed parents belong to $M\cap I$, and the code is supported by $J$. The old condition is in the filter, so \Cref{lem:tails} and restriction to $B$ give
-\[
-         1_B\Vdash z\restriction e\notin D_j\qquad(j<\omega).
-\]
-As $u$ commutes with the projections, the $uD$ obtained this way run through $\mathcal D_e(uF)$. This proves the required hypothesis for every root and every subtuple.
-
-It follows from \Cref{lem:uniform} that there is a countable set $E_{\gamma,\vec t,F}$ of free positions of stage $\beta$, all of index at least $\eta$, such that simultaneously for all the indicated tuples $z$,
-\begin{equation}\label{eq:deletions}
-  1_B\Vdash(\forall a\in K^u)\,
-  \bigl(a\text{ avoids }E_{\gamma,\vec t,F}
-               \ \Longrightarrow\ z\notin P_a^{K^u}(uF)\bigr).
-\end{equation}
-The positions in $E_{\gamma,\vec t,F}$ are pairs $(t,\xi)$ with $t$ a parent of children in $L$. They are positions in the earlier sequences used by the clique factors, whereas $z$ consists of names in sequences at $\gamma$. In particular \eqref{eq:deletions} prescribes omissions only at the stage we are now adding. The set of omissions can be chosen in $V[H_{\gamma+1}]$. For each concrete tuple, the forcing relation in \eqref{eq:deletions} is the one in $V[H_\gamma]$, as in \Cref{lem:uniform}.
-
-\medskip\noindent\emph{A choice for all later stages.}
-Return to $V[H_\alpha]$. Take the union $E$ of these sets over the indicated $\gamma$ and all the commitments of $h^{\beta+1}$ at $\gamma$. Both the collection of stages and the collection of commitments at each stage are countable. For a parent $t$ of a free child in $N_\beta$ put
-\begin{equation}\label{eq:commontail}
-             U_t=\bigcap_\gamma U^\gamma_t
-                       \ \setminus\ \{\xi:(t,\xi)\in E\}.
-\end{equation}
-If there is no such $\gamma$, use the tail of any one child of $t$ in place of the intersection. Fix a child $r$ of $t$. Every $U^\gamma_t$ differs from $A_r\setminus\eta$ on a bounded set by \Cref{lem:copies}. The supremum of countably many bounds is still below $\omega_1$, and all the indices in $E$ together are also bounded there. It follows that $U_t$ agrees with $A_r$ beyond some countable ordinal. This remains true of any $U'_t$ allowed in \Cref{lem:choice}.
-
-For each $r\in N_\beta$ the right side of \eqref{eq:choice} now differs from $A_r$ on a bounded set. By \Cref{lem:copies} it is realized by $\delta$ many children of the same parent. We can choose the images distinctly outside $I$. Indeed $|I|\leq\mu$ in $V$, and $\theta=\mu^+$ and $\delta$ remain cardinals by \Cref{lem:theta}. Only countably many images are prescribed. This assignment of nodes is in $V$, since $C_\alpha$ adds no countable sequences of ground model symbols. In $V$ extend the assignment in each family of children to a bijection fixing its members in $I$, then extend to later stages fixing $I$. This gives a permutation $\rho$ fixing $J_\beta$ pointwise.
-
-\medskip\noindent\emph{Verification for any such choice.}
-Below $\beta$ the new translate is unchanged. At $\beta$ all the strings below $\eta$ match by \eqref{eq:choice}. For siblings in the translated list the tails are equal, either by the common choice of $U'_t$ or by agreement with a retained sibling. This gives membership in the generic at $\beta$. At a later stage of children only nodes from $I$ are retained, so the strings and the agreement requirement are unchanged.
-
-Now let $\gamma$ be a later parent stage in $M$, and suppose we have checked the prefix below $\gamma$. With the notation for a single commitment used above, apply \eqref{eq:prefixcompletion} at cut $\beta+1$. We obtain $v$ with $v(h\restriction\gamma)\in H_\gamma$ agreeing with $\rho$ on $J^\gamma_{\beta+1}$. In particular $vF=\rho F$ and $v$ fixes $J$. Compare $v$ with the earlier choice $u=u_\gamma$. For each $r\in L$ the strings below $\eta$ are the same. Above $\eta$ they agree in the nonfree case. In the free case,
-\[
- A_{v(r)}\setminus\eta=U'_{t(r)}
-             \subseteq U_{t(r)}\subseteq U^\gamma_{t(r)}
-             =A_{u(r)}\setminus\eta .
-\]
-In the $B$-extension, \Cref{lem:twoimages} therefore gives $K^v\subseteq K^u$ and equality of the two closed sets in \eqref{eq:twoimages} on every condition of $K^v$.
-
-No condition of $K^v$ uses a position of $E_{\gamma,\vec t,F}$, by \eqref{eq:commontail}. Thus \eqref{eq:deletions} gives
-\[
-                   1_B\Vdash(\forall a\in K^v)\ z\notin P_a^{K^v}(vF).
-\]
-Here $z$ already has a value in the $B$-extension. If the top of $K^v$ failed to force that this value is outside $vF$, some $a\in K^v$ would force membership, contrary to the display. Hence $B*\dot K^v$ forces avoidance. This order represents the complete suborder on $J\cup v(L)$ of $B^\gamma_{\beta+1}$. Membership in the coded closed set is absolute, so \eqref{eq:test} follows for the given tuple and commitment. This verifies the whole stage by \Cref{lem:tails}.
-
-The verification used only \eqref{eq:choice} and the prescribed action on $J_\beta$. It proves \Cref{lem:choice} at length $\alpha$. Taking $U'_t=U_t$ gives the desired successor step for \Cref{lem:completion}.
-
-\subsection{Limit cuts}\label{subsec:limitcut}
-
-Let $\nu\in M\cap(\alpha+1)$ be a nonzero limit cut beyond the starting cut. Assume \eqref{eq:cutinduction} at all earlier cuts. The maps $\sigma_\xi$ agree on the earlier sets $J_\xi$, so their restrictions combine to a bijection on
-\[
-                  J_*=\bigcup_{\xi\in M\cap\nu}J_\xi .
-\]
-On the union of the initial segments this is a permutation of the construction, and on $I$ it is the identity. Extend it stage by stage to a permutation $\rho$ fixing $I$. Even if $M\cap\nu$ is bounded in $\nu$, this is possible, since all predecessors of a node in $I$ are fixed. The sequence of earlier permutations is countable and each is in $V$, so their sequence, and hence the prescribed action, belongs to $V$. We may choose the extension in $V$.
-
-Pull the generic back by $\rho$. In this generic every $h^\xi$ for $\xi\in M\cap\nu$ belongs to the filter. We show that $h^\nu$ belongs to it as well. At a stage $\zeta<\nu$ in the support of $h$, the cut $\zeta+1$ belongs to $M\cap\nu$. The whole entry at $\zeta$ has already been included there. All other stages below $\nu$ are trivial in $h$. At stages of children at or beyond $\nu$ the entry is the same as in $h^0$.
-
-At a parent stage $\gamma\in M\cap\alpha$ with $\gamma\geq\nu$, assume the prefix has been checked. Let $B=B^\gamma_\nu$, and let $z,F$ occur in \eqref{eq:test} for this cut in the pulled back generic. The list of retained parents is the same at every earlier cut. In particular $z$ is supported by $I\cap D_{<\gamma}$. Every node in a word of $F$ outside $I$ is at a stage $\zeta\in M\cap\nu$, since $F$ is a countable code in $M$. Thus $F$ is supported by
-\[
-          \bigcup_{\xi\in M\cap\nu}J^\gamma_\xi .
-\]
-Its support need not lie in any one term of this union.
-
-Use \eqref{eq:prefixcompletion} with the identity at cut $\nu$. The resulting permutation fixes $J^\gamma_\nu$. For each $\xi\in M\cap\nu$, the witness of \textup{(\ref{it:quotient})} for $B^\gamma_\xi\subseteq B$ is therefore a code in $M$ supported by $J^\gamma_\xi$ for the closed set
-\[
-                    P_1^{B/G_{B^\gamma_\xi}}(F).
-\]
-Since $h^\xi$ is in the filter, its commitment on the same list of parents forces $z$ to avoid that set over $B^\gamma_\xi$. Now \Cref{lem:limit} proves \eqref{eq:test} at $\nu$. Indeed, any condition forcing membership restricts to a finite word on the union of the earlier supports. That word belongs to some earlier order regardless of the cofinality of $\nu$.
-
-This proves membership at the limit cut. Returning to the original generic gives $\rho h^\nu\in H_\alpha$, with the prescribed action on every earlier cut. At $\nu=\alpha$ the condition is $h$ itself. The induction on cuts and hence the induction on the length are complete, proving \Cref{lem:completion,lem:choice}.\hfill$\square$
-
-\section{Selecting a vertex on a prescribed set of coordinates}\label{sec:selection}
-
-Suppose that the graph on a table supported by $I$ has uncountable chromatic number in the extension by $S[I]$. Given countably many closed independent sets in that extension, we can choose a name on $I$ for a vertex missing all of them. The requirement in \eqref{eq:selection} allows the closed sets to be named using all the coordinates of $S_\alpha$. Our aim is still to choose the vertex using only $I$.
-
-\begin{proposition}\label{prop:selection}
-Let $I\subseteq D_{<\alpha}$ be downward closed of size at most $\mu$, and let $\mathcal Y$ be a ground model table supported by $I$. Suppose
-\begin{equation}\label{eq:localchromatic}
-  C_\alpha\Vdash
-  \bigl(1_{S[I]}\Vdash \chi(G\restriction X(\mathcal Y))>\aleph_0\bigr).
-\end{equation}
-Then $C_\alpha$ forces that for every sequence $(F_n)_{n<\omega}$ of $S_\alpha$-names for closed independent sets in $Z$ there is an $S[I]$-code $x$ such that
-\[
-  1_{S_\alpha}\Vdash x\in X(\mathcal Y)\setminus\bigcup_{n<\omega}F_n.
-\]
 \end{proposition}
 
 \begin{proof}
-Suppose a condition forces that a sequence witnessing failure exists. The ccc of $S_\alpha$ gives codes for the closed sets, and countable closure of $C_\alpha$ lets us strengthen the condition to decide all these codes. We obtain $p\in C_\alpha$ and a ground model sequence $(F_n)_{n<\omega}$ such that $p$ forces that no $S[I]$-code has the displayed property for this sequence.
-
-Take $M$ as in \Cref{sec:completion}, containing $\alpha,I,p,\mathcal Y$ and the sequence $(F_n)_{n<\omega}$. Start the descending sequence with $g_0=p$. Use the corresponding $h,\eta,J_\nu$ and $h^\nu$. By \Cref{lem:completion}, $h^0$ is a condition. Work in $V[H_\alpha]$ with $h^0\in H_\alpha$. We will put a translate of $p$ into this filter while keeping the table and one particular point code fixed.
-
-\smallskip\noindent\emph{The initial cut.}
-For each cut $\nu$ write $B_\nu=S[J_\nu]$ and let $\mathcal F_\nu$ consist of all unary closed independent set codes in $M$ supported by $J_\nu$. Each $\mathcal F_\nu$ is countable in the ambient model. In particular $\mathcal F_0$ is a countable family of $S[I]$-codes. By \eqref{eq:localchromatic},
+Fix $p\in C_\theta$ and a bound $\xi_0<\omega_1$. Apply the construction of \Cref{sec:completion} at length $\alpha=\kappa+1$, with $I$ replaced by
 \[
-       1_{B_0}\Vdash
-       X(\mathcal Y)\setminus\bigcup_{F\in\mathcal F_0} F\ne\varnothing .
+             I^*=I\cup\{(\kappa,I,i):i<\omega_1\}.
 \]
-Otherwise some condition would force that a countable family of independent sets covers the graph. By the maximum principle choose one name for a member of this difference, and by the ccc of $B_0$ represent it by a point code $x$ supported by $I$. This code belongs to $V$ by countable closure of $C_\alpha$. It need not belong to $M$.
+Take $M$ containing these parameters, $\xi_0$ and $p\restriction\alpha$, and start the sequence at $p\restriction\alpha$. Thus $\eta=M\cap\omega_1>\xi_0$. In $h^0$ at stage $\kappa$ all the $t_n$ are listed, and only copies over $I$ are listed.
 
-We shall construct permutations $\sigma_\nu$ in $V$ fixing $I$ pointwise. Each will agree with the earlier ones on their respective $J_\xi$, and we shall maintain
-\begin{equation}\label{eq:pointinduction}
-     \sigma_\nu h^\nu\in H_\alpha,\qquad
-     1_{B_\nu}\Vdash x\notin \sigma_\nu F
-                   \quad(F\in\mathcal F_\nu).
+Put
+\[
+         b=h^0\restriction\kappa,\qquad
+         \mathcal U=\{F\in\mathcal F^{h^0}_\kappa:F\text{ is unary}\}.
+\]
+Both $b$ and $\mathcal U$ belong to $W$. Indeed all stages of $b$ are below $\kappa$, and all nodes in $b$ and in the colors of $\mathcal U$ belong to $I$. Thus the words, their countable codes and then the two countable collections are in $W$ by $W^\omega\subseteq W$. This is the reason for taking the prefix below $\kappa$. The nodes $t_n$ themselves are outside $W$.
+
+View $b$ as a condition of $C_\theta$. There are $r\leq b$ in $C_\theta$ and a point code $y$ such that
+\begin{equation}\label{eq:membership}
+        r\Vdash_{C_\theta}
+        1_{S_\theta}\Vdash y\in\dot X\setminus\bigcup\mathcal U .
 \end{equation}
-The identity works at cut $0$. In a successor step out of $\beta$, pull the filter back by $\sigma_\beta$ as in \Cref{sec:completion}. The code $x$ is unchanged, and the isomorphism of the word orders carries the second assertion back to avoidance of $F$ itself. We may thus assume $\sigma_\beta$ is the identity. Once we have found $\rho$ fixing $J_\beta$ in this situation we use $\sigma_\beta\rho$ in the original generic. We give the induction for all the kinds of cuts.
+Indeed the countably many independent sets cannot cover $\dot X$. In the preparation extension the maximum principle for $S_\theta$ gives a name for a point of $\dot X$ outside them. We need the decision by $1_{S_\theta}$, since the new term must pass \eqref{eq:avoid} before the finite support generic is chosen. By the ccc the name has a countable code, and by countable closure we can strengthen $b$ to decide such a code.
 
-\smallskip\noindent\emph{Cohen coordinates.}
-At cut $1$ the Cohen step of \Cref{subsec:easycuts} gives $h^1\in H_\alpha$. Apply \Cref{lem:completion} at the full length $\alpha$ to obtain $v h\in H_\alpha$ with $v$ fixing $J_1$. Fix $F\in\mathcal F_1$ and let $L$ be its Cohen nodes outside $I$. Over $B_0$ the letters at $L$ form a countable Cohen forcing $Q$. Every $a\in Q$ belongs to $M$.
+The assertion that there exist $r,y$ as in \eqref{eq:membership} has parameters in $W$. Choose $r,y\in W$ by elementarity. Since every countable set in $W$ is a subset of $W$, $r$ is already a condition of $C_\kappa$, all its nodes belong to $I$, and $y$ is supported by $I$.
 
-For each $a$, use the witness of \Cref{subsec:witnesses} for the $B_0$-code of $P_a^Q(F)$. The witness works in the current preparation extension since $vh\in H_\alpha$ and $v$ fixes $J_1$. That code belongs to $\mathcal F_0$, so $1_{B_0}$ forces $x\notin P_a^Q(F)$. If $(b,a)$ forced $x\in F$ in $B_0\times Q$, we would have $b\Vdash_{B_0}x\in P_a^Q(F)$. Thus $1_{B_0\times Q}$ forces avoidance. Completeness of the order on $I\cup L$ in $B_1$ proves the second assertion of \eqref{eq:pointinduction} at cut $1$.
-
-\smallskip\noindent\emph{Parents and trivial stages.}
-If $\beta$ introduces parents, \Cref{subsec:easycuts} gives $\rho$ fixing $J_\beta$ with $\rho h^{\beta+1}\in H_\alpha$. No letter of a word uses a parent node, so $B_{\beta+1}=B_\beta$ and $\mathcal F_{\beta+1}=\mathcal F_\beta$. All these codes are fixed by $\rho$. Hence avoidance persists. At a trivial stage the same argument works with the identity.
-
-\smallskip\noindent\emph{Children.}
-Suppose $\beta$ introduces children. We shall use two completions at length $\alpha$. The first allows us to determine which positions must be omitted for $x$. The second will identify the closed sets after those omissions.
-
-Apply \Cref{lem:completion} to $h^\beta$ to obtain $u$ fixing $J_\beta$ with $uh\in H_\alpha$. Fix $F\in\mathcal F_{\beta+1}$. Let $L$ consist of the children in $D(\beta)\setminus I$ occurring in the words of $F$. We work over $B=B_\beta$ with the product $K^u$ on $u(L)$, labeling its factors by $L\times\omega$. By \Cref{lem:factor}, $uF$ can be interpreted as a $K^u$-name in the $B$-extension.
-
-For every free root $p_0$ on these factors with indices below $\eta$, \Cref{obs:witness} applied to $u$ gives codes for $\Gamma(p_0,uF)$, with the root written in the common labels. The codes belong to $\mathcal F_\beta$, since the witnesses in $M$ are supported by $J_\beta$ and $u$ fixes that set. By the induction hypothesis,
+The avoidance part of \eqref{eq:membership} applies already to the prefix. More precisely,
 \[
-                  1_B\Vdash x\notin\bigcup\Gamma(p_0,uF).
+                r\Vdash_{C_\kappa} 1_{S_\kappa}\Vdash y\notin\bigcup\mathcal U.
 \]
-All the roots in question are covered, since $L\subseteq M$ and every ordinal below $\eta$ belongs to $M$. Apply \Cref{lem:pair} to the one point $x$ in the $B$-extension and use the ccc of $B$ as in the paragraph following that lemma. We obtain in $V[H_\alpha]$ a countable set $E_F$ of free positions of index at least $\eta$ such that
-\begin{equation}\label{eq:pointomit}
-  1_B\Vdash(\forall a\in K^u)\,
-     \bigl(a\text{ avoids }E_F\ \Longrightarrow\ x\notin P_a^{K^u}(uF)\bigr).
-\end{equation}
-There is just one point code here, so no uniformization over tuples is needed. Let $E$ be the union of $E_F$ for $F\in\mathcal F_{\beta+1}$, still a countable set.
+Otherwise we could carry a contrary decision to the full forcing by completeness of $C_\kappa$, \Cref{lem:factor}(i),(ii) and absoluteness of membership in a coded closed set.
 
-Take the sets $U_t$ given by \Cref{lem:choice} at cut $\beta$. For each free parent $t$ represented in $N_\beta$, choose any one of its children $r\in N_\beta$ and put
-\[
-       U'_t=\bigl(U_t\cap (A_{u(r)}\setminus\eta)\bigr)
-                     \setminus\{\xi:(t,\xi)\in E\}.
-\]
-The definition is independent of the chosen $r$, since $uh$ is in the generic. The intersection removes only a bounded set by the tail agreement in \Cref{lem:choice}. The additional omissions are countable. We may therefore choose $\rho$ as in \eqref{eq:choice} with $\rho h^{\beta+1}\in H_\alpha$. For each $r\in N_\beta$ we have $A_{\rho(r)}\subseteq A_{u(r)}$. Indeed the initial strings coincide, the free tails were chosen by intersection, and both images of a nonfree child agree above $\eta$ with its fixed sibling in $M\cap I$.
+We extend $h^0$ by substituting $r$ for its prefix below $\kappa$ and writing $y$ at index $\eta$ at every listed node of stage $\kappa$. The height at $\kappa$ becomes $\eta+1$, and the colors are closed under the prescribed operations. All the new entries represent the \emph{same} position $(I,\eta)$. Hence the only tests in \eqref{eq:avoid} are precisely the unary tests just verified.
 
-For the second completion apply \Cref{lem:completion} at cut $\beta+1$ in $\rho^{-1}H_\alpha$ and compose with $\rho$. We obtain $v$ with $vh\in H_\alpha$ agreeing with $\rho$ on $J_{\beta+1}$. Return to the particular $F$ and $L$ above. In the $B$-extension every $a\in K^v$ avoids $E_F$. For such $a$, by \Cref{lem:twoimages} and \eqref{eq:pointomit},
-\[
-              x\notin P_a^{K^u}(uF)=P_a^{K^v}(vF).
-\]
-Hence no condition of $K^v$ forces $x\in vF$. The product over $B$ thus forces $x\notin vF$, and by completeness the same holds in $B_{\beta+1}$. Since $vF=\rho F$ and the omissions were made simultaneously for every $F\in\mathcal F_{\beta+1}$, this gives \eqref{eq:pointinduction} at the new cut.
-
-\smallskip\noindent\emph{Limit cuts.}
-Let $\nu$ be a nonzero limit cut. Extend the coherent restrictions on the earlier $J_\xi$ to a ground model permutation $\rho$ fixing $I$ as in \Cref{subsec:limitcut}. The verification there gives $\rho h^\nu\in H_\alpha$ for this extension. Pull the generic back by $\rho$. Since $\rho$ agrees with $\sigma_\xi$ on $J_\xi$ and fixes $x$, we now have
-\[
-       1_{B_\xi}\Vdash x\notin D
-       \qquad(\xi\in M\cap\nu,\ D\in\mathcal F_\xi)
-\]
-in the pulled back model. Also $h^\nu$ belongs to the pulled back filter. Complete at this cut by \Cref{lem:completion} to obtain $v$ fixing $J_\nu$ with $vh$ in that filter.
-
-Take $F\in\mathcal F_\nu$. Every node of $F$ outside $I$ belongs to $M$ and occurs at a stage $\zeta\in M\cap\nu$, hence belongs to $J_{\zeta+1}$. For each $\xi\in M\cap\nu$ the witness for the quotient $B_\nu/G_{B_\xi}$ gives a code in $\mathcal F_\xi$ for $P^{B_\nu/G_{B_\xi}}_1(F)$. This uses $vh$ and the fact that $v$ fixes all nodes of $J_\nu$. The preceding display implies that $x$ is forced to miss each of these closed sets. Now \Cref{lem:limit} applies to the chain of the earlier $J_\xi$ and the common point code $x$. It gives $1_{B_\nu}\Vdash x\notin F$. Translating back proves \eqref{eq:pointinduction} with $\sigma_\nu=\rho$.
-
-\smallskip\noindent\emph{The last cut.}
-At $\alpha$ we have $\sigma_\alpha h\in H_\alpha$ and hence $\sigma_\alpha p\in H_\alpha$. The latter condition forces that the sequence $(\sigma_\alpha F_n)_{n<\omega}$ witnesses failure of selection for the same table, since $\sigma_\alpha$ fixes every node of $I$. Yet each $F_n$ belongs to $\mathcal F_\alpha$. Thus \eqref{eq:pointinduction} gives $1_{S_\alpha}\Vdash x\notin\bigcup_{n<\omega}\sigma_\alpha F_n$. Moreover $1_{S_\alpha}$ forces $x\in X(\mathcal Y)$, since this holds over $S[I]$ and the restricted filter determines the active triples and their values. This contradicts the choice of $p$.
+By \Cref{lem:completion} a further extension lies below $\pi h$ for some $\pi$ fixing $I^*$. Pull this extension back by $\pi$. It now extends $p\restriction\alpha$ and still extends $r$ and writes $y$ at every $(t_n,\eta)$, since all of these data are fixed. Extend this condition by $p\restriction[\alpha,\theta)$, the part of $p$ at the stages in $[\alpha,\theta)$. By \eqref{eq:membership} the resulting condition forces \eqref{eq:one} at $\eta$. We did not need $\pi$ to fix $\dot X$. The condition $r$ in the original coordinates already forces the required membership.
 \end{proof}
-
-\section{Reflection and the proof of the main theorem}\label{sec:reflection}
-
-To find a table for \Cref{prop:selection} we use two elementary submodels. A model $W$ of size $\mu$ selects a family of triples from a name for the entire vertex set. If this family admits a countable coloring, a countable model $M$ allows us to replace the preparation condition asserting the existence of the coloring by one in $W$.
-
-\begin{proposition}\label{prop:reflection}
-Suppose $\mathbb P=C_\theta*\dot S_\theta$ forces that $\dot X\subseteq Z$ has uncountable chromatic number. There are a nonzero limit $\kappa<\theta$, a downward closed $I\subseteq D_{<\kappa}$ of size $\mu$ and a table $\mathcal Y$ on $I$ of size at most $\mu$ such that
-\[
- C_\kappa\Vdash\bigl(1_{S[I]}\Vdash \chi(G\restriction X(\mathcal Y))>\aleph_0\bigr),
- \qquad
- \mathbb P\Vdash X(\mathcal Y)\subseteq\dot X .
-\]
-\end{proposition}
-\begin{proof}
-Work with the dense set of concrete pairs $(p,s)$, where $p\in C_\theta$ forces that $s$ is a legal word in $S_\theta$. Let $\mathcal X$ be the ground model set of all triples $(p,s,y)$ with $(p,s)$ such a pair and $y$ a point code for which
-\[
-                         (p,s)\Vdash_{\mathbb P}y\in\dot X .
-\]
-Then $\mathbb P$ forces $X(\mathcal X)=\dot X$. Indeed, each active triple gives a member of $\dot X$ by definition. Conversely, in a generic extension any $x\in\dot X$ is the interpretation of a point code in $V[H_\theta]$ by the ccc of $S_\theta$. This code is a countable set of ground model symbols, so it belongs to $V$. The truth lemma, followed by passage to a concrete condition in the generic, gives an active triple with that code. We have imposed no size bound on $\mathcal X$.
-
-\smallskip\noindent\emph{Restriction to $W$.}
-Choose $W\prec H(\chi)$ as in the proof of \Cref{lem:theta}, with $|W|=\mu$, $\mu+1\subset W$ and $W^\omega\subseteq W$. Include $\mathbb P$, $\dot X$, $\mathcal X$, the construction and the relevant forcing relations. Put
-\[
-   \kappa=W\cap\theta,\qquad I=W\cap D_{<\theta},\qquad
-   \mathcal Y=W\cap\mathcal X .
-\]
-For every nonzero $\xi\in W\cap\theta$ there is in $W$ a surjection from $\mu$ onto $\xi$. Evaluating it at all ordinals below $\mu$ shows $\xi\subset W$. Thus $W\cap\theta$ is an initial segment of $\theta$. It is closed under successors, contains $\omega$ and has size at most $\mu$, so $\kappa$ is a nonzero limit ordinal below $\theta$.
-
-The stage of each node in $W$ belongs to $W$ and hence is below $\kappa$. A parent in $W$ has in $W$ the enumeration of its predecessors by $\mu$, so every predecessor belongs to $W$. A child in $W$ has its parent in $W$. Consequently $I\subseteq D_{<\kappa}$ is downward closed. It has size $\mu$ since already the first $\mu$ Cohen nodes belong to $W$. Clearly $|\mathcal Y|\leq\mu$.
-
-For a triple in $\mathcal Y$, the supports of its three components are countable sets in $W$. All the nodes used therefore belong to $I$. The same reasoning puts every stage in the support of the preparation condition below $\kappa$. Identifying a condition with its extension by trivial entries, we may thus read each triple in $\mathcal Y$ at length $\kappa$. Conversely, any word or code using only $I$ belongs to $W$, as does any concrete preparation condition using only $I$ and stages below $\kappa$. To see the latter assertion, all the heights and individual indices are countable ordinals and hence in $W$. The nodes are themselves elements of $W$. Forming the words, codes, stems and lists of commitments uses only finite tuples and countable sequences of these parameters, and $W$ is closed under these operations.
-
-\smallskip\noindent\emph{A preparation condition in $W$.}
-Suppose that the first assertion of the proposition fails. In some $C_\kappa$-extension a word $s\in S[I]$ forces that $X(\mathcal Y)$ is countably chromatic. Taking closures in $Z$ turns the color classes into closed independent sets. By the maximum principle there are names for a sequence of such sets covering $X(\mathcal Y)$ below $s$. They may be taken to name the empty set off the condition $s$. The ccc gives a sequence of codes on $I$ for these names. Since $C_\kappa$ is countably closed, we can decide the word and all these codes together. We obtain $p\in C_\kappa$ forcing
-\begin{equation}\label{eq:cover}
- s\in S[I]\qquad\text{and}\qquad
- s\Vdash_{S[I]} X(\mathcal Y)\subseteq\bigcup_{n<\omega}F_n .
-\end{equation}
-The word $s$ and the sequence $(F_n)_{n<\omega}$ belong to $W$ by the closure just proved. The condition $p$ may mention arbitrary nodes below $\kappa$ and need not be in $W$.
-
-Choose a countable $M$ containing $\kappa,I,\mathcal Y,p,s,(F_n)_{n<\omega}$ and the construction. Form the descending sequence of \Cref{sec:completion} with $\alpha=\kappa$ and $g_0=p$. The resulting $h^0$ is a concrete condition using only $I$ and stages below $\kappa$, so $h^0\in W$. This conclusion uses the description of $h^0$, without requiring $M$ or $\mathcal Y$ to belong to $W$.
-
-To see that $h^0$ forces \eqref{eq:cover}, take any $H_\kappa$ containing it. By \Cref{lem:completion} there is $\pi$ fixing $I$ pointwise with $\pi h\in H_\kappa$. Thus $\pi p\in H_\kappa$. The permutation fixes the preparation parts of all triples in $\mathcal Y$ as well as their words and point codes. It also fixes $s$ and the sequence of closed set codes. The translate of \eqref{eq:cover} forced by $\pi p$ is therefore \eqref{eq:cover} itself. The permutation may depend on $H_\kappa$, but the assertion does not.
-
-\smallskip\noindent\emph{Passage to the full extension.}
-Let $H_\theta$ be generic with $h^0\in H_\theta$ and set $H_\kappa=H_\theta\cap C_\kappa$. The preparation initial segment is complete, so $H_\kappa$ is generic over $V$. By \Cref{lem:absolute} the order $S[I]$ computed in $V[H_\kappa]$ is unchanged in $V[H_\theta]$. In particular $s$ is still legal, and $(h^0,s)$ is a condition in $\mathbb P$.
-
-Let $g$ be $S_\theta$-generic over $V[H_\theta]$ with $s\in g$. By \Cref{lem:factor}, $g_I=g\cap S[I]$ is generic over $V[H_\theta]$ for $S[I]$, and hence over $V[H_\kappa]$ as well. We compare
-\[
-             V[H_\kappa][g_I]\ \subseteq\ V[H_\theta][g].
-\]
-For a triple $(p',s',y)\in\mathcal Y$, we have $p'\in H_\theta$ exactly when $p'\in H_\kappa$, and $s'\in g$ exactly when $s'\in g_I$. The code $y$ gives the same point in both models. Hence the two interpretations of $X(\mathcal Y)$ have exactly the same elements, and each of these elements belongs to $X(\mathcal X)$ in the full extension. This proves the second assertion of the proposition, since the argument for active triples is independent of the chosen condition.
-
-Each $F_n$ also reads the same tree in the two models. Membership of any point just obtained in its closed set is absolute. Thus the inclusion in \eqref{eq:cover}, which holds in $V[H_\kappa][g_I]$, holds in $V[H_\theta][g]$. We conclude that
-\begin{equation}\label{eq:fullcover}
-              (h^0,s)\Vdash_{\mathbb P}
-                      X(\mathcal Y)\subseteq\bigcup_{n<\omega}F_n .
-\end{equation}
-
-\smallskip\noindent\emph{Elementarity.}
-Since $\dot X$ has uncountable chromatic number and each $F_n$ is independent, $(h^0,s)$ forces that some point of $X(\mathcal X)$ misses all $F_n$. Choose an active triple witnessing such a point in a generic extension containing $(h^0,s)$. By the truth lemma and directedness of the generic, in $V$ there exist $(p',s',y)\in\mathcal X$ and a concrete condition $(q,b)$ such that
-\[
-       (q,b)\leq(h^0,s),\quad (q,b)\leq(p',s'),\qquad
-       (q,b)\Vdash_{\mathbb P} y\notin\bigcup_{n<\omega}F_n .
-\]
-The parameters of this existence assertion are the full table $\mathcal X$, the condition $(h^0,s)$, the codes $(F_n)_{n<\omega}$ and the forcing with its interpretation of codes. All belong to $W$. In particular the assertion makes no reference to the restricted table $\mathcal Y$. By elementarity we may choose the witnesses in $W$. Now $(p',s',y)\in W\cap\mathcal X=\mathcal Y$, and $(q,b)$ forces this triple to be active. This contradicts \eqref{eq:fullcover}.
-\end{proof}
-
-We can now finish the proof of the main theorem.
 
 \mainOCA*
 \begin{proof}
-Take $\mathbb P=C_\theta*\dot S_\theta$. Suppose first that the greatest condition forces $\dot X\subseteq Z$ to have uncountable chromatic number. Choose $\kappa,I,\mathcal Y$ by \Cref{prop:reflection}. By \Cref{prop:selection} the table satisfies \eqref{eq:selection} at $\kappa$. With any bijection from $\mu$ onto $I$ it therefore gives a parent at $\kappa$. By \Cref{prop:ccc} an uncountable clique in $X(\mathcal Y)$ is added at $\kappa+1$ and persists in $\dot X$.
+For any name forced to be a subset of $Z$ of uncountable chromatic number, take $W$ containing the name. By \Cref{prop:one} and \eqref{eq:cover}, some $U_{t_n}$ contains uncountably many of the indicated indices, since $S_\theta$ preserves $\omega_1$. Their values in $\dot X$ are pairwise adjacent and hence distinct. For a general name in $W$ use the name which agrees with it when its value is a subset of $Z$ of uncountable chromatic number, and is $Z$ otherwise. Such a name can be chosen in $W$ by elementarity, and $2^\omega$ is a clique in $Z$. This gives the asserted family of cliques for all the names in $W$. Since any given name can be included in such a $W$, \Cref{obs:universal} gives OCA.
 
-If only a condition forces uncountable chromatic number, use a name equal to $\dot X$ when the condition is in the generic filter and to $Z$ otherwise. Since $2^\omega$ is a clique, the preceding argument applies to this name. Thus $\mathbb P$ forces OCA by \Cref{obs:universal}.
-
-By countable closure and \Cref{lem:theta}, $C_\theta$ preserves $\omega_1$ and all cardinals at least $\theta$. The forcing $S_\theta$ is ccc. The $\delta$ Cohen reals added at stage zero are pairwise distinct, so in the final extension
+Countable closure and \Cref{lem:theta} preserve $\omega_1$ and all cardinals at least $\theta$, and $S_\theta$ is ccc. The $\delta$ Cohen reals are pairwise distinct. Thus in the final extension
 \[
-                  2^{\aleph_0}\geq\delta>\theta\geq\aleph_2.\qedhere
+                     2^{\aleph_0}\geq\delta>\theta\geq\aleph_2.\qedhere
 \]
 \end{proof}
 
 \begin{remark}
-In fact the final continuum is exactly $\delta$. At each stage there are at most $\delta$ nodes, by induction. Indeed, countable codes and preparation conditions are specified by countably many symbols from a set of size at most $\delta$, and both the enumeration of the predecessors and the table use at most $\mu$ such objects. Thus $\delta^\mu=\delta$ bounds the number of types, each with $\delta$ copies. There are only $\theta$ stages. Every real in the final model is the interpretation of a ground model code, of which there are at most $\delta$. The same argument works for any ground model cardinal $\delta>\theta$ with $\delta^\mu=\delta$, for example $\delta=2^\lambda$ for any $\lambda\geq\theta$.
+In fact the continuum is exactly $\delta$. By $\delta^\mu=\delta$ there are at most $\delta$ nodes by induction, and thus at most $\delta$ countable real codes in the ground model. Every real in the final extension has such a code. The same proof works for any ground model cardinal $\delta>\theta$ with $\delta^\mu=\delta$, for instance $\delta=2^\lambda$ for any $\lambda\geq\theta$.
 \end{remark}
 
 \subsection*{AI Declaration}
 The proof was discovered by OpenAI's GPT-6.3 Astra under the substantial direction of the author. The manuscript and the Lean formalization were written by Anthropic's Claude Opus~5.5. The author takes full responsibility for the content.
 
+\clearpage
 \begingroup
 \small
 \bibliographystyle{alpha}

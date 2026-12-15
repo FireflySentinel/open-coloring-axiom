@@ -5,7 +5,7 @@ import OCA.Codes.Syntax
 # Boolean values of statements about codes
 
 Given a preorder `P` and an "atom" map `atom : W → Set P` (`[w ∈ Ġ]` is `meets (atom w)`), we
-write the statements about codes used in PROOF.md as `BForm P` (countable Boolean combinations
+write the statements about codes used in §§3–7 as `BForm P` (countable Boolean combinations
 of atoms).  Their values in `RO P` are the forcing relation; their truth at an arbitrary set of
 conditions `G` is the corresponding statement about the codes read in the words
 `g = {w | G meets atom w}` (lemmas in `OCA.Codes.Eval`).
@@ -167,7 +167,7 @@ noncomputable def memConstF (F : ColorCode W) (z : Zω) : BForm P :=
 noncomputable def eqColorF (F F' : ColorCode W) : BForm P :=
   bigAnd (fun σ : FStem F.dim => iff (meetsF atom F σ.toStem) (meetsF atom F' σ.toStem))
 
-/-- `P_a(F) = {z | a ⊩ z ∈ F}`, formula (2). -/
+/-- `P_a(F) = {z | a ⊩ z ∈ F}`, formula (7). -/
 def forcedSet (F : ColorCode W) (a : P) : Set Zω := {z | a ⊩ (memConstF atom F z).val}
 
 end Codes

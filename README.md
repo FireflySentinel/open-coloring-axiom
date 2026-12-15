@@ -4,8 +4,17 @@
 
 Qiyuan (Alex) Gu
 
-We prove in ZFC that Todorčević's Open Coloring Axiom and 2^ℵ₀ > ℵ₂ can be forced simultaneously. In fact the continuum can be arbitrarily large.
+We prove in ZFC that Todorčević's Open Coloring Axiom is consistent with an arbitrarily large continuum. A countably closed forcing prepares sequences of names for vertices. A ccc forcing then adds cliques on these sequences.
 
-Paper: [paper/oca.pdf](paper/oca.pdf) (LaTeX source in `paper/`).
+[Paper](paper/oca.pdf) · [LaTeX source](paper/oca.tex) · [Zenodo](https://doi.org/10.5281/zenodo.25229146)
 
-Lean formalization: [lean/](lean/), main theorem `OCA.main_consistency` (Con(ZF) → Con(ZF + AC + OCA + 2^ℵ₀ > ℵ₂)).
+## Lean formalization
+
+[OCA.main_forcing](lean/OCA.lean) proves that every condition forces both the Open Coloring Axiom and $2^{\aleph_0}>\aleph_2$. [OCA.main_consistency](lean/OCA/Main.lean) gives the corresponding relative consistency result over ZF. The [guide to the formalization](lean/README.md) matches the arguments in Sections 2–7 with the Lean files.
+
+```sh
+cd lean
+lake exe cache get
+lake build
+lake env lean Check.lean
+```

@@ -1,21 +1,18 @@
 import OCA.Final.OCAConcl
-import OCA.Final.TwoStepFinal
 import OCA.Final.Choice
-import OCA.Final.Continuum
 import OCA.MainGround
 
 /-!
-# `OCA` is forced (PROOF.md §1 and §7)
+# `OCA` is forced (Observation 2.1 and the proof of Theorem 1.2)
 
 Below a condition forcing the hypotheses of `OCA` for `R`, `X`, `U`, every name `x` is mapped to
-the point `fbits x` of `Z` (§1), so that `U`-edges are exactly `G`-edges of the images.  Given a
+the point `fbits x` of `Z` (Observation 2.1), so that `U`-edges are exactly `G`-edges of the images.  Given a
 condition `c`:
 
 * either some `d ≤ c` forces that the images of the points of `X` lie in countably many ground
   unary colors `E j`, and then the preimages are `U`-independent and cover `X` (`cover_case`);
-* or no `d ≤ c` does, which is the hypothesis of `main_ground_local` (§7, with `hZ`: `Z` itself is
-  not covered by countably many colors, since the ground `2^ω` is an uncountable clique and `ω₁` is
-  preserved) for the table of all (condition, code) pairs coding images of points of `X`; it gives
+* or no `d ≤ c` does. Apply `main_ground_local` to the table of all (condition, code) pairs
+  coding images of points of `X`. This gives
   an unbounded `Q ⊆ ω₁` and points `y ξ` pairwise adjacent, and choosing names `x_ξ ∈ X` with image
   `y ξ` (maximum principle) gives an uncountable `U`-clique (`clique_case`).
 -/
@@ -31,106 +28,10 @@ open Cardinal
 
 noncomputable section
 
-/-! ## `Z` is not covered by countably many ground colors -/
-
-/-- The ground points of `2^ω ⊆ Z`. -/
-abbrev K2 : Type := {z : Z // ∀ n, z n ≠ 2}
-
-theorem K2_uncountable : ¬ (Set.univ : Set K2).Countable := by
-  classical
-  intro h
-  let f : Set ℕ → K2 := fun S => ⟨fun n => if n ∈ S then 1 else 0, fun n => by
-    by_cases hn : n ∈ S <;> simp [hn]⟩
-  have hinj : Function.Injective f := by
-    intro S T hST
-    ext n
-    have := congrFun (congrArg Subtype.val hST) n
-    by_cases hS : n ∈ S <;> by_cases hT : n ∈ T <;> simp_all [f]
-  have h1 : #(Set ℕ) ≤ #K2 := Cardinal.mk_le_of_injective hinj
-  have h2 : #K2 ≤ ℵ₀ := by
-    rw [← mk_univ]
-    exact le_aleph0_iff_set_countable.mpr h
-  rw [mk_set_nat] at h1
-  exact absurd (h1.trans h2) (not_le.mpr aleph0_lt_continuum)
-
-/-- The constant code of a ground point. -/
-def constCode (z : K2) : PCode := PtCode.const Word.empty z.1
-
-theorem constCode_ctbl (z : K2) : (constCode z).Ctbl :=
-  ((Set.countable_univ (α := ℕ)).prod ((Set.countable_univ (α := Bool)).prod
-    (Set.countable_singleton Word.empty))).mono fun e he =>
-      Set.mem_prod.mpr ⟨trivial, Set.mem_prod.mpr ⟨trivial, he.1⟩⟩
-
-theorem constCode_fin (z : K2) : ∀ w ∈ (constCode z).words, w.Fin := by
-  rintro w ⟨n, b, hw⟩
-  have : w = Word.empty := hw.1
-  rw [this]
-  exact Word.empty_fin
-
-theorem readBits_constCode {G : Set PP} (hG : G.Nonempty) (z : K2) :
-    readBits (codeBits (constCode z) : Bits PP) G = z.1 := by
-  rw [codeBits, readBits_bits]
-  have hemp : Word.empty ∈ genWords (wordAtom : Word → Set PP) G := by
-    obtain ⟨c, hc⟩ := hG
-    exact ⟨c, hc, Word.le_empty _⟩
-  funext n
-  have hz : z.1 n = 0 ∨ z.1 n = 1 := by
-    have := z.2 n
-    revert this
-    generalize z.1 n = t
-    fin_cases t <;> simp
-  simp only [PtCode.eval, constCode, PtCode.const, Set.mem_setOf_eq]
-  rcases hz with hz | hz
-  · simp [hz, hemp]
-  · simp [hz, hemp]
-
-theorem adjF_constCode {z z' : K2} (hzz' : z ≠ z') :
-    (adjF (codeBits (constCode z) : Bits PP) (codeBits (constCode z'))).val = ⊤ := by
-  apply BForm.val_eq_top_of_holds
-  intro G hG _
-  rw [holds_adjF, readBits_constCode hG.nonempty, readBits_constCode hG.nonempty]
-  obtain ⟨n, hn⟩ : ∃ n, z.1 n ≠ z'.1 n := by
-    by_contra hall
-    push Not at hall
-    exact hzz' (Subtype.ext (funext hall))
-  refine ⟨n, ?_⟩
-  have h1 := z.2 n
-  have h2 := z'.2 n
-  revert hn h1 h2
-  generalize z.1 n = a
-  generalize z'.1 n = b
-  fin_cases a <;> fin_cases b <;> simp
-
-/-- `hZ` of `main_ground_local`. -/
-theorem hZ_proof (c₀ : PP) (E : ℕ → CCode) (hE : ∀ j, UnaryColor (E j)) :
-    ∃ c ≤ c₀, ∃ y : PCode, y.Ctbl ∧ (∀ w ∈ y.words, w.Fin) ∧
-      c ⊩ ⨅ j, (memF wordAtom (E j) (fun _ => (codeBits y : Bits PP))).valᶜ := by
-  by_contra hno
-  push Not at hno
-  let v : K2 → ℕ → RO PP := fun z j =>
-    (memF (wordAtom : Word → Set PP) (E j) (fun _ => (codeBits (constCode z) : Bits PP))).val
-  refine Cont.omega1_values K2_uncountable v (ι_ne_bot c₀) (fun z => ?_) (fun j z z' hzz' => ?_)
-  · by_contra hz
-    have hne : ι c₀ ⊓ (⨆ j, v z j)ᶜ ≠ ⊥ := by
-      intro h0
-      apply hz
-      rw [← sdiff_eq, sdiff_eq_bot_iff] at h0
-      exact h0
-    obtain ⟨c, hc⟩ := exists_forces_of_ne_bot hne
-    obtain ⟨c', hc'c, hc'c₀⟩ := (forces_ι_iff.mp (forces_inf.mp hc).1) c le_rfl
-    apply hno c' hc'c₀ (constCode z) (constCode_ctbl z) (constCode_fin z)
-    have h1 : c' ⊩ (⨆ j, v z j)ᶜ := (forces_inf.mp hc).2.mono hc'c
-    rw [compl_iSup] at h1
-    exact h1
-  · have h0 := unary_indep (wordAtom : Word → Set PP) (E j) (hE j).1
-      (codeBits (constCode z) : Bits PP) (codeBits (constCode z'))
-    rw [adjF_constCode hzz', inf_top_eq] at h0
-    exact le_bot_iff.mp (le_trans inf_le_left h0.le)
-
 /-! ## The case without a countable cover: an uncountable clique -/
 
 theorem eqF_refl_val (a : Bits PP) : (eqF a a).val = ⊤ :=
-  BForm.val_eq_top_of_holds fun G _ _ => (holds_eqF a a).mpr rfl
+  BForm.val_eq_top_of_holds fun _G _ _ => (holds_eqF a a).mpr rfl
 
 theorem clique_case (v : Fin 4 → sys.Name) {q : PO} (h : Hyp q (v 1) (v 2) (v 3))
     (hw : sys.atomic.EqF q (v 0) omegaN) {c : PO} (hc : c ≤ q)
@@ -147,7 +48,6 @@ theorem clique_case (v : Fin 4 → sys.Name) {q : PO} (h : Hyp q (v 1) (v 2) (v 
   -- the table of codes of images of points of `X`
   let 𝒳 : Set (PP × PCode) := {e | (e.2.Ctbl ∧ ∀ w ∈ e.2.words, w.Fin) ∧
     ∃ x : sys.Name, ι e.1 ≤ Xv X x ⊓ (eqF (fb x) (codeBits e.2 : Bits PP)).val}
-  have h𝒳 : ∀ e ∈ 𝒳, e.2.Ctbl ∧ ∀ w ∈ e.2.words, w.Fin := fun e he => he.1
   have hX : ∀ c₀ ≤ c₁, ∀ E : ℕ → CCode, (∀ j, UnaryColor (E j)) →
       ∃ c' ≤ c₀, ∃ e ∈ 𝒳, c' ≤ e.1 ∧
         c' ⊩ ⨅ j, (memF wordAtom (E j) (fun _ => (codeBits e.2 : Bits PP))).valᶜ := by
@@ -189,7 +89,7 @@ theorem clique_case (v : Fin 4 → sys.Name) {q : PO} (h : Hyp q (v 1) (v 2) (v 
             (memF (wordAtom : Word → Set PP) (E j) (fun _ => fb x)).valᶜ :=
             le_inf hm (le_trans inf_le_left hnm)
         _ = ⊥ := inf_compl_eq_bot
-  obtain ⟨c₂, hc₂, y, Q, hunb, hQ, hadjQ⟩ := main_ground_local 𝒳 h𝒳 c₁ hX hZ_proof c₁ le_rfl
+  obtain ⟨c₂, hc₂, y, Q, hunb, hQ, hadjQ⟩ := main_ground_local 𝒳 c₁ hX c₁ le_rfl
   let d : PO := PO.of c₂
   have hdc : d ≤ c := PO.le_def.mpr (le_trans (ι_mono hc₂) hc₁')
   have hdq : d ≤ q := hdc.trans hc

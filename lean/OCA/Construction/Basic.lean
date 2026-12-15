@@ -2,16 +2,19 @@ import OCA.Codes.Syntax
 import OCA.Forcing.RO
 
 /-!
-# PROOF.md §2: index types, nodes, words, codes and preparation conditions
+# The forcing, §3: index types, nodes, words, codes and preparation conditions
 
-* `μ = 2^{ℵ₀}`, `θ = μ⁺`, `δ = 2^θ`.  Layers are the elements of `Th` (order type `θ`); copy
-  indices range over `Dl = Set Th` (cardinality `δ`); `Mu = Set ℕ` has cardinality `μ`; heights
-  and slot numbers are elements of `Om1` (order type `ω₁`).
-* Layer `0` carries the Cohen nodes; every nonzero limit `γ` is a `T` layer; `γ+1` is the
-  corresponding `R` layer; the other layers are trivial.
-* A parent node of the `T` layer `γ` is `parent γ j i`, where `j` encodes its type `(e, 𝒳)`
-  (decoded by `typeDec`) and `i` is the copy index.  `rnode γ j i k` is the `k`-th node of the
-  `R` layer `γ+1` whose parent is `parent γ j i`.
+* `μ = 2^{ℵ₀}`, `θ = μ⁺`, `δ = 2^θ`.  Stages are the elements of `Th` (order type `θ`); `Dl = Set Th`
+  has cardinality `δ`; `Mu = Set ℕ` has cardinality `μ`; indices, heights and copy numbers are
+  elements of `Om1` (order type `ω₁`).
+* Stage `0` carries the `δ` Cohen nodes `cohen i`.  At a positive stage `γ` the nodes are
+  `node γ j i` with `i < ω₁`, where `j` codes the set `A` of predecessors (`predEnc`, `predDec`);
+  membership in `D(γ)` (`A ⊆ D_{<γ}` downward closed) is imposed by the recursion
+  (`OCA/Construction/Stage.lean`).  Nodes of the same stage with the same predecessors are copies.
+* A word assigns a finite binary string to finitely many Cohen nodes and a finite subset of `ω₁`
+  to finitely many other nodes.
+* A preparation entry at a positive stage (`Datum`): the listed nodes, the height, the sequences
+  (each place blank, `none`, or a point code) and the set of colors.
 -/
 
 namespace OCA
@@ -56,22 +59,16 @@ noncomputable def Th.zero : Th := Th.ofRank 0 θc_ord_isSuccLimit.pos
 noncomputable def Th.succ (γ : Th) : Th :=
   Th.ofRank (Order.succ γ.rank) (θc_ord_isSuccLimit.succ_lt (Ordinal.typein_lt_self (o := θc.ord) γ))
 
-/-- `T` layers: nonzero limit ordinals. -/
-def Th.IsT (ξ : Th) : Prop := Order.IsSuccLimit ξ.rank
-
-/-- `R` layers: successors of `T` layers. -/
-def Th.IsR (ξ : Th) : Prop := ∃ γ : Th, γ.IsT ∧ ξ = γ.succ
-
 /-- The Cohen layer. -/
 def Th.IsZero (ξ : Th) : Prop := ξ = Th.zero
 
-/-- Copy indices: `δ = 2^θ` many. -/
+/-- An index set of cardinality `δ = 2^θ` (Cohen coordinates, codes of predecessor sets). -/
 def Dl : Type := Set Th
 
 /-- An index set of cardinality `μ`. -/
 abbrev Mu : Type := Set ℕ
 
-/-- Slot numbers and heights: the countable ordinals. -/
+/-- Indices, heights and copy numbers: the countable ordinals. -/
 def Om1 : Type := (Cardinal.aleph 1).ord.ToType
 
 noncomputable instance : LinearOrder Om1 := inferInstanceAs (LinearOrder (Cardinal.aleph 1).ord.ToType)
@@ -111,74 +108,64 @@ theorem Om1.exists_gt {S : Set Om1} (hS : S.Countable) : ∃ k, ∀ s ∈ S, s <
 
 /-! ## Nodes -/
 
-/-- Nodes. -/
+/-- Nodes: the Cohen nodes `cohen i` of stage `0`, and the nodes `node γ j i` of a positive stage
+`γ`, the `i`-th copy over the predecessor set coded by `j`. -/
 inductive Node : Type
   | cohen (i : Dl)
-  | parent (γ : Th) (j : Dl) (i : Dl)
-  | rnode (γ : Th) (j : Dl) (i : Dl) (k : Dl)
+  | node (γ : Th) (j : Dl) (i : Om1)
 
 namespace Node
 
-/-- The layer of a node. -/
+/-- The stage of a node. -/
 noncomputable def layer : Node → Th
   | cohen _ => Th.zero
-  | parent γ _ _ => γ
-  | rnode γ _ _ _ => γ.succ
-
-/-- The parent node `t(r)` of an `R` node (other nodes are sent to themselves). -/
-def par : Node → Node
-  | rnode γ j i _ => parent γ j i
-  | n => n
+  | node γ _ _ => γ
 
 def IsCohen : Node → Prop
   | cohen _ => True
   | _ => False
 
-def IsParent : Node → Prop
-  | parent _ _ _ => True
-  | _ => False
-
-def IsRNode : Node → Prop
-  | rnode _ _ _ _ => True
+def IsNode : Node → Prop
+  | node _ _ _ => True
   | _ => False
 
 end Node
 
 /-! ## Words (conditions of `S`) -/
 
-/-- A word: a finite binary string at each Cohen node and a finite subset of `ω₁` at each factor
-`(r, n)`.  Finiteness of the support is imposed separately (`Word.Fin`). -/
+/-- A word: a finite binary string at each Cohen node and a finite subset of `ω₁` at each other
+node.  Finiteness of the support is imposed separately (`Word.Fin`). -/
 structure Word where
   str : Dl → List Bool
-  fin : Node → ℕ → Finset Om1
+  fin : Node → Finset Om1
 
 namespace Word
 
 /-- `w ≤ v`: `w` extends `v` (strings extend, finite sets grow). -/
 instance : Preorder Word where
-  le w v := (∀ i, v.str i <+: w.str i) ∧ ∀ r n, v.fin r n ⊆ w.fin r n
-  le_refl w := ⟨fun i => List.prefix_refl _, fun _ _ => subset_refl _⟩
+  le w v := (∀ i, v.str i <+: w.str i) ∧ ∀ r, v.fin r ⊆ w.fin r
+  le_refl w := ⟨fun i => List.prefix_refl _, fun _ => subset_refl _⟩
   le_trans a b c hab hbc :=
-    ⟨fun i => (hbc.1 i).trans (hab.1 i), fun r n => (hbc.2 r n).trans (hab.2 r n)⟩
+    ⟨fun i => (hbc.1 i).trans (hab.1 i), fun r => (hbc.2 r).trans (hab.2 r)⟩
 
 theorem le_def {w v : Word} :
-    w ≤ v ↔ (∀ i, v.str i <+: w.str i) ∧ ∀ r n, v.fin r n ⊆ w.fin r n := Iff.rfl
+    w ≤ v ↔ (∀ i, v.str i <+: w.str i) ∧ ∀ r, v.fin r ⊆ w.fin r := Iff.rfl
 
 /-- The empty word (the largest condition). -/
-def empty : Word := ⟨fun _ => [], fun _ _ => ∅⟩
+def empty : Word := ⟨fun _ => [], fun _ => ∅⟩
 
 /-- Finite support. -/
 def Fin (w : Word) : Prop :=
-  {i | w.str i ≠ []}.Finite ∧ {rn : Node × ℕ | w.fin rn.1 rn.2 ≠ ∅}.Finite
+  {i | w.str i ≠ []}.Finite ∧ {r : Node | w.fin r ≠ ∅}.Finite
 
 /-- The nodes used by a word. -/
 def supp (w : Word) : Set Node :=
-  {n | ∃ i, n = Node.cohen i ∧ w.str i ≠ []} ∪ {r | ∃ n, w.fin r n ≠ ∅}
+  {n | ∃ i, n = Node.cohen i ∧ w.str i ≠ []} ∪ {r | w.fin r ≠ ∅}
 
 open Classical in
 /-- Restriction to a set of nodes. -/
 noncomputable def restrict (w : Word) (J : Set Node) : Word :=
-  ⟨fun i => if Node.cohen i ∈ J then w.str i else [], fun r n => if r ∈ J then w.fin r n else ∅⟩
+  ⟨fun i => if Node.cohen i ∈ J then w.str i else [], fun r => if r ∈ J then w.fin r else ∅⟩
 
 /-- All strings are prefix-comparable. -/
 def Comparable (w v : Word) : Prop := ∀ i, w.str i <+: v.str i ∨ v.str i <+: w.str i
@@ -186,12 +173,12 @@ def Comparable (w v : Word) : Prop := ∀ i, w.str i <+: v.str i ∨ v.str i <+:
 open Classical in
 /-- The merge of two words (the greatest lower bound when they are comparable). -/
 noncomputable def merge (w v : Word) : Word :=
-  ⟨fun i => if v.str i <+: w.str i then w.str i else v.str i, fun r n => w.fin r n ∪ v.fin r n⟩
+  ⟨fun i => if v.str i <+: w.str i then w.str i else v.str i, fun r => w.fin r ∪ v.fin r⟩
 
-/-- Restriction to the nodes of layers `< β`. -/
+/-- Restriction to the nodes of stages `< β`. -/
 noncomputable def below (w : Word) (β : Th) : Word := w.restrict {n | n.layer < β}
 
-/-- The part at the layer `β`. -/
+/-- The part at the stage `β`. -/
 noncomputable def atLayer (w : Word) (β : Th) : Word := w.restrict {n | n.layer = β}
 
 end Word
@@ -210,91 +197,58 @@ def CCode.nodes (F : CCode) : Set Node := ⋃ w ∈ F.words, w.supp
 
 /-! ## Preparation conditions -/
 
-/-- An element of a `T`-layer side set: a parent list `(t_i)_{i ∈ d}` (repetitions allowed) and a
-`d`-ary color code. -/
-structure SideItem where
-  d : Finset ℕ
-  par : ℕ → Node
-  F : CCode
-
-/-- `T`-layer data: listed parent nodes, the common height, the stems (a slot may be empty,
-`none`, or filled with a point code), and the side set. -/
-structure TData where
-  parents : Set Node
+/-- A preparation entry at a positive stage: the listed nodes `T`, the height `ℓ`, the sequences
+(`seq t ξ = none`: the place `ξ` of `t` is blank) and the colors `𝓕`. -/
+structure Datum where
+  listed : Set Node
   height : Om1
-  stem : Node → Om1 → Option PCode
-  side : Set SideItem
+  seq : Node → Om1 → Option PCode
+  colors : Set CCode
 
-/-- `R`-layer data: listed nodes, the common height, a binary string for each node. -/
-structure RData where
-  nodes : Set Node
-  height : Om1
-  str : Node → Om1 → Bool
+/-- The empty entry of height zero. -/
+noncomputable def Datum.empty : Datum := ⟨∅, Om1.zero, fun _ _ => none, ∅⟩
 
-/-- The datum of a condition at one layer (the component not belonging to the kind of the layer
-is required to be empty). -/
-structure LDatum where
-  t : TData
-  r : RData
-
-noncomputable def TData.empty : TData := ⟨∅, Om1.zero, fun _ _ => none, ∅⟩
-noncomputable def RData.empty : RData := ⟨∅, Om1.zero, fun _ _ => false⟩
-noncomputable def LDatum.empty : LDatum := ⟨TData.empty, RData.empty⟩
-
-/-- A preparation condition (raw): a datum at each layer.  Countable support and the legality
-of every layer are imposed by the recursion. -/
-abbrev Cond : Type := Th → LDatum
+/-- A preparation condition (raw): an entry at each stage.  Countable support and the legality
+of every entry are imposed by the recursion. -/
+abbrev Cond : Type := Th → Datum
 
 namespace Cond
 
 /-- The largest condition. -/
-noncomputable def one : Cond := fun _ => LDatum.empty
+noncomputable def one : Cond := fun _ => Datum.empty
 
 open Classical in
-/-- Restriction to the layers below `α`. -/
-noncomputable def restrict (p : Cond) (α : Th) : Cond := fun ξ => if ξ < α then p ξ else LDatum.empty
+/-- Restriction to the stages below `α`. -/
+noncomputable def restrict (p : Cond) (α : Th) : Cond := fun ξ => if ξ < α then p ξ else Datum.empty
 
 open Classical in
 /-- Replace the part below `α` by `q`. -/
 noncomputable def splice (q p : Cond) (α : Th) : Cond := fun ξ => if ξ < α then q ξ else p ξ
 
 /-- The support. -/
-def supp (p : Cond) : Set Th := {ξ | p ξ ≠ LDatum.empty}
+def supp (p : Cond) : Set Th := {ξ | p ξ ≠ Datum.empty}
 
 end Cond
 
-/-- Nodes written in a `T` datum (listed parents, parents of side items, nodes of codes). -/
-def TData.nodes (x : TData) : Set Node :=
-  x.parents ∪ (⋃ t, ⋃ ξ, ⋃ y ∈ x.stem t ξ, y.nodes) ∪
-    (⋃ s ∈ x.side, Set.range s.par ∪ s.F.nodes)
+/-- The point codes written in an entry. -/
+def Datum.codes (x : Datum) : Set PCode := {y | ∃ t ξ, x.seq t ξ = some y}
+
+/-- Nodes written in an entry (listed nodes, nodes of point codes and of colors). -/
+def Datum.nodes (x : Datum) : Set Node :=
+  x.listed ∪ (⋃ y ∈ x.codes, y.nodes) ∪ (⋃ F ∈ x.colors, F.nodes)
 
 /-- Nodes used by a condition. -/
-def Cond.nodes (p : Cond) : Set Node := ⋃ ξ, (p ξ).t.nodes ∪ (p ξ).r.nodes
+def Cond.nodes (p : Cond) : Set Node := ⋃ ξ, (p ξ).nodes
 
-/-- Countably determined data of a `T` datum. -/
-def TData.Small (x : TData) : Prop :=
-  x.parents.Countable ∧ x.side.Countable ∧
-  (∀ t ξ, x.stem t ξ ≠ none → t ∈ x.parents ∧ ξ < x.height) ∧
-  (∀ t ξ y, x.stem t ξ = some y → y.Ctbl ∧ ∀ w ∈ y.words, w.Fin) ∧
-  (∀ s ∈ x.side, s.F.Ctbl ∧ ∀ w ∈ s.F.words, w.Fin)
-
-/-- Countably determined data of an `R` datum. -/
-def RData.Small (x : RData) : Prop :=
-  x.nodes.Countable ∧ ∀ r ξ, x.str r ξ = true → r ∈ x.nodes ∧ ξ < x.height
+/-- Countably determined entries. -/
+def Datum.Small (x : Datum) : Prop :=
+  x.listed.Countable ∧ x.colors.Countable ∧
+  (∀ t ξ, x.seq t ξ ≠ none → t ∈ x.listed ∧ ξ < x.height) ∧
+  (∀ t ξ y, x.seq t ξ = some y → y.Ctbl ∧ ∀ w ∈ y.words, w.Fin) ∧
+  (∀ F ∈ x.colors, F.Ctbl ∧ ∀ w ∈ F.words, w.Fin)
 
 /-- Countably determined conditions. -/
-def Cond.Small (p : Cond) : Prop := p.supp.Countable ∧ ∀ ξ, (p ξ).t.Small ∧ (p ξ).r.Small
-
-/-! ## Types of parent nodes -/
-
-/-- A type `(e, 𝒳)`: an enumeration `e : μ → D_{<γ}` and a table of triples `(p, s, y)`. -/
-structure TypeData where
-  e : Mu → Node
-  tab : Set (Cond × Word × PCode)
-
-/-- Types with countably determined entries and at most `μ` triples. -/
-def TypeData.Small (τ : TypeData) : Prop :=
-  #τ.tab ≤ μc ∧ ∀ x ∈ τ.tab, x.1.Small ∧ x.2.1.Fin ∧ x.2.2.Ctbl ∧ ∀ w ∈ x.2.2.words, w.Fin
+def Cond.Small (p : Cond) : Prop := p.supp.Countable ∧ ∀ ξ, (p ξ).Small
 
 /-! ## Counting -/
 
@@ -423,22 +377,20 @@ theorem μc_power_aleph0 : μc ^ ℵ₀ = μc := by
   rw [mk_set_nat, continuum_power_aleph0]
 
 theorem mk_Node_le : #Node ≤ #Dl := by
-  have hs : Function.Surjective (fun x : Dl ⊕ (Th × Dl × Dl) ⊕ (Th × Dl × Dl × Dl) =>
+  have hs : Function.Surjective (fun x : Dl ⊕ (Th × Dl × Om1) =>
       match x with
       | .inl i => Node.cohen i
-      | .inr (.inl (γ, j, i)) => Node.parent γ j i
-      | .inr (.inr (γ, j, i, k)) => Node.rnode γ j i k) := by
+      | .inr (γ, j, i) => Node.node γ j i) := by
     intro n
     cases n with
     | cohen i => exact ⟨.inl i, rfl⟩
-    | parent γ j i => exact ⟨.inr (.inl (γ, j, i)), rfl⟩
-    | rnode γ j i k => exact ⟨.inr (.inr (γ, j, i, k)), rfl⟩
+    | node γ j i => exact ⟨.inr (γ, j, i), rfl⟩
   refine (mk_le_of_surjective hs).trans ?_
   have h := aleph0_le_δ
   have hT : #Th ≤ #Dl := mk_Th ▸ θc_lt_δ.le
+  have hO : #Om1 ≤ #Dl := Om1.mk_eq ▸ aleph_one_le_δ
   simp only [mk_sum, mk_prod, lift_id]
-  exact add_le_of_le h le_rfl (add_le_of_le h (mul_le_of_le h hT (mul_le_of_le h le_rfl le_rfl))
-    (mul_le_of_le h hT (mul_le_of_le h le_rfl (mul_le_of_le h le_rfl le_rfl))))
+  exact add_le_of_le h le_rfl (mul_le_of_le h hT (mul_le_of_le h le_rfl hO))
 
 /-! ### Words and codes over a set of nodes -/
 
@@ -464,20 +416,18 @@ theorem mk_finWords_le {I : Set Node} (hI : #I ≤ κ) : #{w : Word | w.Fin ∧ 
     intro a b hab
     exact Subtype.ext (Node.cohen.inj (congrArg Subtype.val hab))
   · exact mk_univ_le ((mk_list_le_max _).trans (max_le hκ ((lt_aleph0_of_finite Bool).le.trans hκ)))
-  have h2 := mk_finSupp_le (κ := κ) (∅ : Finset Om1) (I ×ˢ (Set.univ : Set ℕ))
-    (Set.univ : Set (Finset Om1)) hκ hκω
-    (mk_prodSet_le hκ hI (mk_univ_le (mk_le_aleph0.trans hκ)))
+  have h2 := mk_finSupp_le (κ := κ) (∅ : Finset Om1) I
+    (Set.univ : Set (Finset Om1)) hκ hκω hI
     (mk_univ_le ((mk_le_of_surjective List.toFinset_surjective).trans
       ((mk_list_le_max _).trans (max_le hκ (mk_Om1_le hκ1)))))
   refine (mk_le_mk_of_subset (t := Set.range fun x : {f : Dl → List Bool | {a | f a ≠ []}.Countable ∧
       ∀ a, f a ≠ [] → a ∈ {i : Dl | Node.cohen i ∈ I} ∧ f a ∈ (Set.univ : Set (List Bool))} ×
-      {f : Node × ℕ → Finset Om1 | {a | f a ≠ ∅}.Countable ∧
-      ∀ a, f a ≠ ∅ → a ∈ I ×ˢ (Set.univ : Set ℕ) ∧ f a ∈ (Set.univ : Set (Finset Om1))} =>
-      (⟨x.1.1, Function.curry x.2.1⟩ : Word)) ?_).trans (mk_range_le.trans (mk_prod_le hκ h1 h2))
+      {f : Node → Finset Om1 | {a | f a ≠ ∅}.Countable ∧
+      ∀ a, f a ≠ ∅ → a ∈ I ∧ f a ∈ (Set.univ : Set (Finset Om1))} =>
+      (⟨x.1.1, x.2.1⟩ : Word)) ?_).trans (mk_range_le.trans (mk_prod_le hκ h1 h2))
   intro w hw
   refine ⟨(⟨w.str, hw.1.1.countable, fun i hi => ⟨hw.2 (Or.inl ⟨i, rfl, hi⟩), trivial⟩⟩,
-    ⟨Function.uncurry w.fin, hw.1.2.countable, fun a ha => ⟨⟨hw.2 (Or.inr ⟨a.2, ha⟩), trivial⟩,
-      trivial⟩⟩), rfl⟩
+    ⟨w.fin, hw.1.2.countable, fun a ha => ⟨hw.2 (Or.inr ha), trivial⟩⟩), rfl⟩
 
 include hκ1 hκω in
 /-- Countable point codes with finite words supported in `I`. -/
@@ -558,20 +508,11 @@ theorem mk_smallCC_le : #{F : CCode | F.Ctbl ∧ ∀ w ∈ F.words, w.Fin} ≤ #
   refine (mk_iUnion_le _).trans (mul_le_of_le aleph0_le_δ (mk_le_aleph0.trans aleph0_le_δ) ?_)
   exact ciSup_le' mk_ccLevel_le
 
-theorem mk_smallSide_le : #{s : SideItem | s.F.Ctbl ∧ ∀ w ∈ s.F.words, w.Fin} ≤ #Dl := by
-  have hκ := aleph0_le_δ
-  refine (mk_le_mk_of_subset (t := Set.range fun x : Finset ℕ × (ℕ → Node) ×
-      {F : CCode | F.Ctbl ∧ ∀ w ∈ F.words, w.Fin} => (⟨x.1, x.2.1, x.2.2.1⟩ : SideItem)) ?_).trans
-    (mk_range_le.trans (mk_prod_le hκ (mk_le_aleph0.trans hκ)
-      (mk_prod_le hκ (mk_arrow_nat_le δ_power_aleph0 mk_Node_le) mk_smallCC_le)))
-  intro s hs
-  exact ⟨(s.d, s.par, ⟨s.F, hs⟩), rfl⟩
-
-theorem mk_smallT_le : #{x : TData | x.Small} ≤ #Dl := by
+theorem mk_smallDatum_le : #{x : Datum | x.Small} ≤ #Dl := by
   have hκ := aleph0_le_δ
   have hP := mk_ctblSub_le (Set.univ : Set Node) hκ δ_power_aleph0 (mk_univ_le mk_Node_le)
-  have hS := mk_ctblSub_le {s : SideItem | s.F.Ctbl ∧ ∀ w ∈ s.F.words, w.Fin} hκ δ_power_aleph0
-    mk_smallSide_le
+  have hS := mk_ctblSub_le {F : CCode | F.Ctbl ∧ ∀ w ∈ F.words, w.Fin} hκ δ_power_aleph0
+    mk_smallCC_le
   have hF := mk_finSupp_le (κ := #Dl) (none : Option PCode) (Set.univ : Set (Node × Om1))
     (Option.some '' {y : PCode | y.Ctbl ∧ (∀ w ∈ y.words, w.Fin) ∧ y.nodes ⊆ Set.univ}) hκ
     δ_power_aleph0 (mk_univ_le (mk_prod_le hκ mk_Node_le (mk_Om1_le aleph_one_le_δ)))
@@ -580,91 +521,53 @@ theorem mk_smallT_le : #{x : TData | x.Small} ≤ #Dl := by
       Om1 × {f : Node × Om1 → Option PCode | {a | f a ≠ none}.Countable ∧ ∀ a, f a ≠ none →
         a ∈ (Set.univ : Set (Node × Om1)) ∧
         f a ∈ Option.some '' {y : PCode | y.Ctbl ∧ (∀ w ∈ y.words, w.Fin) ∧ y.nodes ⊆ Set.univ}} ×
-      {S : Set SideItem | S.Countable ∧ S ⊆ {s : SideItem | s.F.Ctbl ∧ ∀ w ∈ s.F.words, w.Fin}} =>
-      (⟨x.1.1, x.2.1, Function.curry x.2.2.1.1, x.2.2.2.1⟩ : TData)) ?_).trans
+      {S : Set CCode | S.Countable ∧ S ⊆ {F : CCode | F.Ctbl ∧ ∀ w ∈ F.words, w.Fin}} =>
+      (⟨x.1.1, x.2.1, Function.curry x.2.2.1.1, x.2.2.2.1⟩ : Datum)) ?_).trans
     (mk_range_le.trans (mk_prod_le hκ hP (mk_prod_le hκ (mk_Om1_le aleph_one_le_δ)
       (mk_prod_le hκ hF hS))))
   intro x hx
-  refine ⟨(⟨x.parents, hx.1, Set.subset_univ _⟩, x.height,
-    ⟨Function.uncurry x.stem, ?_, fun a ha => ⟨trivial, ?_⟩⟩, ⟨x.side, hx.2.1, hx.2.2.2.2⟩), rfl⟩
+  refine ⟨(⟨x.listed, hx.1, Set.subset_univ _⟩, x.height,
+    ⟨Function.uncurry x.seq, ?_, fun a ha => ⟨trivial, ?_⟩⟩, ⟨x.colors, hx.2.1, hx.2.2.2.2⟩), rfl⟩
   · refine (hx.1.prod (Om1.countable_Iio x.height)).mono fun a ha => ?_
     exact hx.2.2.1 a.1 a.2 ha
   · obtain ⟨y, hy⟩ := Option.ne_none_iff_exists.1 ha
-    have hy' : x.stem a.1 a.2 = some y := hy.symm
+    have hy' : x.seq a.1 a.2 = some y := hy.symm
     refine ⟨y, ⟨(hx.2.2.2.1 a.1 a.2 y hy').1, (hx.2.2.2.1 a.1 a.2 y hy').2, Set.subset_univ _⟩, ?_⟩
     exact hy
 
-theorem mk_smallR_le : #{x : RData | x.Small} ≤ #Dl := by
-  have hκ := aleph0_le_δ
-  have hP := mk_ctblSub_le (Set.univ : Set Node) hκ δ_power_aleph0 (mk_univ_le mk_Node_le)
-  have hF := mk_finSupp_le (κ := #Dl) false (Set.univ : Set (Node × Om1)) (Set.univ : Set Bool) hκ
-    δ_power_aleph0 (mk_univ_le (mk_prod_le hκ mk_Node_le (mk_Om1_le aleph_one_le_δ)))
-    (mk_univ_le ((lt_aleph0_of_finite Bool).le.trans hκ))
-  refine (mk_le_mk_of_subset (t := Set.range fun x : {P : Set Node | P.Countable ∧ P ⊆ Set.univ} ×
-      Om1 × {f : Node × Om1 → Bool | {a | f a ≠ false}.Countable ∧ ∀ a, f a ≠ false →
-        a ∈ (Set.univ : Set (Node × Om1)) ∧ f a ∈ (Set.univ : Set Bool)} =>
-      (⟨x.1.1, x.2.1, Function.curry x.2.2.1⟩ : RData)) ?_).trans
-    (mk_range_le.trans (mk_prod_le hκ hP (mk_prod_le hκ (mk_Om1_le aleph_one_le_δ) hF)))
-  intro x hx
-  refine ⟨(⟨x.nodes, hx.1, Set.subset_univ _⟩, x.height,
-    ⟨Function.uncurry x.str, ?_, fun _ _ => ⟨trivial, trivial⟩⟩), rfl⟩
-  refine (hx.1.prod (Om1.countable_Iio x.height)).mono fun a ha => ?_
-  exact hx.2 a.1 a.2 (Bool.not_eq_false _ ▸ ha)
-
 theorem mk_smallCond_le : #{p : Cond | p.Small} ≤ #Dl := by
   have hκ := aleph0_le_δ
-  have hL : #{x : LDatum | x.t.Small ∧ x.r.Small} ≤ #Dl := by
-    refine (mk_le_mk_of_subset (t := Set.range fun x : {x : TData | x.Small} × {x : RData | x.Small} =>
-      (⟨x.1.1, x.2.1⟩ : LDatum))
-      fun x (hx : x ∈ {x : LDatum | x.t.Small ∧ x.r.Small}) => ⟨(⟨x.t, hx.1⟩, ⟨x.r, hx.2⟩), rfl⟩).trans
-      (mk_range_le.trans (mk_prod_le hκ mk_smallT_le mk_smallR_le))
-  refine (mk_le_mk_of_subset (t := {f : Th → LDatum | {a | f a ≠ LDatum.empty}.Countable ∧
-    ∀ a, f a ≠ LDatum.empty → a ∈ (Set.univ : Set Th) ∧ f a ∈ {x : LDatum | x.t.Small ∧ x.r.Small}})
+  refine (mk_le_mk_of_subset (t := {f : Th → Datum | {a | f a ≠ Datum.empty}.Countable ∧
+    ∀ a, f a ≠ Datum.empty → a ∈ (Set.univ : Set Th) ∧ f a ∈ {x : Datum | x.Small}})
     fun p (hp : p ∈ {p : Cond | p.Small}) => ⟨hp.1, fun a _ => ⟨trivial, hp.2 a⟩⟩).trans ?_
-  exact mk_finSupp_le _ _ _ hκ δ_power_aleph0 (mk_univ_le (mk_Th ▸ θc_lt_δ.le)) hL
+  exact mk_finSupp_le _ _ _ hκ δ_power_aleph0 (mk_univ_le (mk_Th ▸ θc_lt_δ.le)) mk_smallDatum_le
 
-/-- There are at most `δ` small types. -/
-theorem card_smallType_le : #{τ : TypeData // τ.Small} ≤ #Dl := by
-  have hκ := aleph0_le_δ
-  have hW := mk_finWords_le aleph_one_le_δ δ_power_aleph0 (I := Set.univ) (mk_univ_le mk_Node_le)
-  have hPC := mk_codes_le aleph_one_le_δ δ_power_aleph0 (I := Set.univ) (mk_univ_le mk_Node_le)
-  set T : Set (Cond × Word × PCode) := {p : Cond | p.Small} ×ˢ {w : Word | w.Fin ∧ w.supp ⊆ Set.univ} ×ˢ
-    {y : PCode | y.Ctbl ∧ (∀ w ∈ y.words, w.Fin) ∧ y.nodes ⊆ Set.univ} with hT_def
-  have hT : #T ≤ #Dl := mk_prodSet_le hκ mk_smallCond_le (mk_prodSet_le hκ hW hPC)
-  have htab : #{E : Set (Cond × Word × PCode) | #E ≤ μc ∧ E ⊆ T} ≤ #Dl :=
-    (mk_boundedSub_le T μc).trans ((power_le_power_right (max_le hT hκ)).trans δ_power_μ.le)
-  have he : #(Mu → Node) ≤ #Dl := by
-    rw [← power_def]
-    exact (power_le_power_right mk_Node_le).trans δ_power_μ.le
-  show #(↥{τ : TypeData | τ.Small}) ≤ #Dl
-  refine (mk_le_mk_of_subset (t := Set.range fun x : (Mu → Node) ×
-      {E : Set (Cond × Word × PCode) | #E ≤ μc ∧ E ⊆ T} => (⟨x.1, x.2.1⟩ : TypeData)) ?_).trans
-    (mk_range_le.trans (mk_prod_le hκ he htab))
-  intro τ hτ
-  refine ⟨(τ.e, ⟨τ.tab, hτ.1, fun x hx => ?_⟩), rfl⟩
-  obtain ⟨h1, h2, h3, h4⟩ := hτ.2 x hx
-  exact ⟨h1, ⟨h2, Set.subset_univ _⟩, h3, h4, Set.subset_univ _⟩
+/-! ## Predecessor sets -/
 
-/-- A fixed injective coding of small types by copy indices. -/
-noncomputable def typeEnc : {τ : TypeData // τ.Small} ↪ Dl :=
-  Classical.choice ((Cardinal.le_def _ _).mp card_smallType_le)
+/-- There are at most `δ` sets of at most `μ` nodes. -/
+theorem card_smallSet_le : #{A : Set Node // #A ≤ μc} ≤ #Dl :=
+  (mk_bounded_set_le Node μc).trans
+    ((power_le_power_right (max_le mk_Node_le aleph0_le_δ)).trans δ_power_μ.le)
+
+/-- A fixed injective coding of the sets of at most `μ` nodes. -/
+noncomputable def predEnc : {A : Set Node // #A ≤ μc} ↪ Dl :=
+  Classical.choice ((Cardinal.le_def _ _).mp card_smallSet_le)
 
 open Classical in
-/-- Decoding. -/
-noncomputable def typeDec (j : Dl) : Option TypeData :=
-  if h : ∃ τ, typeEnc τ = j then some (Classical.choose h).1 else none
+/-- Decoding (junk codes give the empty set). -/
+noncomputable def predDec (j : Dl) : Set Node :=
+  if h : ∃ A, predEnc A = j then (Classical.choose h).1 else ∅
 
-/-- The image `I_t` of the enumeration of a parent node's type. -/
-noncomputable def typeImage (j : Dl) : Set Node :=
-  match typeDec j with
-  | some τ => Set.range τ.e
-  | none => ∅
+theorem predDec_predEnc (A : {A : Set Node // #A ≤ μc}) : predDec (predEnc A) = A.1 := by
+  have h : ∃ A', predEnc A' = predEnc A := ⟨A, rfl⟩
+  unfold predDec
+  rw [dite_eq_left h]
+  exact congrArg Subtype.val (predEnc.injective (Classical.choose_spec h))
 
-/-- The predecessors of a node. -/
+/-- The predecessors `A_t` of a node. -/
 noncomputable def Node.pred : Node → Set Node
   | .cohen _ => ∅
-  | .parent _ j _ => typeImage j
-  | .rnode γ j i _ => insert (Node.parent γ j i) (typeImage j)
+  | .node _ j _ => predDec j
 
 /-- Downward closed sets of nodes. -/
 def DownClosed (J : Set Node) : Prop := ∀ n ∈ J, n.pred ⊆ J

@@ -4,8 +4,8 @@ import OAI.SetTheory.PartitionConsistency.Forcing.SymmetricSets
 /-!
 # Names for subsets and elements of ground sets, and reasoning inside the extension
 
-Everything PROOF.md says "in `V[G]`" about subsets of ground sets (antichains of words, families of
-finite conditions, countable sets of slots, …) is written with names valued in `RO P`:
+Statements in `V[G]` about subsets of ground sets (antichains of words, families of
+finite conditions, countable sets of slots, …) are written with names valued in `RO P`:
 
 * `SName X P = X → RO P`: a name for a subset of the ground set `X` (`⟦x ∈ A⟧ = A x`);
 * `EName X P`: a name for an element of `X`, i.e. a partition of unity indexed by `X`;
@@ -599,8 +599,7 @@ end SName
 
 /-! ## Greedy maximal families
 
-PROOF.md chooses families inside the extension by recursions of length `ω₁` ("递归选 `ω₁` 个……,
-每一步只需避开此前的可数并").  Inside the Boolean-valued setting these become greedy maximal
+Inside the extension we use maximal families satisfying a pairwise constraint. We construct their Boolean names as greedy maximal
 families along a ground well-order: `greedyR A R` keeps `x ∈ A` unless an earlier kept `y` is in
 conflict `R x y` with it. -/
 
@@ -872,8 +871,7 @@ theorem delta_system_name_gen [Nonempty X] (s : X → Finset Y) (A : SName X P) 
 end Delta
 
 /-- Inside the extension, an uncountable family of finite subsets of a ground set has an
-uncountable Δ-subfamily (with a ground root, since the root is a finite subset of a ground set).
-(PROOF.md 引理 2：「对条件的有限因子支撑取 Δ 系统」.) -/
+uncountable Δ-subfamily (with a ground root, since the root is a finite subset of a ground set). -/
 theorem delta_system_name {Y : Type u} [DecidableEq Y] (A : SName (Finset Y) P) :
     SName.uncountable A ≤
       ⨆ (r : Finset Y) (B : SName (Finset Y) P),
@@ -941,8 +939,7 @@ theorem decide_countable_cover {X : Type u} [Nonempty X] (hcc : CountablyClosed 
   obtain ⟨r', hr', n, hn⟩ := (SName.forces_countBody.1 hp x r (hr.trans hq) hAx).iSup_elim
   exact ⟨n, (f n).eq_of_forces ((hg n).mono (hr'.trans hr)) hn⟩
 
-/-- A countable subset of a ground set is decided to be a ground countable set, densely
-(PROOF.md：「可数闭的 `C` 不增加这种地面字的可数序列」). -/
+/-- A countable subset of a ground set is decided to be a ground countable set, densely. -/
 theorem decide_countable_exact {X : Type u} [Nonempty X] (hcc : CountablyClosed P)
     (A : SName X P) (p : P) (hp : p ⊩ SName.countable A) :
     ∃ q ≤ p, ∃ K : Set X, K.Countable ∧ (∀ x ∈ K, q ⊩ A x) ∧ ∀ x ∉ K, q ⊩ (A x)ᶜ := by
