@@ -1,0 +1,7 @@
+# The Open Coloring Axiom and a large continuum
+
+Qiyuan (Alex) Gu
+
+We prove in ZFC that Todorčević's Open Coloring Axiom and 2^ℵ₀ > ℵ₂ can be forced simultaneously. In fact the continuum can be arbitrarily large.
+
+Paper: [paper/oca.pdf](paper/oca.pdf) (LaTeX source in `paper/`).
