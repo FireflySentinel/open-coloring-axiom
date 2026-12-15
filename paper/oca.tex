@@ -9,7 +9,7 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta}
 \usepackage{thm-restate}
-\usepackage[hidelinks,pdfauthor={Qiyuan (Alex) Gu},pdftitle={The Open Coloring Axiom and a large continuum}]{hyperref}
+\usepackage[hidelinks,pdfauthor={Qiyuan (Alex) Gu},pdftitle={Todorčević's Open Coloring Axiom is consistent with a large continuum}]{hyperref}
 \usepackage[nameinlink,noabbrev]{cleveref}
 
 \newtheorem{theorem}{Theorem}[section]
@@ -27,7 +27,7 @@
 \newcommand{\forces}{\Vdash}
 \newcommand{\fs}{\mathrm{fs}}
 \newcommand{\OCA}{\mathsf{OCA}}
-\title{The Open Coloring Axiom and a large continuum}
+\title{Todorčević's Open Coloring Axiom\\ is consistent with a large continuum}
 \author{Qiyuan (Alex) Gu\thanks{University of Chicago, Chicago, IL, USA. Email: \texttt{phoenix1203@uchicago.edu}.}}
 \date{}
 
@@ -75,6 +75,8 @@ Moore~\cite[Question~2]{Moo21} asked whether OCA and $\mathfrak c>\aleph_2$ can 
 To see why the size of the graph matters, suppose that we have added $\delta$ Cohen reals and that each vertex has a name using only countably many coordinates. If the graph has fewer than $\delta$ vertices, all these names together leave $\delta$ unused coordinates. A graph on $\delta$ vertices can use every coordinate. In our construction we first restrict the family of vertex names to an elementary submodel. We then keep the restricted family fixed throughout the argument. At each stage we need to prescribe the images of only countably many further coordinates.
 
 Adding cliques to earlier graphs introduces dependencies between the coordinates. For each of these graphs we first choose a sequence of names for vertices. We use many subsets of $\omega_1$ to specify which terms are available for a finite approximation to a clique. Any two subsets for the same sequence agree on a tail. Every bounded change of one of them occurs again. We show that deleting countably many indices suffices to meet the restrictions imposed by all the later sequences in a countable elementary submodel. Thus we can change the choice of indices without moving the vertex names. This is what allows a graph of size $\mathfrak c$ to be treated at a proper initial stage.
+
+The public repository \url{https://github.com/FireflySentinel/open-coloring-axiom} contains a Lean formalization of the proof and the latest version of this manuscript.
 
 \section{Open graphs and closed independent sets}\label{sec:prelim}
 

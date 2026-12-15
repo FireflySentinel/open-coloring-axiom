@@ -1,0 +1,34 @@
+name: Lean
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch the Mathlib cache
+        run: lake exe cache get
+      - name: Build
+        run: lake build
+      - name: Check axioms of the main theorem
+        run: |
+          printf 'import OCA\n#print axioms OCA.main_consistency\n' > /tmp/axioms.lean
+          lake env lean /tmp/axioms.lean | tee /tmp/axioms.out
+          if grep -q sorryAx /tmp/axioms.out; then echo "sorry found"; exit 1; fi
+          if grep -o "axioms: \[[^]]*\]" /tmp/axioms.out | tr -d '\n' | grep -vqE '^(axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\])+$'; then echo "unexpected axioms"; exit 1; fi

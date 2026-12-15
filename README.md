@@ -1,4 +1,6 @@
-# The Open Coloring Axiom and a large continuum
+# Todorčević's Open Coloring Axiom is consistent with a large continuum
+
+[![Lean](https://github.com/FireflySentinel/open-coloring-axiom/actions/workflows/lean.yml/badge.svg)](https://github.com/FireflySentinel/open-coloring-axiom/actions/workflows/lean.yml)
 
 Qiyuan (Alex) Gu
 
