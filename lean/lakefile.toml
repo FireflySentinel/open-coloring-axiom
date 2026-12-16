@@ -1,5 +1,5 @@
 name = "oca"
-defaultTargets = ["OCA"]
+defaultTargets = ["OCA", "Challenge"]
 
 [[require]]
 name = "mathlib"
@@ -13,4 +13,9 @@ globs = ["OAI.+"]
 [[lean_lib]]
 name = "OCA"
 globs = ["OCA", "OCA.+"]
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false }
+
+[[lean_lib]]
+name = "Challenge"
+globs = ["Challenge", "Challenge.+"]
 leanOptions = { autoImplicit = false, relaxedAutoImplicit = false }

@@ -32,3 +32,14 @@ jobs:
           lake env lean /tmp/axioms.lean | tee /tmp/axioms.out
           if grep -q sorryAx /tmp/axioms.out; then echo "sorry found"; exit 1; fi
           if grep -o "axioms: \[[^]]*\]" /tmp/axioms.out | tr -d '\n' | grep -vqE '^(axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\])+$'; then echo "unexpected axioms"; exit 1; fi
+      - name: Install bubblewrap for lake comparator
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          # Ubuntu 24.04 restricts unprivileged user namespaces with AppArmor; the sandbox of
+          # `lake comparator` needs them.
+          if [ "$(sysctl -n kernel.apparmor_restrict_unprivileged_userns 2>/dev/null)" = 1 ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+      - name: Compare the statements with Challenge.lean
+        run: lake comparator --config comparator.json
