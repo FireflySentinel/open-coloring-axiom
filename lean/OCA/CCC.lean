@@ -86,13 +86,6 @@ end L2
 antichain of `S_α` is countable. -/
 theorem prop_ccc (α : WithTop Th) : CCCin α α := L2.ccc_all α α le_rfl
 
-/-- Proposition 4.2 in explicit form. -/
-theorem prop_ccc' (α : WithTop Th) (A : SName Word (C α)) :
-    SName.subset A (legalRO α α) ⊓
-      (⨅ (v : Word) (w : Word) (_ : v ≠ w), (A v ⊓ A w ⇨ (compatRO α α v w)ᶜ)) ≤
-      SName.countable A :=
-  prop_ccc α A
-
 end
 
 end OCA

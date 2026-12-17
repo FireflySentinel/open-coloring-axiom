@@ -24,7 +24,6 @@ def bot : BForm P := .meets ∅
 def and (φ ψ : BForm P) : BForm P := .iInf (fun n => if n = 0 then φ else ψ)
 def or (φ ψ : BForm P) : BForm P := .iSup (fun n => if n = 0 then φ else ψ)
 def imp (φ ψ : BForm P) : BForm P := or (.not φ) ψ
-def iff (φ ψ : BForm P) : BForm P := and (imp φ ψ) (imp ψ φ)
 
 open Classical in
 def ofProp (h : Prop) : BForm P := if h then top else bot
@@ -92,9 +91,6 @@ def bitF (x : Bits P) (n : ℕ) (v : Fin 3) : BForm P :=
   else if v = 1 then and (.not (.meets (x n false))) (.meets (x n true))
   else and (.not (.meets (x n false))) (.not (.meets (x n true)))
 
-/-- `[x = z]` for a ground point `z`. -/
-def eqConstF (x : Bits P) (z : Z) : BForm P := .iInf (fun n => bitF x n (z n))
-
 /-- `[x = x']`. -/
 noncomputable def eqF (x x' : Bits P) : BForm P :=
   .iInf (fun n => bigOr (fun v : Fin 3 => and (bitF x n v) (bitF x' n v)))
@@ -158,17 +154,6 @@ noncomputable def meetsF : ColorCode W → Stem → BForm P
 noncomputable def memF (F : ColorCode W) (x : ℕ → Bits P) : BForm P :=
   bigAnd (fun m : ℕ => bigOr (fun ρ : LevelStem F.dim m =>
     and (tupleStemF x F.dim m ρ) (meetsF atom F ρ.toStem)))
-
-/-- `[z ∈ F]` for a ground point. -/
-noncomputable def memConstF (F : ColorCode W) (z : Zω) : BForm P :=
-  bigAnd (fun m : ℕ => meetsF atom F (restr F.dim m z))
-
-/-- `[F = F']` (as closed sets on the coordinates of `F`). -/
-noncomputable def eqColorF (F F' : ColorCode W) : BForm P :=
-  bigAnd (fun σ : FStem F.dim => iff (meetsF atom F σ.toStem) (meetsF atom F' σ.toStem))
-
-/-- `P_a(F) = {z | a ⊩ z ∈ F}`, formula (7). -/
-def forcedSet (F : ColorCode W) (a : P) : Set Zω := {z | a ⊩ (memConstF atom F z).val}
 
 end Codes
 

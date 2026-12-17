@@ -62,13 +62,6 @@ theorem pred (hDJ : Dlt β ⊆ J) (hL : L ⊆ D β) {t : Node} (ht : t ∈ L) :
   exact (Set.image_congr (g := id) fun n hn =>
     hv.fix n (hDJ (pred_subset_Dlt htD hn))).trans (Set.image_id _)
 
-/-- Codes on `J` are not moved. -/
-theorem pcode {y : PCode} (hy : y.nodes ⊆ J) : y.map v = y :=
-  PCode.map_eq_self v fun n hn => hv.fix n (hy hn)
-
-theorem ccode {F : CCode} (hF : F.nodes ⊆ J) : F.map v = F :=
-  CCode.map_eq_self v fun n hn => hv.fix n (hF hn)
-
 theorem ccode_nodes {F : CCode} (hF : F.nodes ⊆ J ∪ L) :
     (F.map v).nodes ⊆ J ∪ v.toEquiv '' L := by
   rw [CCode.nodes_map, ← hv.image_union]

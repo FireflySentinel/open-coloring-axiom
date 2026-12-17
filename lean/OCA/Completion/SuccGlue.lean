@@ -38,14 +38,6 @@ def clColors (x : Datum) (S : Set CCode) : Set CCode := ⋃ n : ℕ, (clStep x)^
 /-- The entry `x` with its colors closed. -/
 def closeD (x : Datum) : Datum := ⟨x.listed, x.height, x.seq, clColors x x.colors⟩
 
-theorem subset_clStep (x : Datum) (S : Set CCode) : S ⊆ clStep x S :=
-  fun _ h => Or.inl (Or.inl h)
-
-theorem iterate_subset_succ (x : Datum) (S : Set CCode) (n : ℕ) :
-    (clStep x)^[n] S ⊆ (clStep x)^[n + 1] S := by
-  rw [Function.iterate_succ_apply']
-  exact subset_clStep x _
-
 theorem subset_clColors (x : Datum) (S : Set CCode) : S ⊆ clColors x S :=
   fun _F hF => Set.mem_iUnion.2 ⟨0, hF⟩
 
@@ -220,13 +212,6 @@ def glueC (k u : Cond) : Cond := fun γ => closeD (glueD (k γ) (u γ))
 
 theorem glueC_apply (k u : Cond) (γ : Th) : glueC k u γ = closeD (glueD (k γ) (u γ)) := rfl
 
-@[simp] theorem closeD_listed (x : Datum) : (closeD x).listed = x.listed := rfl
-@[simp] theorem closeD_height (x : Datum) : (closeD x).height = x.height := rfl
-@[simp] theorem closeD_seq (x : Datum) : (closeD x).seq = x.seq := rfl
-@[simp] theorem closeD_colors (x : Datum) : (closeD x).colors = clColors x x.colors := rfl
-@[simp] theorem glueD_listed (x y : Datum) : (glueD x y).listed = x.listed ∪ y.listed := rfl
-@[simp] theorem glueD_height (x y : Datum) : (glueD x y).height = x.height := rfl
-@[simp] theorem glueD_colors (x y : Datum) : (glueD x y).colors = x.colors ∪ y.colors := rfl
 theorem glueD_seq (x y : Datum) (t : Node) (ξ : Om1) :
     (glueD x y).seq t ξ = if t ∈ x.listed then x.seq t ξ else y.seq t ξ := rfl
 
@@ -235,10 +220,6 @@ theorem glueD_seq_of_mem {x y : Datum} {t : Node} (ht : t ∈ x.listed) (ξ : Om
 
 theorem glueD_seq_of_not_mem {x y : Datum} {t : Node} (ht : t ∉ x.listed) (ξ : Om1) :
     (glueD x y).seq t ξ = y.seq t ξ := ite_eq_right ht
-
-theorem codes_closeD (x : Datum) : (closeD x).codes = x.codes := rfl
-
-theorem secCodes_closeD (x : Datum) (e : Finset ℕ) : secCodes (closeD x) e = secCodes x e := rfl
 
 theorem closeD_empty : closeD Datum.empty = Datum.empty := by
   show (⟨∅, Om1.zero, fun _ _ => none, clColors Datum.empty ∅⟩ : Datum) = Datum.empty
@@ -251,13 +232,6 @@ theorem glueD_empty : glueD Datum.empty Datum.empty = Datum.empty := by
 theorem glueC_of_empty {k u : Cond} {γ : Th} (hk : k γ = Datum.empty) (hu : u γ = Datum.empty) :
     glueC k u γ = Datum.empty := by
   rw [glueC_apply, hk, hu, glueD_empty, closeD_empty]
-
-theorem codes_glueD_subset (x y : Datum) : (glueD x y).codes ⊆ x.codes ∪ y.codes := by
-  rintro c ⟨t, ξ, h⟩
-  rw [glueD_seq] at h
-  split_ifs at h
-  · exact Or.inl ⟨t, ξ, h⟩
-  · exact Or.inr ⟨t, ξ, h⟩
 
 theorem small_glueD {x y : Datum} (hx : x.Small) (hy : y.Small) (hh : y.height ≤ x.height) :
     (glueD x y).Small := by
@@ -400,9 +374,6 @@ theorem glueC_mem {α : WithTop Th} {k u : Cond} (hk : k ∈ Cs α) (hu : u ∈ 
         (posFacts_of_legal h0 (hk.2.2 η hη)) (posFacts_of_legal h0 (hu.2.2 η hη)) (hh η))
 
 /-! ## The order -/
-
-theorem posRules_closeD (γ : Th) (x' x : Datum) :
-    posRules spec γ (closeD x') x = posRules spec γ x' x := rfl
 
 /-- `glueC k u ≤ k`: the heights do not change, so neither extension rule requires a test. -/
 theorem glueC_rle {α : WithTop Th} {k u : Cond} (hk : k ∈ Cs α) (hu : u ∈ Cs α)

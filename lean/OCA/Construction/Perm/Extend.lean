@@ -60,10 +60,6 @@ theorem fwd_bwd (n : Node) : s.fwd (s.bwd n) = n := by
 /-- The bijection of nodes. -/
 def toNodeEquiv : NodeEquiv := ⟨⟨s.fwd, s.bwd, s.bwd_fwd, s.fwd_bwd⟩, s.coh, fun _ => rfl⟩
 
-@[simp] theorem toNodeEquiv_apply (n : Node) : s.toNodeEquiv.toEquiv n = s.fwd n := rfl
-
-@[simp] theorem toNodeEquiv_symm_apply (n : Node) : s.toNodeEquiv.toEquiv.symm n = s.bwd n := rfl
-
 theorem isShape : IsShape s.toNodeEquiv := ⟨fun _ _ _ => ⟨_, _, rfl⟩⟩
 
 end ShapeData
@@ -809,28 +805,6 @@ theorem exists_relab_glue (hσ : ∀ k, PRelab (lam k) (σs k))
   rw [hπag n (layer_lt_of_mem_Dlt (hsup hn)), hag k n hn]
 
 end Glue
-
-/-! ## Nodes with fixed predecessors -/
-
-namespace PRelab
-
-variable {α : WithTop Th} {π : NodeEquiv}
-
-/-- A node of `D_{<α}` whose predecessors are fixed goes to a copy of itself. -/
-theorem pred_eq_of_fix (h : PRelab α π) {t : Node} (ht : t ∈ Dlt α)
-    (hfix : ∀ m ∈ t.pred, π.toEquiv m = m) :
-    (π.toEquiv t).layer = t.layer ∧ (π.toEquiv t).pred = t.pred := by
-  refine ⟨h.shape.layer t, ?_⟩
-  rw [h.pred t ht]
-  calc π.toEquiv '' t.pred = id '' t.pred := Set.image_congr hfix
-    _ = t.pred := Set.image_id _
-
-end PRelab
-
-/-- The inverse of a permutation fixing a set pointwise fixes it pointwise. -/
-theorem NodeEquiv.symm_fix {π : NodeEquiv} {J : Set Node} (h : ∀ n ∈ J, π.toEquiv n = n) :
-    ∀ n ∈ J, π.toEquiv.symm n = n := fun n hn => by
-  rw [Equiv.symm_apply_eq, h n hn]
 
 end
 

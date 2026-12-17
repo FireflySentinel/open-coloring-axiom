@@ -64,10 +64,6 @@ theorem pjMap_val (hu : Relab u) (hJ : ∀ n, u.toEquiv n ∈ J₂ ↔ n ∈ J�
     (z : PJ (γ : WithTop Th) γ J₁) :
     (pjMap γ hu hJ z).val.val = (z.val.val.1.map u, z.val.val.2.map u) := rfl
 
-theorem pjMap_symm_val (hu : Relab u) (hJ : ∀ n, u.toEquiv n ∈ J₂ ↔ n ∈ J₁)
-    (z : PJ (γ : WithTop Th) γ J₂) :
-    ((pjMap γ hu hJ).symm z).val.val = (z.val.val.1.map u.symm, z.val.val.2.map u.symm) := rfl
-
 theorem image_pjAtom (hu : Relab u) (hJ : ∀ n, u.toEquiv n ∈ J₂ ↔ n ∈ J₁) (w : Word) :
     pjMap γ hu hJ '' (pjAtom w) = pjAtom (w.map u) := by
   rw [OrderIso.image_eq_preimage_symm]
@@ -291,19 +287,6 @@ theorem roMap_Gamma_Kc (d : Finset ℕ) (F : CCode) (p : KC) (j : Spec L) (σ : 
     (funext fun t => funext fun ξ => mapBits_Kc_pt (L := L) (ν := ν) hβγ hu hJ t ξ) d _ _
     (fun σ y y' hc hw => forces_boxK_map' hβ0 hDJ hν hLD hJd hdisj hu hJ F σ y y' hc hw) p j) σ
 
-/-- **`P_a(F)` in `K` is carried to `P_a(uF)` in `K^u`.** -/
-theorem roMap_inPa_Kc (d : Finset ℕ) (F : CCode) (a : KC) (x : ℕ → Bits (PB γ J)) :
-    roMap (pbMap γ hu hJ)
-        (inPa (Kc (J := J) hβγ L ν) d (boxK hβ0 hDJ hν hLD hJd hdisj F) a x) =
-      inPa (Kc (J := J) hβγ L (fun t => u.toEquiv (ν t))) d
-        (boxK hβ0 hDJ (injOn_map hν) (image_map_subset_D hu hLD) hJd (disjoint_map hJ hdisj)
-          (F.map u)) a (fun i => mapBits (pbMap γ hu hJ) (x i)) := by
-  refine (roMap_inPa (pbMap γ hu hJ) (Kc (J := J) hβγ L ν) d _ a x).trans ?_
-  exact inPa_congr (L := L)
-    (funext fun t => funext fun ξ => roMap_Kc_inE (L := L) (ν := ν) hβγ hu hJ t ξ)
-    (funext fun t => funext fun ξ => mapBits_Kc_pt (L := L) (ν := ν) hβγ hu hJ t ξ) d _ _
-    (fun σ y y' hc hw => forces_boxK_map' hβ0 hDJ hν hLD hJd hdisj hu hJ F σ y y' hc hw) a _
-
 /-- **The `B`-codes chosen for `Γ(p, F)` name `Γ(p, uF)` in `K^u`** (§6.4): if below `h` the code
 `W` on `J` has the same points as the member `j` of `Γ(p, F)` in `Kc ν` (the form in which
 `exists_tree_codes` gives codes), then below `u h` it has the same points as the member `j` of
@@ -330,42 +313,6 @@ theorem names_Gamma_map {W : CCode} (hW : W.nodes ⊆ J) {h : Cond} {d : Finset 
   rw [roMap_inf, roMap_inf, roMap_condIn, roMap_memF_fixed hu hJ hW, roMap_memB, hx] at e
   refine e.trans (congrArg (fun N => condIn γ J (h.map u) ⊓ memB d N x) (funext fun σ => ?_))
   exact roMap_Gamma_Kc hβ0 hDJ hν hLD hJd hdisj hu hJ d F p j σ
-
-/-- **The translated antichains give the same pairs** (§6.4): the family obtained in `K^u` from the
-translation by `u` of the words of `𝒬` is the family obtained in `K` from `𝒬`.  Applied to the
-two maps `u`, `ρ` fixing `J`, the deciding families of `K^u` and `K^ρ` are equal, as (10) needs. -/
-theorem decFam_map (hJ : ∀ n ∈ J, u.toEquiv n = n) (q : Cond) (𝒬 : Set (Word × Bool)) :
-    decFam γ J L (fun t => u.toEquiv (ν t)) q ((fun wt => (wt.1.map u, wt.2)) '' 𝒬) =
-      decFam γ J L ν q 𝒬 := by
-  have h1 : ∀ w : Word, KC.unrelab L (fun t => u.toEquiv (ν t)) (w.map u) = KC.unrelab L ν w := by
-    intro w
-    refine KC.ext (funext fun t => ?_)
-    show (if t ∈ L then w.fin (u.toEquiv.symm (u.toEquiv (ν t))) else ∅) = _
-    rw [Equiv.symm_apply_apply]
-    rfl
-  have h2 : ∀ w : Word, (w.map u).restrict J = w.restrict J := by
-    intro w
-    have hi : u.toEquiv '' J = J := by
-      ext n
-      constructor
-      · rintro ⟨m, hm, rfl⟩
-        rwa [hJ m hm]
-      · exact fun hn => ⟨n, hn, hJ n hn⟩
-    have h := Word.restrict_map u w J
-    rw [hi, word_map_fixed hJ (Fac.supp_restrict_subset w J)] at h
-    exact h.symm
-  funext ⟨a, t⟩
-  unfold decFam
-  apply le_antisymm
-  · refine iSup₂_le ?_
-    rintro _ ⟨⟨⟨w, t'⟩, hw, he⟩, ha⟩
-    simp only [Prod.mk.injEq] at he
-    obtain ⟨rfl, rfl⟩ := he
-    rw [h2]
-    exact le_iSup₂_of_le w ⟨hw, (h1 w).symm.trans ha⟩ le_rfl
-  · refine iSup₂_le fun w hw => ?_
-    refine le_iSup₂_of_le (w.map u) ⟨⟨(w, t), hw.1, rfl⟩, (h1 w).trans hw.2⟩ ?_
-    rw [h2]
 
 end Clique
 

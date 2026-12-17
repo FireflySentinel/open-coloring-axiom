@@ -81,8 +81,6 @@ instance : Preorder L.Cond where
   le_refl _ := ⟨le_rfl, le_rfl⟩
   le_trans _ _ _ h1 h2 := ⟨h1.1.trans h2.1, h1.2.trans h2.2⟩
 
-theorem Cond.le_def {x y : L.Cond} : x ≤ y ↔ x.c ≤ y.c ∧ x.w ≤ y.w := Iff.rfl
-
 instance : Nonempty W := ⟨⊤⟩
 
 /-! ### (a) The first step is a complete suborder -/
@@ -107,9 +105,6 @@ theorem compat_comm (v w : W) : L.compat v w = L.compat w v := by
   unfold compat
   exact iSup_congr fun _ => iSup_comm
 
-theorem legal_le_compat (w : W) : L.legal w ≤ L.compat w w :=
-  le_iSup_of_le w (le_iSup_of_le le_rfl (le_iSup_of_le le_rfl le_rfl))
-
 /-- `⟦A is an antichain of Ṡ⟧`. -/
 def antichain (A : SName W C) : RO C :=
   ⨅ (v : W) (w : W) (_ : v ≠ w), (A v ⊓ A w ⇨ (L.compat v w)ᶜ)
@@ -119,9 +114,6 @@ def ICCC : Prop := ∀ A : SName W C, SName.subset A L.legal ⊓ L.antichain A �
 
 /-- `p'` forces that the words of `Q` are pairwise incompatible in `Ṡ`. -/
 def Anti (p' : C) (Q : Set W) : Prop := ∀ v ∈ Q, ∀ w ∈ Q, v ≠ w → p' ⊩ (L.compat v w)ᶜ
-
-theorem Anti.mono {p' p'' : C} {Q : Set W} (h : L.Anti p' Q) (hp : p'' ≤ p') : L.Anti p'' Q :=
-  fun v hv w hw hvw => (h v hv w hw hvw).mono hp
 
 /-! ### (e) Two compatible members of an uncountable family -/
 
@@ -140,69 +132,6 @@ theorem exists_compat_of_uncountable (h : L.ICCC) (A : SName W C) :
       forces_iSup_of v (forces_iSup_of w (forces_iSup_of hvw (forces_inf.2 ⟨hAvw.mono hr', hc⟩)))
     exact h5.not_compl (hcq.mono (hr'.trans hr))
   exact ((forces_inf.2 ⟨hs.mono hq, ha⟩).of_le (h A)).not_compl (hu.mono hq)
-
-/-- (e), indexed form: an uncountable set `J` of indices whose members `i` carry names `a i` of
-legal words has two distinct members whose words are compatible. -/
-theorem exists_compat_pair (h : L.ICCC) {I : Type u} [Nonempty I] (J : SName I C)
-    (a : I → EName W C) :
-    SName.uncountable J ⊓ (⨅ i, J i ⇨ ⨆ w, (a i).val w ⊓ L.legal w) ≤
-      ⨆ (i : I) (j : I) (_ : i ≠ j),
-        J i ⊓ J j ⊓ ⨆ (v : W) (w : W), (a i).val v ⊓ (a j).val w ⊓ L.compat v w := by
-  rw [le_iff_forall_forces]
-  intro p hp
-  obtain ⟨hunc, hleg⟩ := forces_inf.1 hp
-  -- members of `J` carry legal words
-  have hlegal : ∀ r ≤ p, ∀ i w, r ⊩ J i → r ⊩ (a i).val w → r ⊩ L.legal w := by
-    intro r hr i w hJ ha
-    refine forces_of_dense fun q hq => ?_
-    obtain ⟨q', hq', w', hw'⟩ := (((forces_iInf.1 hleg i).mono hr).mp hJ |>.mono hq).iSup_elim
-    obtain ⟨h1, h2⟩ := forces_inf.1 hw'
-    have hww : w = w' := (a i).eq_of_forces ((ha.mono hq).mono hq') h1
-    subst hww
-    exact ⟨q', hq', h2⟩
-  let A : SName W C := fun w => ⨆ i, J i ⊓ (a i).val w
-  refine forces_of_dense fun q hq => ?_
-  by_cases hcase : ∃ r ≤ q, r ⊩ SName.uncountable A
-  · obtain ⟨r, hr, hrA⟩ := hcase
-    have hrp : r ≤ p := hr.trans hq
-    have hsub : r ⊩ SName.subset A L.legal := by
-      refine SName.forces_subset.2 fun w r1 hr1 hAw => forces_of_dense fun r2 hr2 => ?_
-      obtain ⟨r3, hr3, i, hi⟩ := (hAw.mono hr2).iSup_elim
-      obtain ⟨hJ, ha⟩ := forces_inf.1 hi
-      exact ⟨r3, hr3, hlegal r3 (hr3.trans (hr2.trans (hr1.trans hrp))) i w hJ ha⟩
-    have h1 := (forces_inf.2 ⟨hsub, hrA⟩).of_le (L.exists_compat_of_uncountable h A)
-    obtain ⟨r1, hr1, v, h1'⟩ := h1.iSup_elim
-    obtain ⟨r2, hr2, w, h2'⟩ := h1'.iSup_elim
-    obtain ⟨r3, hr3, hvw, h3'⟩ := h2'.iSup_elim
-    obtain ⟨h4, hc⟩ := forces_inf.1 h3'
-    obtain ⟨hAv, hAw⟩ := forces_inf.1 h4
-    obtain ⟨r4, hr4, i, hi⟩ := hAv.iSup_elim
-    obtain ⟨r5, hr5, j, hj⟩ := (hAw.mono hr4).iSup_elim
-    obtain ⟨hJi, hai⟩ := forces_inf.1 hi
-    obtain ⟨hJj, haj⟩ := forces_inf.1 hj
-    have hij : i ≠ j := by
-      rintro rfl
-      exact hvw ((a i).eq_of_forces (hai.mono hr5) haj)
-    refine ⟨r5, hr5.trans (hr4.trans (hr3.trans (hr2.trans (hr1.trans hr)))), ?_⟩
-    refine forces_iSup_of i (forces_iSup_of j (forces_iSup_of hij (forces_inf.2
-      ⟨forces_inf.2 ⟨hJi.mono hr5, hJj⟩, forces_iSup_of v (forces_iSup_of w ?_)⟩)))
-    exact forces_inf.2 ⟨forces_inf.2 ⟨hai.mono hr5, haj⟩, (hc.mono hr4).mono hr5⟩
-  · have hctbl : q ⊩ SName.countable A := forces_of_not_exists_compl hcase
-    have h1 := (forces_inf.2 ⟨hunc.mono hq, hctbl⟩).of_le (SName.uncountable_fiber_name J a)
-    obtain ⟨r1, hr1, w, h1'⟩ := h1.iSup_elim
-    have h2 := (forces_inf.1 h1').2.of_le (SName.uncountable_le_pair _)
-    obtain ⟨r2, hr2, i, h2'⟩ := h2.iSup_elim
-    obtain ⟨r3, hr3, j, h3'⟩ := h2'.iSup_elim
-    obtain ⟨r4, hr4, hij, h4'⟩ := h3'.iSup_elim
-    obtain ⟨hi, hj⟩ := forces_inf.1 h4'
-    obtain ⟨hJi, hai⟩ := forces_inf.1 hi
-    obtain ⟨hJj, haj⟩ := forces_inf.1 hj
-    have hr4p : r4 ≤ p := hr4.trans (hr3.trans (hr2.trans (hr1.trans hq)))
-    refine ⟨r4, hr4.trans (hr3.trans (hr2.trans hr1)), ?_⟩
-    refine forces_iSup_of i (forces_iSup_of j (forces_iSup_of hij (forces_inf.2
-      ⟨forces_inf.2 ⟨hJi, hJj⟩, forces_iSup_of w (forces_iSup_of w ?_)⟩)))
-    exact forces_inf.2 ⟨forces_inf.2 ⟨hai, haj⟩,
-      (hlegal r4 hr4p i w hJi hai).of_le (L.legal_le_compat w)⟩
 
 end LegalData
 
@@ -234,14 +163,6 @@ structure PairRep (L : LegalData C W) (P : Type u) [Preorder P] where
   /-- representatives exist densely -/
   exists_rep : ∀ p s, p ⊩ L.legal s → ∃ x, c x ≤ p ∧ w x = s
 
-/-- The pairs `L.Cond` represent `C * Ṡ`. -/
-def LegalData.condRep (L : LegalData C W) : PairRep L L.Cond where
-  c := LegalData.Cond.c
-  w := LegalData.Cond.w
-  ok := LegalData.Cond.ok
-  le_iff _ _ := Iff.rfl
-  exists_rep p s h := ⟨⟨p, s, h⟩, le_rfl, rfl⟩
-
 namespace PairRep
 
 variable {L : LegalData C W} {P : Type u} [Preorder P] (R : PairRep L P)
@@ -261,10 +182,6 @@ theorem le_of {x y : P} (hc : R.c x ≤ R.c y) (hw : R.w x ≤ R.w y) : x ≤ y 
 theorem c_le {x y : P} (h : x ≤ y) : R.c x ≤ R.c y := ((R.le_iff x y).1 h).1
 
 theorem w_le {x y : P} (h : x ≤ y) : R.w x ≤ R.w y := ((R.le_iff x y).1 h).2
-
-theorem ForcesAt.mono {p p' : C} {s : W} {φ : RO P} (h : R.ForcesAt p s φ) (hp : p' ≤ p) :
-    R.ForcesAt p' s φ :=
-  fun z hz hzs => h z (hz.trans hp) hzs
 
 /-! ### (b) Countable predense families -/
 
@@ -381,46 +298,6 @@ theorem exists_good (hcc : CountablyClosed C) (hccc : L.ICCC) (p : C) (s : W) (D
     ∃ p' ≤ p, ∃ Q : Set W, R.Good s D p' Q :=
   let ⟨p', hp', Q, hQ, _⟩ := R.exists_good_anti hcc hccc p s D hD
   ⟨p', hp', Q, hQ⟩
-
-/-- Distinct members of an antichain clause give incompatible pairs. -/
-theorem not_compat_of_anti {p' : C} {Q : Set W} (h : L.Anti p' Q) {v w : W} (hv : v ∈ Q)
-    (hw : w ∈ Q) (hvw : v ≠ w) {x y : P} (hx : R.c x ≤ p') (hxv : R.w x ≤ v) (_hy : R.c y ≤ p')
-    (hyw : R.w y ≤ w) : ¬ Compat x y := by
-  rintro ⟨z, hzx, hzy⟩
-  have hc : R.c z ⊩ L.compat v w :=
-    (R.ok z).of_le (le_iSup_of_le (R.w z) (le_iSup_of_le ((R.w_le hzx).trans hxv)
-      (le_iSup_of_le ((R.w_le hzy).trans hyw) le_rfl)))
-  exact hc.not_compl ((h v hv w hw hvw).mono ((R.c_le hzx).trans hx))
-
-/-- The pairs `(p', w)`, `w ∈ Q`, are predense below `(p', s)`: `(p', s)` forces that the
-generic of `Ṡ` meets `Q`. -/
-theorem Good.forcesAt_meets {s : W} {D : Set P} {p' : C} {Q : Set W} (h : R.Good s D p' Q) :
-    R.ForcesAt p' s (BForm.meets (⋃ w ∈ Q, R.atom w)).val := by
-  intro z hz hzs
-  rw [BForm.val_meets, forces_iSup_ι]
-  intro q hq
-  obtain ⟨w, hw, r, hr, _, hrw⟩ := h.2.2 q ((R.c_le hq).trans hz) ((R.w_le hq).trans hzs)
-  exact ⟨r, hr, r, Set.mem_iUnion₂.2 ⟨w, hw, hrw⟩, le_rfl⟩
-
-/-- (b) with antichains, for countably many dense sets at once. -/
-theorem exists_good_seq_anti (hcc : CountablyClosed C) (hccc : L.ICCC) (p : C) (s : W)
-    (D : ℕ → Set P) (hD : ∀ n, ∀ y : P, R.c y ≤ p → R.w y ≤ s → ∃ z ≤ y, z ∈ D n) :
-    ∃ p' ≤ p, ∃ Q : ℕ → Set W, ∀ n, R.Good s (D n) p' (Q n) ∧ L.Anti p' (Q n) := by
-  have hD' : ∀ n, ∀ q ≤ p, ∃ q' ≤ q,
-      q' ∈ {q' : C | ∃ Q, R.Good s (D n) q' Q ∧ L.Anti q' Q} := by
-    intro n q hq
-    obtain ⟨p'', hp'', Q, hQ⟩ :=
-      R.exists_good_anti hcc hccc q s (D n) fun y hy hys => hD n y (hy.trans hq) hys
-    exact ⟨p'', hp'', Q, hQ⟩
-  have hdown : ∀ n, ∀ q q' : C, q' ≤ q →
-      q ∈ {q' : C | ∃ Q, R.Good s (D n) q' Q ∧ L.Anti q' Q} →
-      q' ∈ {q' : C | ∃ Q, R.Good s (D n) q' Q ∧ L.Anti q' Q} := by
-    rintro n q q' hq' ⟨Q, hQ, hA⟩
-    exact ⟨Q, Good.mono R hQ hq', hA.mono L hq'⟩
-  obtain ⟨p', hp', hall⟩ := countably_closed_meet hcc p _ hD' hdown
-  have hall' : ∀ n, ∃ Q, R.Good s (D n) p' Q ∧ L.Anti p' Q := hall
-  choose Q hQ using hall'
-  exact ⟨p', hp', Q, hQ⟩
 
 /-- (b) for countably many dense sets at once (iterating (b) along a descending sequence and
 using countable closure). -/
@@ -576,214 +453,6 @@ theorem exists_decide_code (hcc : CountablyClosed C) (hccc : L.ICCC) (φ : ℕ �
   · exact (hiff z' ((R.c_le hz').trans hz) ((R.w_le hz').trans hzs)).1 h
 
 end PairRep
-
-/-- For the pairs `L.Cond`, `(p, s) ⊩ φ` is forcing by the pair. -/
-theorem LegalData.forcesAt_condRep_iff (L : LegalData C W) {p : C} {s : W} (h : p ⊩ L.legal s)
-    {φ : RO L.Cond} : L.condRep.ForcesAt p s φ ↔ (⟨p, s, h⟩ : L.Cond) ⊩ φ :=
-  ⟨fun H => H _ le_rfl le_rfl, fun H _ hz hzs => H.mono ⟨hz, hzs⟩⟩
-
-/-- (b) for the pairs `L.Cond`: below `x`, one dense set. -/
-theorem LegalData.exists_good (L : LegalData C W) (hcc : CountablyClosed C) (hccc : L.ICCC) (x : L.Cond)
-    (D : Set L.Cond) (hD : ∀ y ≤ x, ∃ z ≤ y, z ∈ D) :
-    ∃ p' ≤ x.c, ∃ Q : Set W, L.condRep.Good x.w D p' Q :=
-  L.condRep.exists_good hcc hccc x.c x.w D fun y hy hys => hD y ⟨hy, hys⟩
-
-/-- (b) for the pairs `L.Cond`: below `x`, countably many dense sets. -/
-theorem LegalData.exists_good_seq (L : LegalData C W) (hcc : CountablyClosed C) (hccc : L.ICCC)
-    (x : L.Cond) (D : ℕ → Set L.Cond) (hD : ∀ n, ∀ y ≤ x, ∃ z ≤ y, z ∈ D n) :
-    ∃ p' ≤ x.c, ∃ Q : ℕ → Set W, ∀ n, L.condRep.Good x.w (D n) p' (Q n) :=
-  L.condRep.exists_good_seq hcc hccc x.c x.w D fun n y hy hys => hD n y ⟨hy, hys⟩
-
-/-- (b) for the pairs `L.Cond`, in the form of the specification: `p' ≤ p`, a countable `Q`, the
-pairs `(p', w)` (`w ∈ Q`) are conditions below `s` and below members of `D`, and they are predense
-below `(p', s)`. -/
-theorem LegalData.exists_countable_predense (L : LegalData C W) (hcc : CountablyClosed C) (hccc : L.ICCC)
-    (x : L.Cond) (D : Set L.Cond) (hD : ∀ y ≤ x, ∃ z ≤ y, z ∈ D) :
-    ∃ p', ∃ hp : p' ≤ x.c, ∃ Q : Set W, Q.Countable ∧
-      (∀ w ∈ Q, ∃ h : p' ⊩ L.legal w, w ≤ x.w ∧ ∃ d ∈ D, (⟨p', w, h⟩ : L.Cond) ≤ d) ∧
-      ∀ y ≤ (⟨p', x.w, x.ok.mono hp⟩ : L.Cond), ∃ w ∈ Q, ∃ h : p' ⊩ L.legal w,
-        Compat y (⟨p', w, h⟩ : L.Cond) := by
-  obtain ⟨p', hp, Q, hQc, hQ, hpre⟩ :=
-    L.condRep.exists_good hcc hccc x.c x.w D fun y hy hys => hD y ⟨hy, hys⟩
-  refine ⟨p', hp, Q, hQc, fun w hw => ?_, fun y hy => ?_⟩
-  · obtain ⟨h1, h2, d, hd, h3, h4⟩ := hQ w hw
-    exact ⟨h1, h2, d, hd, h3, h4⟩
-  · obtain ⟨w, hw, z, hz, hzc, hzw⟩ := hpre y hy.1 hy.2
-    exact ⟨w, hw, (hQ w hw).1, z, hz, hzc, hzw⟩
-
-/-! ### `ω₁` -/
-
-/-- The countable ordinals (order type `ω₁`), as in `OCA/Construction/Basic.lean`. -/
-abbrev Om1T : Type := (Cardinal.aleph 1).ord.ToType
-
-open Cardinal in
-theorem Om1T.mk_eq : #Om1T = ℵ₁ := by
-  show #((aleph 1).ord.ToType) = _
-  rw [mk_toType, card_ord]
-
-open Cardinal in
-theorem Om1T.countable_Iio (i : Om1T) : (Set.Iio i).Countable := by
-  rw [← le_aleph0_iff_set_countable, ← lt_aleph_one_iff]
-  have h := mk_Iio_lt i (by rw [Om1T.mk_eq]; exact (Ordinal.type_toType _).symm)
-  rwa [Om1T.mk_eq] at h
-
-open Cardinal in
-/-- Every countable set of countable ordinals is bounded. -/
-theorem Om1T.exists_gt (S : Set Om1T) (hS : S.Countable) : ∃ k, ∀ s ∈ S, s < k := by
-  have hT : (⋃ s ∈ S, Set.Iic s).Countable :=
-    hS.biUnion fun s _ => by
-      rw [← Set.insert_Iio]
-      exact (Om1T.countable_Iio s).insert s
-  by_contra h
-  push Not at h
-  have hsub : (Set.univ : Set Om1T) ⊆ ⋃ s ∈ S, Set.Iic s := fun k _ => by
-    obtain ⟨s, hs, hks⟩ := h k
-    exact Set.mem_biUnion hs hks
-  have hc := le_aleph0_iff_set_countable.2 (hT.mono hsub)
-  rw [mk_univ, Om1T.mk_eq] at hc
-  exact absurd hc (not_le.2 aleph0_lt_aleph_one)
-
-/-! ### Countably closed forcings preserve the ccc of ground preorders -/
-
-section CCCPreserved
-
-variable {P : Type u} [Preorder P] {Q : Type u} [Preorder Q] [Nonempty Q]
-
-/-- One step of the `ω₁`-recursion of `ccc_preserved`: below a common lower bound of the earlier
-conditions, a condition forcing a new member of `A`. -/
-def cccStep (A : SName Q P) (q : P) (ξ : Om1T) (prev : (η : Om1T) → η < ξ → P × Q) : P × Q := by
-  classical
-  exact if h1 : ∃ r ≤ q, ∀ η (hη : η < ξ), r ≤ (prev η hη).1 then
-    if h2 : ∃ r' ≤ Classical.choose h1, ∃ a, r' ⊩ A a ∧ ∀ η (hη : η < ξ), a ≠ (prev η hη).2 then
-      (Classical.choose h2, Classical.choose (Classical.choose_spec h2).2)
-    else (q, Classical.arbitrary Q)
-  else (q, Classical.arbitrary Q)
-
-/-- The `ω₁`-sequence of `ccc_preserved`. -/
-def cccSeq (A : SName Q P) (q : P) : Om1T → P × Q :=
-  (wellFounded_lt (α := Om1T)).fix (cccStep A q)
-
-omit [Preorder Q] in
-theorem cccSeq_eq (A : SName Q P) (q : P) (ξ : Om1T) :
-    cccSeq A q ξ = cccStep A q ξ (fun η _ => cccSeq A q η) :=
-  (wellFounded_lt (α := Om1T)).fix_eq _ ξ
-
-omit [Preorder Q] in
-theorem cccSeq_spec (hcc : CountablyClosed P) (A : SName Q P) (q : P)
-    (hq : q ⊩ SName.uncountable A) (ξ : Om1T) :
-    (cccSeq A q ξ).1 ≤ q ∧ (cccSeq A q ξ).1 ⊩ A (cccSeq A q ξ).2 ∧
-      ∀ η < ξ, (cccSeq A q ξ).1 ≤ (cccSeq A q η).1 ∧ (cccSeq A q ξ).2 ≠ (cccSeq A q η).2 := by
-  refine (wellFounded_lt (α := Om1T)).induction (C := fun ξ => (cccSeq A q ξ).1 ≤ q ∧
-      (cccSeq A q ξ).1 ⊩ A (cccSeq A q ξ).2 ∧
-      ∀ η < ξ, (cccSeq A q ξ).1 ≤ (cccSeq A q η).1 ∧ (cccSeq A q ξ).2 ≠ (cccSeq A q η).2)
-    ξ fun ξ ih => ?_
-  -- a lower bound of the earlier conditions
-  have hlb : ∃ r ≤ q, ∀ η (hη : η < ξ), r ≤ (cccSeq A q η).1 := by
-    by_cases hI : (Set.Iio ξ).Nonempty
-    · obtain ⟨s, hs⟩ := (Om1T.countable_Iio ξ).exists_eq_range hI
-      have hsI : ∀ n, s n < ξ := fun n => by
-        have : s n ∈ Set.Iio ξ := by rw [hs]; exact ⟨n, rfl⟩
-        exact this
-      let t : ℕ → Om1T := fun n => @Nat.rec (fun _ => Om1T) (s 0) (fun k tk => max tk (s (k + 1))) n
-      have ht_succ : ∀ n, t (n + 1) = max (t n) (s (n + 1)) := fun _ => rfl
-      have htI : ∀ n, t n < ξ := by
-        intro n
-        induction n with
-        | zero => exact hsI 0
-        | succ n ihn => rw [ht_succ]; exact max_lt ihn (hsI (n + 1))
-      have hst : ∀ n, s n ≤ t n := by
-        intro n
-        cases n with
-        | zero => exact le_rfl
-        | succ n => rw [ht_succ]; exact le_max_right _ _
-      have hle : ∀ η₁ η₂, η₁ ≤ η₂ → η₂ < ξ → (cccSeq A q η₂).1 ≤ (cccSeq A q η₁).1 := by
-        intro η₁ η₂ h12 h2
-        rcases lt_or_eq_of_le h12 with h | h
-        · exact ((ih η₂ h2).2.2 η₁ h).1
-        · rw [h]
-      obtain ⟨r, hr⟩ := hcc (fun n => (cccSeq A q (t n)).1) (fun n => by
-        show (cccSeq A q (t (n + 1))).1 ≤ (cccSeq A q (t n)).1
-        exact hle _ _ (by rw [ht_succ]; exact le_max_left _ _) (htI (n + 1)))
-      refine ⟨r, (hr 0).trans (ih (t 0) (htI 0)).1, fun η hη => ?_⟩
-      have : η ∈ Set.range s := by rw [← hs]; exact hη
-      obtain ⟨n, rfl⟩ := this
-      exact (hr n).trans (hle _ _ (hst n) (htI n))
-    · exact ⟨q, le_rfl, fun η hη => (hI ⟨η, hη⟩).elim⟩
-  have hspec1 := Classical.choose_spec hlb
-  -- a new member of `A` below it
-  have h2 : ∃ r' ≤ Classical.choose hlb, ∃ a, r' ⊩ A a ∧ ∀ η (hη : η < ξ),
-      a ≠ (cccSeq A q η).2 := by
-    let K : Set Q := (fun η => (cccSeq A q η).2) '' Set.Iio ξ
-    have hK : K.Countable := (Om1T.countable_Iio ξ).image _
-    have hu : Classical.choose hlb ⊩ SName.uncountable A := hq.mono hspec1.1
-    have hc : Classical.choose hlb ⊩ SName.countable (SName.check (P := P) K) := by
-      rw [SName.countable_check hK]
-      exact forces_top _
-    obtain ⟨r', hr', a, ha⟩ :=
-      ((forces_inf.2 ⟨hu, hc⟩).of_le (SName.exists_not_mem A (SName.check K))).iSup_elim
-    obtain ⟨hAa, hKa⟩ := forces_inf.1 ha
-    refine ⟨r', hr', a, hAa, fun η hη hae => ?_⟩
-    exact (SName.forces_check.2 ⟨η, hη, hae.symm⟩ : r' ⊩ SName.check K a).not_compl hKa
-  have hspec2 := Classical.choose_spec h2
-  have hspec3 := Classical.choose_spec hspec2.2
-  rw [cccSeq_eq A q ξ, cccStep, dite_eq_left hlb, dite_eq_left h2]
-  refine ⟨hspec2.1.trans hspec1.1, hspec3.1, fun η hη => ⟨hspec2.1.trans (hspec1.2 η hη),
-    hspec3.2 η hη⟩⟩
-
-/-- A countably closed forcing preserves the countable chain condition of ground preorders: in its
-extension every antichain of a ground ccc preorder is countable. -/
-theorem ccc_preserved (hcc : CountablyClosed P) (hQ : CCC Q) (A : SName Q P) :
-    (⨅ (a : Q) (b : Q) (_ : a ≠ b), (A a ⊓ A b ⇨ RO.ofProp (¬ Compat a b))) ≤
-      SName.countable A := by
-  rw [le_iff_forall_forces]
-  intro p hp
-  by_contra hnc
-  obtain ⟨q, hq, hqu⟩ := exists_forces_compl_of_not_forces hnc
-  have spec := cccSeq_spec hcc A q hqu
-  let f : Om1T → Q := fun ξ => (cccSeq A q ξ).2
-  have hinj : Function.Injective f := by
-    intro ξ η h
-    rcases lt_trichotomy ξ η with hlt | heq | hgt
-    · exact (((spec η).2.2 ξ hlt).2 h.symm).elim
-    · exact heq
-    · exact (((spec ξ).2.2 η hgt).2 h).elim
-  have hinc : ∀ ξ η, η < ξ → ¬ Compat (f ξ) (f η) := by
-    intro ξ η hηξ
-    have hr : (cccSeq A q ξ).1 ≤ p := (spec ξ).1.trans hq
-    have hAξ := (spec ξ).2.1
-    have hAη := (spec η).2.1.mono ((spec ξ).2.2 η hηξ).1
-    have hne : f ξ ≠ f η := ((spec ξ).2.2 η hηξ).2
-    have h1 := forces_himp.1 (forces_iInf.1 (forces_iInf.1 (forces_iInf.1 hp (f ξ)) (f η)) hne)
-      _ hr (forces_inf.2 ⟨hAξ, hAη⟩)
-    exact forces_ofProp.1 h1
-  have hanti : IsAntichainP (Set.range f) := by
-    rintro _ ⟨ξ, rfl⟩ _ ⟨η, rfl⟩ hne
-    rcases lt_trichotomy ξ η with hlt | heq | hgt
-    · exact fun hc => hinc η ξ hlt hc.symm
-    · exact (hne (by rw [heq])).elim
-    · exact hinc ξ η hgt
-  have hcount : (Set.univ : Set Om1T).Countable := by
-    have := (hQ _ hanti).preimage hinj
-    rwa [Set.preimage_range] at this
-  obtain ⟨k, hk⟩ := Om1T.exists_gt Set.univ hcount
-  exact lt_irrefl k (hk k trivial)
-
-end CCCPreserved
-
-/-- (d) for `ω₁`: countably many names of countable ordinals have a common countable bound below
-some `(p', s)`. -/
-theorem PairRep.exists_bound_om1 {C W : Type} [Preorder C] [Preorder W] [OrderTop W] {L : LegalData C W}
-    {P : Type} [Preorder P] (R : PairRep L P) (hcc : CountablyClosed C) (hccc : L.ICCC)
-    (f : ℕ → EName Om1T P) (p : C) (s : W) :
-    ∃ p' ≤ p, ∃ β : Om1T, R.ForcesAt p' s (⨅ n, ⨆ (ξ : Om1T) (_ : ξ < β), (f n).val ξ) :=
-  R.exists_bound Om1T.exists_gt hcc hccc f p s
-
-/-- `ω₁` is preserved, set form for `ω₁`. -/
-theorem PairRep.countable_bounded_om1 {C W : Type} [Preorder C] [Preorder W] [OrderTop W]
-    {L : LegalData C W} {P : Type} [Preorder P] (R : PairRep L P) (hcc : CountablyClosed C)
-    (hccc : L.ICCC) (B : SName Om1T P) :
-    SName.countable B ≤ ⨆ β : Om1T, ⨅ (ξ : Om1T) (_ : β < ξ), (B ξ)ᶜ :=
-  R.countable_bounded Om1T.exists_gt hcc hccc B
 
 /-! ### (c) Real names have countable codes -/
 

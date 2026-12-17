@@ -29,10 +29,6 @@ theorem roMap_meets {P P' : Type} [Preorder P] [Preorder P'] (e : P ≃o P') (A 
   rw [← val_bmap]
   rfl
 
-theorem roMap_eqF {P P' : Type} [Preorder P] [Preorder P'] (e : P ≃o P') (x x' : Bits P) :
-    roMap e (eqF x x').val = (eqF (mapBits e x) (mapBits e x')).val := by
-  rw [← val_bmap, bmap_eqF]
-
 theorem roMap_adjF {P P' : Type} [Preorder P] [Preorder P'] (e : P ≃o P') (x x' : Bits P) :
     roMap e (adjF x x').val = (adjF (mapBits e x) (mapBits e x')).val := by
   rw [← val_bmap, bmap_adjF]
@@ -56,11 +52,6 @@ variable {β γ : WithTop Th}
 theorem mono (h : HInv H π β) (hγ : γ ≤ β) : HInv H π γ :=
   ⟨fun η hη => h.nodes η (lt_of_lt_of_le hη hγ), fun η hη => h.listed η (lt_of_lt_of_le hη hγ),
     fun η hη => h.legal η (lt_of_lt_of_le hη hγ), fun η hη => h.le η (lt_of_lt_of_le hη hγ)⟩
-
-theorem listed_map (h : HInv H π β) {η : Th} (hη : (η : WithTop Th) < β) {x : Datum}
-    (hx : x.listed ⊆ (H η).nodes) : (x.map π).listed ⊆ (H η).nodes := by
-  rintro _ ⟨n, hn, rfl⟩
-  exact (h.nodes η hη n).2 (hx hn)
 
 theorem symm (h : HInv H π β) : HInv H π.symm β where
   nodes η hη n := by
@@ -159,8 +150,6 @@ def ctMap (h : HInv H π β) : CT H β ≃o CT H β where
       change h.symm.ctFun (h.ctFun a) ≤ h.symm.ctFun (h.ctFun b) at this
       rwa [h.ctFun_symm_ctFun, h.ctFun_symm_ctFun] at this
     · exact h.ctFun_le
-
-@[simp] theorem ctMap_val (h : HInv H π β) (x : CT H β) : (h.ctMap x).val = x.val.map π := rfl
 
 @[simp] theorem ctMap_symm_val (h : HInv H π β) (x : CT H β) :
     (h.ctMap.symm x).val = x.val.map π.symm := rfl
@@ -286,13 +275,6 @@ theorem wordAtom_image (c : Ctx H cv π α β) (w : Word) :
   show (c.ptMap.symm x).val.2 ≤ w ↔ x.val.2 ≤ w.map π
   rw [ptMap_symm_val, ← Word.map_le_map π, Word.map_map_symm]
 
-theorem condAtom_image (c : Ctx H cv π α β) (p : Cond) :
-    c.ptMap '' (condAtom p : Set (PT H cv α β)) = condAtom (p.map π) := by
-  rw [OrderIso.image_eq_preimage_symm]
-  ext x
-  show CLe H α (c.ptMap.symm x).val.1 p ↔ CLe H α x.val.1 (p.map π)
-  rw [ptMap_symm_val, ← c.hα.CLe_map, Cond.map_map_symm]
-
 theorem codeBits_map (c : Ctx H cv π α β) (y : PCode) :
     mapBits c.ptMap (codeBits y : Bits (PT H cv α β)) = codeBits (y.map π) := by
   unfold codeBits
@@ -347,15 +329,6 @@ theorem roMap_memF (c : Ctx H cv π α β) (F : CCode) (x : ℕ → Bits (PT H c
   have : (fun w => c.ptMap '' (wordAtom w : Set (PT H cv α β))) = wordAtom ∘ Word.map π :=
     funext fun w => c.wordAtom_image w
   rw [this, memF_comp]
-  rfl
-
-theorem roMap_eqColorF (c : Ctx H cv π α β) (F F' : CCode) :
-    roMap c.ptMap (eqColorF (wordAtom : Word → Set (PT H cv α β)) F F').val =
-      (eqColorF wordAtom (F.map π) (F'.map π)).val := by
-  rw [← val_bmap, bmap_eqColorF]
-  have : (fun w => c.ptMap '' (wordAtom w : Set (PT H cv α β))) = wordAtom ∘ Word.map π :=
-    funext fun w => c.wordAtom_image w
-  rw [this, eqColorF_comp]
   rfl
 
 /-- `[x ∈ F]` for a tuple of point codes is transported to the renamed codes. -/

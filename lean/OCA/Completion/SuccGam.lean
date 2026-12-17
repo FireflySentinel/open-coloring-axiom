@@ -135,10 +135,6 @@ def qGam : Comp.QFam
         (fun γ => WithTop.recTopCoe (Comp.unitQ ⊤ ∅) (fun β => gamQ γ β J F ζ) b) ℓ
   | _ => Comp.unitQ ⊤ ∅
 
-theorem qGam_apply (γ β : Th) (J : Set Node) (F : CCode) (ζ : Om1) :
-    qGam [Comp.Obj.lay (γ : WithTop Th), Comp.Obj.lay (β : WithTop Th), Comp.Obj.nset J,
-      Comp.Obj.ccode F, Comp.Obj.om ζ] = gamQ γ β J F ζ := rfl
-
 theorem spec_countable {L : Set Node} (hLc : L.Countable) : Countable (Pair.Spec L) := by
   have : Countable ↥L := hLc.to_subtype
   infer_instance

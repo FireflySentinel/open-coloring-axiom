@@ -21,8 +21,6 @@ noncomputable section
 /-- The questions used by the proof of Lemma 6.1. -/
 def allKinds : Set QFam := kinds Succ.kinds
 
-theorem allKinds_countable : allKinds.Countable := kinds_countable Succ.kinds_countable
-
 /-- The successor step (§6.4) for the models closed under `allKinds`. -/
 theorem succStep_allKinds : SuccStep allKinds := Succ.succStep (subset_kinds Succ.kinds)
 

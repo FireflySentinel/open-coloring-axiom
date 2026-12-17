@@ -71,11 +71,6 @@ def treeSet (d : Finset ℕ) (T : Set Stem) : Set Zω := {x | ∀ n, restr d n x
 `Fin 3` carries Mathlib's discrete topology (`⊥`); `Z = ℕ → Fin 3` and `Zω = ℕ → Z` carry the
 product topologies (Mathlib's `Pi.topologicalSpace`).  Both are compact Hausdorff. -/
 
-example : DiscreteTopology (Fin 3) := inferInstance
-example : (inferInstance : TopologicalSpace Zω) = Pi.topologicalSpace := rfl
-example : CompactSpace Zω := inferInstance
-example : T2Space Zω := inferInstance
-
 theorem continuous_coord (i k : ℕ) : Continuous fun x : Zω => x i k :=
   (continuous_apply k).comp (continuous_apply i)
 
@@ -222,33 +217,6 @@ theorem not_indepOn_iff {d : Finset ℕ} {F : Set Zω} :
     exact ⟨σ, τ, hc, ⟨x, hx, hxσ⟩, ⟨y, hy, hyτ⟩⟩
   · rintro ⟨σ, τ, hc, ⟨x, hx, hxσ⟩, ⟨y, hy, hyτ⟩⟩ hI
     exact hI x hx y hy (hc.gAdjOn hxσ hyτ)
-
-/-! ## Closures -/
-
-theorem IndepOn.closure {d : Finset ℕ} {F : Set Zω} (h : IndepOn d F) :
-    IndepOn d (closure F) := by
-  intro x hx y hy hxy
-  obtain ⟨σ, τ, hc, hxσ, hyτ⟩ := exists_crossing_of_gAdjOn hxy
-  obtain ⟨x', hx'σ, hx'⟩ := mem_closure_iff.1 hx _ (isClopen_boxSet d σ).isOpen hxσ
-  obtain ⟨y', hy'τ, hy'⟩ := mem_closure_iff.1 hy _ (isClopen_boxSet d τ).isOpen hyτ
-  exact h x' hx' y' hy' (hc.gAdjOn hx'σ hy'τ)
-
-theorem IsCyl.closure {d : Finset ℕ} {F : Set Zω} (h : IsCyl d F) : IsCyl d (closure F) := by
-  intro x y hxy hx
-  have hmap : Set.MapsTo (fun z => merge d z y) F F :=
-    fun z hz => h z _ (agreeOn_merge_left d z y) hz
-  have hy : merge d x y = y := by
-    funext i
-    by_cases hi : i ∈ d
-    · rw [merge_apply_of_mem hi]; exact hxy i hi
-    · rw [merge_apply_of_notMem hi]
-  have := map_mem_closure (continuous_merge_left d y) hx hmap
-  rwa [hy] at this
-
-/-- The closure of an independent cylindrical set is a color. -/
-theorem isColor_closure {d : Finset ℕ} {F : Set Zω} (hc : IsCyl d F) (hi : IndepOn d F) :
-    IsColor d (closure F) :=
-  ⟨isClosed_closure, hc.closure, hi.closure⟩
 
 /-! ## The operation (1) and sections -/
 
@@ -461,13 +429,6 @@ theorem restr_getElem?_eq_some_iff {d : Finset ℕ} {n : ℕ} {x : Zω} {i k : �
   by_cases hk : k < n
   · simp [hk]
   · simp [hk]
-
-theorem restr_getElem?_eq_some {d : Finset ℕ} {n : ℕ} {x : Zω} {i k : ℕ} {v : Fin 3}
-    (h : (restr d n x i)[k]? = some v) : x i k = v := by
-  by_cases hi : i ∈ d
-  · exact ((restr_getElem?_eq_some_iff hi).1 h).2
-  · rw [restr_of_notMem hi] at h
-    simp at h
 
 /-- Boxes of restrictions on a part `d'` of the coordinates. -/
 theorem mem_boxSet_restr' {d' e : Finset ℕ} {n : ℕ} {x y : Zω} (hsub : d' ⊆ e) :

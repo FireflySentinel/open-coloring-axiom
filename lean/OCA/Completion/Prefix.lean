@@ -75,26 +75,6 @@ theorem prefix_real (hS : S.Shorter) {γ : Th} (hγM : γ ∈ S.M.lay)
   · rw [← Cond.map_map]
     exact (relab_cle hρ).2 hs
 
-/-- (11) for a statement of `C_γ` (an element of `RO C_γ`) invariant under the permutations fixing
-`J^γ_λ`: if `h|γ` forces it, so does `h^λ|γ`. -/
-theorem prefix_forces (hS : S.Shorter) {γ : Th} (hγM : γ ∈ S.M.lay)
-    (hγα : (γ : WithTop Th) < S.α) {ℓ : WithTop Th} (hℓ : S.IsCut ℓ) {φ : RO (C γ)}
-    (hinv : ∀ (σ : NodeEquiv) (hσ : Relab σ), Fixes σ (S.J ℓ ∩ Dlt γ) →
-      roMap (hσ.cmap le_top) φ = φ)
-    (hm : S.h.restrict γ ∈ Cs (γ : WithTop Th)) (hφ : (⟨S.h.restrict γ, hm⟩ : C γ) ⊩ φ)
-    (hm' : (S.hc ℓ).restrict γ ∈ Cs (γ : WithTop Th)) :
-    (⟨(S.hc ℓ).restrict γ, hm'⟩ : C γ) ⊩ φ := by
-  refine forces_of_dense fun r hr => ?_
-  have hr' : Cle γ r.val (((S.hc ℓ).restrict γ).map NodeEquiv.refl) := by
-    rw [Cond.map_refl]
-    exact ⟨r.mem, hm', hr⟩
-  obtain ⟨σ, hσ, hag, r', hr'r, hr'h⟩ := S.prefix_real hS hγM hγα hℓ Relab.refl hr'
-  refine ⟨⟨r', hr'r.1⟩, hr'r.2.2, ?_⟩
-  have h1 : hσ.cmap le_top (⟨S.h.restrict γ, hm⟩ : C γ) ⊩ roMap (hσ.cmap le_top) φ :=
-    (forces_roMap_apply _ _ _).2 hφ
-  rw [hinv σ hσ hag] at h1
-  exact h1.mono hr'h.2.2
-
 end Setting
 
 end

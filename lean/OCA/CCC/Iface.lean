@@ -29,8 +29,6 @@ theorem Th_lt_succ_iff {η γ : Th} : η < γ.succ ↔ η ≤ γ := Th.lt_succ_i
 
 theorem Th_zero_le (ξ : Th) : Th.zero ≤ ξ := Th.zero_le ξ
 
-theorem Th_succ_ne_zero (γ : Th) : γ.succ ≠ Th.zero := Th.succ_ne_zero γ
-
 /-- A stage is `0`, a successor or a limit. -/
 theorem Th_cases (η : Th) : η = Th.zero ∨ (∃ ρ : Th, η = ρ.succ) ∨ Order.IsSuccLimit η.rank := by
   rcases Ordinal.zero_or_succ_or_isSuccLimit η.rank with h | ⟨o, ho⟩ | h

@@ -190,9 +190,6 @@ def qAnti : Comp.QFam
       WithTop.recTopCoe (Comp.unitQ ⊤ ∅) (fun γ => antiQ γ J F) ℓ
   | _ => Comp.unitQ ⊤ ∅
 
-theorem qAnti_apply (γ : Th) (J : Set Node) (F : CCode) :
-    qAnti [Comp.Obj.lay (γ : WithTop Th), Comp.Obj.nset J, Comp.Obj.ccode F] = antiQ γ J F := rfl
-
 theorem forces_meets_elim {P : Type} [Preorder P] {A : Set P} {b : P}
     (h : b ⊩ (BForm.meets A).val) : ∃ b' ≤ b, ∃ a ∈ A, b' ≤ a := by
   rw [BForm.val_meets] at h

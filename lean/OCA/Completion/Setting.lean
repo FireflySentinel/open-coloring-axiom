@@ -466,41 +466,14 @@ theorem zero_mem_lay : Th.zero ∈ M.lay :=
   M.mem_of_sk (f := skConst) (mem_allSk_basic (by simp [basicSk])) (xs := [])
     M.mem0 (by simp [skConst]) (by simp [skConst])
 
-theorem top_mem : Obj.lay ⊤ ∈ M.carrier :=
-  M.mem_of_sk (f := skConst) (mem_allSk_basic (by simp [basicSk])) (xs := [])
-    M.mem0 (by simp [skConst]) (by simp [skConst])
-
 theorem succ_mem {b : Th} (hb : Obj.lay (b : WithTop Th) ∈ M.carrier) :
     Obj.lay (b.succ : WithTop Th) ∈ M.carrier :=
   M.mem_of_sk (f := skLay) (mem_allSk_basic (by simp [basicSk])) (xs := [Obj.lay b])
     (M.mem1 hb) (skLay_countable _) (Or.inl ⟨b, rfl, rfl⟩)
 
-theorem pred_mem {b : Th} (hb : Obj.lay (b.succ : WithTop Th) ∈ M.carrier) :
-    Obj.lay (b : WithTop Th) ∈ M.carrier :=
-  M.mem_of_sk (f := skLay) (mem_allSk_basic (by simp [basicSk])) (xs := [Obj.lay b.succ])
-    (M.mem1 hb) (skLay_countable _) (Or.inr ⟨b, rfl, rfl⟩)
-
 theorem layer_mem {n : Node} (hn : n ∈ M.nod) : n.layer ∈ M.lay :=
   M.mem_of_sk (f := skNode) (mem_allSk_basic (by simp [basicSk])) (xs := [Obj.node n])
     (M.mem1 hn) ((Set.countable_singleton _).insert _) (Set.mem_insert _ _)
-
-theorem pred_nset_mem {n : Node} (hn : n ∈ M.nod) : Obj.nset n.pred ∈ M.carrier :=
-  M.mem_of_sk (f := skNode) (mem_allSk_basic (by simp [basicSk])) (xs := [Obj.node n])
-    (M.mem1 hn) ((Set.countable_singleton _).insert _) (Set.mem_insert_of_mem _ rfl)
-
-theorem mkNode_mem {γ : Th} (hγ : γ ∈ M.lay) {A : Set Node} (hA : Obj.nset A ∈ M.carrier)
-    (hAμ : #A ≤ μc) {i : Om1} (hi : i ∈ M.om) :
-    Node.node γ (predEnc ⟨A, hAμ⟩) i ∈ M.nod := by
-  refine M.mem_of_sk (f := skMkNode) (mem_allSk_basic (by simp [basicSk]))
-    (xs := [Obj.lay (γ : WithTop Th), Obj.nset A, Obj.om i]) (M.mem3 hγ hA hi) ?_ ?_
-  · show (WithTop.recTopCoe ∅ (fun γ : Th => if h : #A ≤ μc then
-      {Obj.node (Node.node γ (predEnc ⟨A, h⟩) i)} else ∅) (γ : WithTop Th) : Set Obj).Countable
-    simp only [WithTop.recTopCoe_coe, dite_eq_left hAμ]
-    exact Set.countable_singleton _
-  · show Obj.node _ ∈ (WithTop.recTopCoe ∅ (fun γ : Th => if h : #A ≤ μc then
-      {Obj.node (Node.node γ (predEnc ⟨A, h⟩) i)} else ∅) (γ : WithTop Th) : Set Obj)
-    simp only [WithTop.recTopCoe_coe, dite_eq_left hAμ]
-    rfl
 
 theorem nset_inter_mem {I : Set Node} (hI : Obj.nset I ∈ M.carrier) {γ : WithTop Th}
     (hγ : Obj.lay γ ∈ M.carrier) : Obj.nset (I ∩ Dlt γ) ∈ M.carrier :=
@@ -601,17 +574,6 @@ theorem Cle_res {α β : WithTop Th} {p q : Cond} (h : Cle α p q) (hβ : β ≤
   | coe b =>
     rw [Cond.res_coe, Cond.res_coe]
     exact cle_restrict hβ h
-
-theorem res_eq_self {β : WithTop Th} {q : Cond} (hq : q ∈ Cs β) : Cond.res q β = q := by
-  funext ξ
-  simp only [Cond.res]
-  split_ifs with h
-  · rfl
-  · exact (hq.2.1 ξ h).symm
-
-theorem restrict_eq_self {β : Th} {q : Cond} (hq : q ∈ Cs β) : q.restrict β = q := by
-  rw [← Cond.res_coe]
-  exact res_eq_self hq
 
 theorem res_spliceW {β : WithTop Th} {q p : Cond} (hq : q ∈ Cs β) :
     Cond.res (Cond.spliceW q p β) β = q := by
@@ -768,9 +730,6 @@ theorem mem_Dlt_iff {α : WithTop Th} {n : Node} {η : Th} (hn : n ∈ D η) :
 theorem pred_subset_Dlt {ξ : Th} {n : Node} (hn : n ∈ D ξ) : n.pred ⊆ Dlt ξ :=
   pred_subset_of_mem_spec_nodes hn
 
-theorem pred_downClosed {ξ : Th} {n : Node} (hn : n ∈ D ξ) : DownClosed n.pred :=
-  downClosed_pred_of_mem_spec_nodes hn
-
 theorem Dlt_downClosed (α : WithTop Th) : DownClosed (Dlt α) := by
   rintro n ⟨η, hη, hn⟩
   exact (pred_subset_Dlt hn).trans (Dlt_mono hη.le)
@@ -822,26 +781,6 @@ theorem entry_facts {α : WithTop Th} {p : Cond} (hp : p ∈ Cs α) (ξ : Th) :
   · rw [hp.2.1 ξ hξ]
     exact ⟨fun n hn => hn.elim, fun t ζ h => (h rfl).elim,
       fun t ζ y h => by simp [Datum.empty] at h, fun F hF => hF.elim⟩
-
-/-- The nodes used by a condition of `C_α` lie in `D_{<α}`. -/
-theorem nodes_subset_Dlt {α : WithTop Th} {p : Cond} (hp : p ∈ Cs α) : p.nodes ⊆ Dlt α := by
-  intro n hn
-  obtain ⟨ξ, hξ⟩ := Set.mem_iUnion.1 hn
-  have hne : p ξ ≠ Datum.empty := by
-    intro he
-    rw [he] at hξ
-    simp [Datum.nodes, Datum.empty, Datum.codes] at hξ
-  have hξα : (ξ : WithTop Th) < α := by
-    by_contra h
-    exact hne (hp.2.1 ξ h)
-  obtain ⟨hl, hs, hc, hF⟩ := entry_facts hp ξ
-  rcases hξ with (h | h) | h
-  · exact ⟨ξ, hξα, hl h⟩
-  · obtain ⟨y, ⟨t, ζ, hy⟩, hn⟩ := Set.mem_iUnion₂.1 h
-    have ht := (hs t ζ (by rw [hy]; simp)).1
-    exact Dlt_mono hξα.le (pred_subset_Dlt (hl ht) (hc t ζ y hy hn))
-  · obtain ⟨F, hF', hn⟩ := Set.mem_iUnion₂.1 h
-    exact Dlt_mono hξα.le ((hF F hF').2 hn)
 
 /-! ## Objects of small conditions -/
 
@@ -1179,18 +1118,6 @@ def restrict (γ : WithTop Th) (hγ : S.IsCut γ) : Setting 𝒬 where
   good := S.restrict_good γ hγ
   kinds := S.kinds
 
-@[simp] theorem restrict_α (γ : WithTop Th) (hγ : S.IsCut γ) : (S.restrict γ hγ).α = γ := rfl
-
-@[simp] theorem restrict_I (γ : WithTop Th) (hγ : S.IsCut γ) :
-    (S.restrict γ hγ).I = S.I ∩ Dlt γ := rfl
-
-@[simp] theorem restrict_M (γ : WithTop Th) (hγ : S.IsCut γ) : (S.restrict γ hγ).M = S.M := rfl
-
-@[simp] theorem restrict_η (γ : WithTop Th) (hγ : S.IsCut γ) : (S.restrict γ hγ).η = S.η := rfl
-
-@[simp] theorem restrict_g (γ : WithTop Th) (hγ : S.IsCut γ) (i : ℕ) :
-    (S.restrict γ hγ).g i = Cond.res (S.g i) γ := rfl
-
 /-- `h|γ` is the `h` of the restricted setting. -/
 theorem restrict_h (γ : WithTop Th) (hγ : S.IsCut γ) : (S.restrict γ hγ).h = Cond.res S.h γ := by
   funext ξ
@@ -1215,9 +1142,6 @@ theorem restrict_hc (γ : WithTop Th) (hγ : S.IsCut γ) (ℓ : WithTop Th) :
   · rintro (hI | hm)
     · exact Or.inl ⟨hI, η, hη, hnη⟩
     · exact Or.inr ((mem_Dlt_iff hnη).2 (lt_min ((mem_Dlt_iff hnη).1 hm) hη))
-
-theorem restrict_isCut (γ : WithTop Th) (hγ : S.IsCut γ) {ℓ : WithTop Th} (hℓ : S.IsCut ℓ)
-    (hℓγ : ℓ ≤ γ) : (S.restrict γ hγ).IsCut ℓ := ⟨hℓγ, hℓ.2⟩
 
 theorem restrict_J (γ : WithTop Th) (hγ : S.IsCut γ) {ℓ : WithTop Th} (hℓγ : ℓ ≤ γ) :
     (S.restrict γ hγ).J ℓ = S.J ℓ ∩ Dlt γ := by

@@ -156,9 +156,6 @@ theorem memOrEq_congr {p : PO} {x y y' : sys.Name} (h : sys.atomic.EqF p y y') :
     · exact ⟨r, hr, Or.inr (sys.atomic.eq_trans he
         (sys.atomic.eq_symm (sys.atomic.eq_mono (hr.trans hq) h)))⟩
 
-theorem memOrEq_mono {p q : PO} {x y : sys.Name} (h : q ≤ p) (hm : MemOrEq p x y) :
-    MemOrEq q x y := fun r hr => hm r (hr.trans h)
-
 /-- `succ a` is the successor of `a`. -/
 theorem succF_ordN (a : Ordinal.{0}) (p : PO) : SuccF p (ordN (Order.succ a)) (ordN a) := by
   intro x

@@ -110,14 +110,6 @@ theorem cohen_distinct {i j : Dl} (hij : i ≠ j) : ⨅ n, (cohenBit i n ⇔ coh
   · exact forces_compl.1 h2 r hr hb
   · exact forces_compl.1 hb r le_rfl (h1.mono hr)
 
-/-- The map `i ↦ c_i` is injective. -/
-theorem cohenBit_injective : Function.Injective cohenBit := by
-  intro i j h
-  by_contra hij
-  obtain ⟨y, -, n, h1, h2⟩ := cohen_ne hij ppOne
-  rw [h] at h1
-  exact forces_compl.1 h2 y le_rfl h1
-
 end
 
 end OCA

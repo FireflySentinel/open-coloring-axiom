@@ -189,7 +189,6 @@ theorem app_iff_mem_opair (p : PO) (f x y : sys.Name) :
   · intro h q hqp
     exact ⟨q,le_rfl,opair x y,sys.atomic.mem_mono hqp h,sys.atomic.eq_refl _ _⟩
 
-
 /-- The totality/uniqueness conjunct of the internal set-function sentence. -/
 theorem functionOn_total {n} (v : Fin n → sys.Name) (p : PO) (f d : Fin n)
     (hf : sys.Forces v p (SetLanguage.functionOn f d))
@@ -202,17 +201,6 @@ theorem functionOn_total {n} (v : Fin n → sys.Name) (p : PO) (f d : Fin n)
     ForcingQuotient.AtomicData.forceFormula_mem,ForcingQuotient.AtomicData.forceFormula_equal,
     forces_edge] at hf
   exact hf.2 x q hqp hx
-
-/-- Forced single-valuedness, with three unrestricted HS names as arguments. -/
-theorem functionOn_unique {n} (v : Fin n → sys.Name) (p : PO) (f d : Fin n)
-    (hf : sys.Forces v p (SetLanguage.functionOn f d))
-    (x y z : sys.Name) (hx : sys.atomic.MemF p x (v d))
-    (hy : App p (v f) x y) (hz : App p (v f) x z) : sys.atomic.EqF p y z := by
-  apply sys.atomic_regular.1 p y z
-  intro q hqp
-  obtain ⟨r,hrq,a,_,ha⟩ := functionOn_total v p f d hf x le_rfl hx q hqp
-  exact ⟨r,hrq,sys.atomic.eq_trans (ha y r le_rfl (app_mono (hrq.trans hqp) hy))
-    (sys.atomic.eq_symm (ha z r le_rfl (app_mono (hrq.trans hqp) hz)))⟩
 
 theorem forces_nonempty {n} (v : Fin n → sys.Name) (p : PO) (a : Fin n) :
     sys.Forces v p (SetLanguage.nonempty a) ↔
@@ -237,7 +225,6 @@ theorem forces_choiceOn {n} (v : Fin n → sys.Name) (p : PO) (c a : Fin n) :
     fin_cases i <;> rfl
   simp [hv,Fin.snoc]
 
-
 /-- Unpacking an internal map leaves its full set-function conjunct intact. -/
 theorem forces_mapsTo {n} (v : Fin n → sys.Name) (p : PO) (f a b : Fin n) :
     sys.Forces v p (SetLanguage.mapsTo f a b) ↔
@@ -252,23 +239,6 @@ theorem forces_mapsTo {n} (v : Fin n → sys.Name) (p : PO) (f a b : Fin n) :
     funext i
     fin_cases i <;> rfl
   simp only [SetLanguage.functionOn,sys.atomic.forceFormula_rename sys.atomic_regular,hv]
-  rfl
-
-/-- Unpacking the graph-surjection sentence keeps all witnesses internal. -/
-theorem forces_surjection {n} (v : Fin n → sys.Name) (p : PO) (f a b : Fin n) :
-    sys.Forces v p (SetLanguage.surjection f a b) ↔
-      sys.Forces ![v f,v a,v b] p (SetLanguage.mapsTo 0 1 2) ∧
-      ∀ y : sys.Name, ∀ q, q ≤ p → sys.atomic.MemF q y (v b) →
-        ∀ r, r ≤ q → ∃ s, s ≤ r ∧ ∃ x : sys.Name,
-          sys.atomic.MemF s x (v a) ∧ App s (v f) x y := by
-  simp only [SymmetricSystem.Forces,SetLanguage.surjection,sys.atomic.forceFormula_rename sys.atomic_regular,
-    sys.atomic.forceFormula_all sys.atomic_regular,sys.atomic.forceFormula_imp sys.atomic_regular,
-    ForcingQuotient.AtomicData.forceFormula_conj,ForcingQuotient.AtomicData.forceFormula_ex,
-    ForcingQuotient.AtomicData.forceFormula_mem,forces_edge]
-  have hv : (v ∘ ![f,a,b]) ∘ ![0,1,2] = ![v f,v a,v b] ∘ ![0,1,2] := by
-    funext i
-    fin_cases i <;> rfl
-  simp only [SetLanguage.mapsTo,sys.atomic.forceFormula_rename sys.atomic_regular,hv]
   rfl
 
 /-- The injection sentence, with its full maps-to conjunct retained. -/
@@ -287,8 +257,6 @@ theorem forces_injection {n} (v : Fin n → sys.Name) (p : PO) (f a b : Fin n) :
     fin_cases i <;> rfl
   simp only [SetLanguage.mapsTo,sys.atomic.forceFormula_rename sys.atomic_regular,hv]
   rfl
-
-
 
 /-- Convenient semantic consequences of the full internal function formulas. -/
 theorem mapsTo_function {f X Y : sys.Name} {p : PO}
@@ -309,23 +277,6 @@ theorem mapsTo_total {f X Y x : sys.Name} {p q : PO}
   exact ⟨s,hsr,y,mapsTo_value h (hsr.trans (hrq.trans hq))
     (sys.atomic.mem_mono (hsr.trans hrq) hx) hy,hy⟩
 
-theorem mapsTo_unique {f X Y x y z : sys.Name} {p q : PO}
-    (h : sys.Forces ![f,X,Y] p (SetLanguage.mapsTo 0 1 2)) (hq : q ≤ p)
-    (hx : sys.atomic.MemF q x X) (hy : App q f x y) (hz : App q f x z) :
-    sys.atomic.EqF q y z :=
-  functionOn_unique ![f,X] q 0 1
-    (sys.atomic.forceFormula_mono hq (mapsTo_function h)) x y z hx hy hz
-
-theorem surjection_mapsTo {f X Y : sys.Name} {p : PO}
-    (h : sys.Forces ![f,X,Y] p (SetLanguage.surjection 0 1 2)) :
-    sys.Forces ![f,X,Y] p (SetLanguage.mapsTo 0 1 2) := (forces_surjection _ _ _ _ _).mp h |>.1
-
-theorem surjection_onto {f X Y y : sys.Name} {p q : PO}
-    (h : sys.Forces ![f,X,Y] p (SetLanguage.surjection 0 1 2)) (hq : q ≤ p)
-    (hy : sys.atomic.MemF q y Y) :
-    ∀ r, r ≤ q → ∃ s, s ≤ r ∧ ∃ x : sys.Name, sys.atomic.MemF s x X ∧ App s f x y :=
-  (forces_surjection _ _ _ _ _).mp h |>.2 y q hq hy
-
 theorem injection_mapsTo {f X Y : sys.Name} {p : PO}
     (h : sys.Forces ![f,X,Y] p (SetLanguage.injection 0 1 2)) :
     sys.Forces ![f,X,Y] p (SetLanguage.mapsTo 0 1 2) := (forces_injection _ _ _ _ _).mp h |>.1
@@ -335,7 +286,6 @@ theorem injection_one {f X Y x y z : sys.Name} {p q : PO}
     (hx : sys.atomic.MemF q x X) (hy : sys.atomic.MemF q y X)
     (hxz : App q f x z) (hyz : App q f y z) : sys.atomic.EqF q x y :=
   (forces_injection _ _ _ _ _).mp h |>.2 x y z q hq hx q le_rfl hy q le_rfl ⟨hxz,hyz⟩
-
 
 /-! ## Bounded quantifiers -/
 

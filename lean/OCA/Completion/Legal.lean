@@ -32,9 +32,6 @@ theorem CCode.nodes_sec (F : CCode) (e : Finset ℕ) (y : ℕ → PCode) :
     · exact ⟨w, Or.inl hw, hn⟩
     · exact ⟨w, Or.inr ⟨i, hi⟩, hn⟩
 
-theorem CCode.nodes_dop (F : CCode) (e : Finset ℕ) (σ τ : Stem) :
-    CCode.nodes (ColorCode.dop F e σ τ) = F.nodes := rfl
-
 theorem PCode.nodes_empty : PCode.nodes (⟨∅⟩ : PCode) = ∅ := by
   ext n
   simp [PCode.nodes, PtCode.words]

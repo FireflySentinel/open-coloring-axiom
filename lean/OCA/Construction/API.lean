@@ -29,9 +29,6 @@ abbrev Sok (β : WithTop Th) (w : Word) : Set Cond := inS spec β w
 /-- `C_α * S_β`. -/
 abbrev Pt (α β : WithTop Th) : Type := PTm spec α β
 
-/-- Words supported by a set of nodes. -/
-def WordsOn (J : Set Node) : Set Word := {w | w.Fin ∧ w.supp ⊆ J}
-
 /-- The final forcing `ℙ = C_θ * S_θ`. -/
 abbrev PP : Type := Pt ⊤ ⊤
 

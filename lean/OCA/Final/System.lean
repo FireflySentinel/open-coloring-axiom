@@ -43,8 +43,6 @@ instance : OrderTop PO where
   top := ⟨⊤, top_ne_bot'⟩
   le_top b := (le_top : b.1 ≤ ⊤)
 
-@[simp] theorem top_val : (⊤ : PO).1 = ⊤ := rfl
-
 theorem le_def {a b : PO} : a ≤ b ↔ a.1 ≤ b.1 := Iff.rfl
 
 /-- The condition `ι c` of a condition of `ℙ`. -/
@@ -63,15 +61,6 @@ theorem le_of_dense {b : PO} {v : RO PP} (h : ∀ c : PO, c ≤ b → ∃ d : PO
   have hd : d.1 ≤ v ⊓ vᶜ := le_inf hdv (le_trans (le_def.mp hdc) inf_le_right)
   rw [inf_compl_eq_bot] at hd
   exact d.2 (le_bot_iff.mp hd)
-
-theorem dense_iff {b : PO} {v : RO PP} :
-    (∀ c : PO, c ≤ b → ∃ d : PO, d ≤ c ∧ d.1 ≤ v) ↔ b.1 ≤ v :=
-  ⟨le_of_dense, fun h c hc => ⟨c, le_rfl, le_trans (le_def.mp hc) h⟩⟩
-
-/-- A nonzero element below both. -/
-theorem exists_le_of_inf_ne_bot {a : RO PP} {b : PO} (h : a ⊓ b.1 ≠ ⊥) :
-    ∃ d : PO, d ≤ b ∧ d.1 ≤ a :=
-  ⟨⟨a ⊓ b.1, h⟩, PO.le_def.mpr inf_le_right, inf_le_left⟩
 
 end PO
 
@@ -114,12 +103,6 @@ abbrev Nm : Type 1 := sys.Name
 theorem sys_move (g : Unit) (p : PO) : sys.move g p = p := by
   change poCodeEquiv.symm (poAction.perm g (poCodeEquiv p)) = p
   rw [poAction_perm, Equiv.symm_apply_apply]
-
-/-- Every literal name is hereditarily symmetric. -/
-theorem hs_univ (σ : sys.action.Name) : ConditionAction.Name.HS sys.filter σ := by
-  induction σ using ConditionAction.Name.child_wellFounded.induction with
-  | h σ ih =>
-    exact ConditionAction.Name.hs_iff.mpr ⟨trivial, fun τ hτ => ih τ hτ⟩
 
 /-- Full ZF in the final model. -/
 theorem forces_ZF (p : PO) : ∀ φ ∈ SetLanguage.ZF, sys.Forces Fin.elim0 p φ :=

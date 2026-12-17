@@ -66,17 +66,12 @@ theorem le_def {a b : KC} : a ≤ b ↔ ∀ t, b.fin t ⊆ a.fin t := Iff.rfl
 /-- The largest condition. -/
 def empty : KC := ⟨fun _ => ∅⟩
 
-instance : Inhabited KC := ⟨empty⟩
-
 /-- Union (the greatest lower bound in the ground order). -/
 def union (a b : KC) : KC := ⟨fun t => a.fin t ∪ b.fin t⟩
 
 instance : Union KC := ⟨union⟩
 
 @[simp] theorem union_fin (a b : KC) (t : Node) : (a ∪ b).fin t = a.fin t ∪ b.fin t := rfl
-
-/-- Restriction to a set of factors. -/
-def restrict (a : KC) (S : Set Node) : KC := ⟨fun t => if t ∈ S then a.fin t else ∅⟩
 
 /-- Finite support. -/
 def Fin (a : KC) : Prop := {t : Node | a.fin t ≠ ∅}.Finite
@@ -92,15 +87,6 @@ theorem union_le_right (a b : KC) : a ∪ b ≤ b := fun _ => Finset.subset_unio
 
 theorem le_union {a b c : KC} (ha : c ≤ a) (hb : c ≤ b) : c ≤ a ∪ b :=
   fun t => Finset.union_subset (ha t) (hb t)
-
-theorem le_restrict (a : KC) (S : Set Node) : a ≤ a.restrict S := fun t => by
-  by_cases ht : t ∈ S <;> simp [restrict, ht]
-
-theorem mem_pairs {a : KC} {τ : Node × Om1} : τ ∈ a.pairs ↔ τ.2 ∈ a.fin τ.1 := Iff.rfl
-
-theorem pairs_union (a b : KC) : (a ∪ b).pairs = a.pairs ∪ b.pairs := by
-  ext τ
-  simp [pairs]
 
 theorem pairs_mono {a b : KC} (h : a ≤ b) : b.pairs ⊆ a.pairs := fun τ hτ => h τ.1 hτ
 
@@ -125,15 +111,6 @@ theorem Fin.union {a b : KC} (ha : a.Fin) (hb : b.Fin) : (a ∪ b).Fin :=
     have h1 : a.fin t = ∅ := not_not.1 hn.1
     have h2 : b.fin t = ∅ := not_not.1 hn.2
     exact h (by simp [h1, h2])
-
-theorem supp_eq_image_pairs (a : KC) : a.supp = Prod.fst '' a.pairs := by
-  ext t
-  constructor
-  · intro h
-    obtain ⟨ξ, hξ⟩ := Finset.nonempty_iff_ne_empty.2 h
-    exact ⟨(t, ξ), hξ, rfl⟩
-  · rintro ⟨τ, hτ, rfl⟩
-    exact Finset.ne_empty_of_mem hτ
 
 end KC
 
@@ -241,8 +218,6 @@ instance : OrderTop KC where
   top := KC.empty
   le_top _a := KC.le_def.2 fun _ => Finset.empty_subset _
 
-theorem KC.top_eq : (⊤ : KC) = KC.empty := rfl
-
 /-- `K` as the second step of a two-step iteration over `Q` (`OCA/Forcing/TwoStep.lean`). -/
 def KData.toData (K : KData Q) : TwoStep.Data Q KC where
   legal := K.inK
@@ -255,8 +230,6 @@ abbrev BK (K : KData Q) : Type := K.toData.Cond
 namespace BK
 
 variable {K : KData Q}
-
-theorem le_def {x y : BK K} : x ≤ y ↔ x.c ≤ y.c ∧ x.w ≤ y.w := Iff.rfl
 
 /-- The base embedding `q ↦ (q, 1_K)`. -/
 abbrev emb (K : KData Q) : Q → BK K := K.toData.emb
@@ -293,24 +266,10 @@ variable {K}
 theorem forces_kForces {q : Q} {a : KC} {φ : RO (BK K)} :
     q ⊩ kForces K a φ ↔ ∀ q' ≤ q, ∀ h : q' ⊩ K.inK a, (⟨q', a, h⟩ : BK K) ⊩ φ := Iff.rfl
 
-/-- `(q, a) ⊩ φ ↔ q ⊩ ⟦a ⊩_K φ⟧`. -/
-theorem forces_iff_kForces (x : BK K) (φ : RO (BK K)) : x ⊩ φ ↔ x.c ⊩ kForces K x.w φ :=
-  ⟨fun hx _q' hq' _h => hx.mono ⟨hq', le_rfl⟩, fun hx => hx x.c le_rfl x.ok⟩
-
-theorem kForces_mono {a : KC} {φ ψ : RO (BK K)} (h : φ ≤ ψ) : kForces K a φ ≤ kForces K a ψ :=
-  fun _ hq q' hq' h' => (hq q' hq' h').of_le h
-
 theorem kForces_anti {a a' : KC} (ha : a' ≤ a) (φ : RO (BK K)) :
     kForces K a φ ≤ kForces K a' φ := fun _ hq q' hq' h' =>
   (hq q' hq' ((forces_iff_ι_le.1 h').trans (KData.inK_anti ha) (forces_ι q'))).mono
     ⟨le_rfl, ha⟩
-
-theorem kForces_iInf {ι : Sort*} (a : KC) (φ : ι → RO (BK K)) :
-    kForces K a (⨅ i, φ i) = ⨅ i, kForces K a (φ i) := by
-  refine RO.ext_forces fun q => ?_
-  rw [forces_iInf]
-  simp only [forces_kForces, forces_iInf]
-  exact ⟨fun h i q' hq' h' => h q' hq' h' i, fun h q' hq' h' i => h i q' hq' h'⟩
 
 theorem kForces_inf (a : KC) (φ ψ : RO (BK K)) :
     kForces K a (φ ⊓ ψ) = kForces K a φ ⊓ kForces K a ψ := by
@@ -319,18 +278,9 @@ theorem kForces_inf (a : KC) (φ ψ : RO (BK K)) :
   exact ⟨fun h => ⟨fun q' hq' h' => (h q' hq' h').1, fun q' hq' h' => (h q' hq' h').2⟩,
     fun h q' hq' h' => ⟨h.1 q' hq' h', h.2 q' hq' h'⟩⟩
 
-theorem compl_inK_le_kForces (a : KC) (φ : RO (BK K)) : (K.inK a)ᶜ ≤ kForces K a φ :=
-  fun _ hq q' hq' h' => (forces_compl.1 hq q' hq' h').elim
-
 theorem inK_inf_kForces_bot (a : KC) : K.inK a ⊓ kForces K a ⊥ = ⊥ :=
   eq_bot_iff_forall_not_forces.2 fun q hq =>
     not_forces_bot _ ((forces_inf.1 hq).2 q le_rfl (forces_inf.1 hq).1)
-
-/-- `a` cannot force both `φ` and `φᶜ`. -/
-theorem inK_inf_kForces_compl (a : KC) (φ : RO (BK K)) :
-    K.inK a ⊓ kForces K a φ ⊓ kForces K a φᶜ = ⊥ := by
-  rw [inf_assoc, ← kForces_inf, inf_compl_eq_bot, inK_inf_kForces_bot]
-
 
 section Boxes
 
@@ -396,15 +346,6 @@ theorem memB_congr_inf {d : Finset ℕ} {c : RO P} {N₁ N₂ : Stem → RO P}
     rw [h σ]
     exact inf_le_right
   exact le_antisymm (le_inf inf_le_left (key h)) (le_inf inf_le_left (key fun σ => (h σ).symm))
-
-/-- A point in `N` with `x|m = ρ`: then `N` meets the box `ρ`. -/
-theorem memB_inf_tupleStem_le (d : Finset ℕ) (N : Stem → RO P) (x : ℕ → Bits P) {m : ℕ}
-    (ρ : LevelStem d m) : memB d N x ⊓ (tupleStemF x d m ρ).val ≤ N ρ.toStem := by
-  rw [memB_eq_val, ← val_meets_carrier (N ρ.toStem), ← BForm.val_and]
-  refine BForm.val_le_of_holds fun G _ _ _ hG => ?_
-  rw [BForm.holds_and, holds_memBF, holds_tupleStemF] at hG
-  have := hG.1 m
-  rwa [hG.2] at this
 
 /-- `⟦(N₁ ∩ N₂) ∩ box σ ≠ ∅⟧` (König): for every level some consistent level stem has all its
 truncations in both trees. -/
@@ -727,22 +668,6 @@ theorem conf_inf_inPa_le_gamma {d : Finset ℕ} {M : Stem → RO (BK K)} (p : KC
   refine (inf_le_inf_left _ (memB_inf_le_interMeets d _ _ x)).trans
     ((inf_memB_le d _ _ x).trans (memB_mono (fun σ => ?_) x))
   exact le_iSup₂_of_le a b le_rfl
-
-/-- If `a`, `b` are compatible, `P_a^K(F) ∪ P_b^K(F)` is independent: a common extension puts all
-their points into `F` (the remark after (7)). -/
-theorem inPa_indep {d : Finset ℕ} {M : Stem → RO (BK K)}
-    (hM : ∀ σ τ, Crossing d σ τ → M σ ⊓ M τ = ⊥) (a b : KC) {σ τ : Stem}
-    (hστ : Crossing d σ τ) :
-    K.inK (a ∪ b) ⊓ kForces K a (M σ) ⊓ kForces K b (M τ) = ⊥ := by
-  refine eq_bot_iff_forall_not_forces.2 fun q hq => ?_
-  obtain ⟨⟨hk, ha⟩, hb⟩ := forces_inf.1 hq |>.imp_left forces_inf.1
-  have hboth : q ⊩ kForces K (a ∪ b) ⊥ := by
-    rw [← hM _ _ hστ, kForces_inf]
-    exact forces_inf.2 ⟨kForces_anti (KC.union_le_left a b) _ ha,
-      kForces_anti (KC.union_le_right a b) _ hb⟩
-  have := forces_inf.2 ⟨hk, hboth⟩
-  rw [inK_inf_kForces_bot] at this
-  exact not_forces_bot _ this
 
 end Gamma
 
@@ -1203,25 +1128,6 @@ theorem val_meets_lift (A : Set Q) :
     rw [CompleteEmb.lift_ι]
     exact le_iSup₂_of_le (BK.emb K q) hq le_rfl
 
-/-- Lifting a formula with atoms of the base along `q ↦ (q, 1_K)`. -/
-def liftF : BForm Q → BForm (BK K)
-  | .meets A => .meets {z | z.c ∈ A}
-  | .not φ => .not (liftF φ)
-  | .iInf φ => .iInf fun n => liftF (φ n)
-  | .iSup φ => .iSup fun n => liftF (φ n)
-
-theorem val_liftF (φ : BForm Q) : (liftF (K := K) φ).val = (BK.emb_complete K).lift φ.val := by
-  induction φ with
-  | meets A => exact val_meets_lift A
-  | not φ ih => rw [liftF, BForm.val_not, BForm.val_not, ih, CompleteEmb.lift_compl]
-  | iInf φ ih =>
-    rw [liftF, BForm.val_iInf, BForm.val_iInf, CompleteEmb.lift_iInf]
-    exact iInf_congr ih
-  | iSup φ ih =>
-    rw [liftF, BForm.val_iSup, BForm.val_iSup, CompleteEmb.lift_iSup]
-    exact iSup_congr ih
-
-
 theorem val_bitF_lift (y : Bits Q) (n : ℕ) (v : Fin 3) :
     (bitF (liftBits (K := K) y) n v).val = (BK.emb_complete K).lift (bitF y n v).val := by
   have hm : ∀ b, (BForm.meets (liftBits (K := K) y n b)).val =
@@ -1332,16 +1238,6 @@ structure SubUnder (c : RO Q) (K' K : KData Q) : Prop where
   inE_le : ∀ t ∈ K'.L, ∀ ξ, c ⊓ K'.inE t ξ ≤ K.inE t ξ
   pt_eq : ∀ t ∈ K'.L, ∀ ξ, c ⊓ K'.inE t ξ ≤ (eqF (K'.pt t ξ) (K.pt t ξ)).val
 
-/-- `𝒜` (a name of a set of conditions with truth values) is a predense family of `K` deciding
-`φ`: its members lie in `K`, every condition of `K` is compatible with a member, the members with
-value `true` force `φ` and those with value `false` force `φᶜ` (a maximal antichain with truth
-values; pairwise incompatibility is not needed). -/
-structure Decides (K : KData Q) (𝒜 : KC × Bool → RO Q) (φ : RO (BK K)) : Prop where
-  mem : ∀ a t, 𝒜 (a, t) ≤ K.inK a
-  max : ∀ c, K.inK c ≤ ⨆ (a : KC) (t : Bool), 𝒜 (a, t) ⊓ K.inK (c ∪ a)
-  pos : ∀ a, 𝒜 (a, true) ≤ kForces K a φ
-  neg : ∀ a, 𝒜 (a, false) ≤ kForces K a φᶜ
-
 /-- `Decides` below a value `c` of the base. -/
 structure DecidesUnder (K : KData Q) (c : RO Q) (𝒜 : KC × Bool → RO Q) (φ : RO (BK K)) :
     Prop where
@@ -1388,11 +1284,6 @@ theorem SubUnder.inK_union (h : SubUnder c K' K) (a b : KC) :
   have e1 := eqF_symm_le _ _ (h.pt_eq t htL ξ (forces_inf.2 ⟨hc, hE t ξ hξ⟩))
   have e2 := eqF_symm_le _ _ (h.pt_eq t htL ξ' (forces_inf.2 ⟨hc, hE t ξ' hξ'⟩))
   exact eqF_eqF_adjF_le _ _ _ _ (forces_inf.2 ⟨forces_inf.2 ⟨e1, e2⟩, (hab' t ξ hξ).2 ξ' hξ' hne⟩)
-
-theorem Decides.under {K : KData Q} {𝒜 : KC × Bool → RO Q} {φ : RO (BK K)} (h : Decides K 𝒜 φ)
-    (c : RO Q) : DecidesUnder K c 𝒜 φ :=
-  ⟨fun a t => inf_le_right.trans (h.mem a t), fun x => inf_le_right.trans (h.max x),
-    fun a => inf_le_right.trans (h.pos a), fun a => inf_le_right.trans (h.neg a)⟩
 
 /-- In the base extension below `c`: `x ⊩_K φ` iff `x` is incompatible with every member of the
 deciding family with value `false` (`a` forces a positive answer exactly when it is incompatible
@@ -1454,14 +1345,6 @@ theorem compare_under (hs : SubUnder c K' K) {d : Finset ℕ} {M' : Stem → RO 
   exact hs.inK_union a b (forces_inf.2 ⟨forces_inf.2 ⟨forces_inf.2
     ⟨hq.1.mono (hq''.trans hq'), hq.2.mono (hq''.trans hq')⟩, hb⟩, h1⟩)
 
-/-- **Formula (10)**. -/
-theorem compare (hs : SubUnder ⊤ K' K) {d : Finset ℕ} {M' : Stem → RO (BK K')}
-    {M : Stem → RO (BK K)} (𝒜 : Stem → KC × Bool → RO Q) (h' : ∀ σ, Decides K' (𝒜 σ) (M' σ))
-    (h : ∀ σ, Decides K (𝒜 σ) (M σ)) (a : KC) (x : ℕ → Bits Q) :
-    K'.inK a ⊓ inPa K' d M' a x = K'.inK a ⊓ inPa K d M a x := by
-  have := compare_under (d := d) hs 𝒜 (fun σ => (h' σ).under ⊤) (fun σ => (h σ).under ⊤) a x
-  simpa only [top_inf_eq] using this
-
 /-- **(10), last remark**: if `K'` omits the interval of (8), i.e. no condition of `K'` uses an
 index in `[η, τ)` (below `c`), and every `a ∈ K` with `x ∈ P_a^K(F)` uses such an index, then
 `1_{K'} ⊩ x ∉ F'`: no `a ∈ K'` has `x ∈ P_a^{K'}(F')`. -/
@@ -1491,17 +1374,6 @@ section AllK
 
 variable {C W : Type} [Preorder C] [Preorder W] [OrderTop W] {L : TwoStep.LegalData C W}
   {P : Type} [Preorder P]
-
-/-- If below `(c, s)` no `a ∈ K` has `x ∈ P_a^K(F)`, then `(c, s)` (read in `B * K`) forces
-`x ∉ F` (formula (7)). -/
-theorem forces_not_memB_of_forall (R : TwoStep.PairRep L P) {K : KData P} {d : Finset ℕ}
-    {M : Stem → RO (BK K)} {x : ℕ → Bits P} {c : C} {s : W}
-    (h : ∀ a, R.ForcesAt c s (K.inK a ⊓ inPa K d M a x)ᶜ) (y : BK K) (hyc : R.c y.c ≤ c)
-    (hyw : R.w y.c ≤ s) : y ⊩ (memB d M (fun i => liftBits (x i)))ᶜ := by
-  refine forces_compl.2 fun y' hy' hm => ?_
-  have h1 := (forces_memB_lift_iff y').1 hm
-  have h2 := h y'.w y'.c ((R.c_le hy'.1).trans hyc) ((R.w_le hy'.1).trans hyw)
-  exact (forces_inf.2 ⟨y'.ok, h1⟩).not_compl h2
 
 /-- The same for an arbitrary base value: if `c ⊓ (a ∈ K ∧ x ∈ P_a^K(F)) = ⊥` for every `a`, then
 every pair of `B * K` whose base part forces `c` forces `x ∉ F`. -/

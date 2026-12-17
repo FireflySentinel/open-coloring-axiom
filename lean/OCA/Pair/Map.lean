@@ -25,9 +25,6 @@ section Values
 
 variable {P P' : Type} [Preorder P] [Preorder P'] (e : P ≃o P')
 
-theorem roMap_ofProp (h : Prop) : roMap e (RO.ofProp h : RO P) = RO.ofProp h :=
-  RO.ext_forces fun q => by rw [forces_roMap, forces_ofProp, forces_ofProp]
-
 theorem roMap_adjF_val (x x' : Bits P) :
     roMap e (adjF x x').val = (adjF (mapBits e x) (mapBits e x')).val := by
   rw [← val_bmap, bmap_adjF]
@@ -91,10 +88,6 @@ def bkMap : BK K ≃o BK (K.map e) where
   right_inv y := BK.ext' (e.apply_symm_apply y.c) rfl
   map_rel_iff' := ⟨fun h => ⟨e.le_iff_le.1 h.1, h.2⟩, fun h => ⟨e.le_iff_le.2 h.1, h.2⟩⟩
 
-@[simp] theorem bkMap_c (x : BK K) : (bkMap e K x).c = e x.c := rfl
-
-@[simp] theorem bkMap_w (x : BK K) : (bkMap e K x).w = x.w := rfl
-
 @[simp] theorem bkMap_symm_c (y : BK (K.map e)) : ((bkMap e K).symm y).c = e.symm y.c := rfl
 
 @[simp] theorem bkMap_symm_w (y : BK (K.map e)) : ((bkMap e K).symm y).w = y.w := rfl
@@ -114,11 +107,6 @@ theorem roMap_kForces (a : KC) (φ : RO (BK K)) :
     have h1 := H (e q) hq' ((forces_map_inK e K).2 hqK)
     exact (forces_roMap_apply (bkMap e K) φ ⟨q, a, hqK⟩).1 h1
 
-theorem roMap_inPa (d : Finset ℕ) (M : Stem → RO (BK K)) (a : KC) (x : ℕ → Bits Q) :
-    roMap e (inPa K d M a x) =
-      inPa (K.map e) d (fun σ => roMap (bkMap e K) (M σ)) a (fun i => mapBits e (x i)) := by
-  simp only [inPa, roMap_memB, roMap_kForces]
-
 theorem roMap_conform (a p : KC) (ℓ : PList K.L) :
     roMap e (conform K a p ℓ) = conform (K.map e) a p ℓ := by
   simp only [conform, roMap_iSup, roMap_iInf, roMap_inBox]
@@ -135,13 +123,6 @@ theorem roMap_Gamma (d : Finset ℕ) (M : Stem → RO (BK K)) (p : KC) (j : Spec
       Gamma (K.map e) d (fun σ => roMap (bkMap e K) (M σ)) p j σ := by
   simp only [Gamma, roMap_iSup, roMap_inf, roMap_conf, roMap_interMeets, roMap_kForces]
 
-/-- The hypothesis of Lemma 5.1 is carried to the hypothesis for the transported data. -/
-theorem roMap_avoidGamma (d : Finset ℕ) (M : Stem → RO (BK K)) (η : Om1) (x : ℕ → Bits Q) :
-    roMap e (avoidGamma K d M η x) =
-      avoidGamma (K.map e) d (fun σ => roMap (bkMap e K) (M σ)) η (fun i => mapBits e (x i)) := by
-  simp only [avoidGamma, roMap_iInf, roMap_compl, roMap_memB, roMap_Gamma]
-  rfl
-
 /-! ## Data given by equal names
 
 `K.map e` is often equal, but not by definition, to data given in another way with the same
@@ -155,15 +136,6 @@ theorem Gamma_congr (hE : inE = inE') (hpt : pt = pt') (d : Finset ℕ)
     (M : Stem → RO (BK (⟨L, inE, pt⟩ : KData Q))) (M' : Stem → RO (BK (⟨L, inE', pt'⟩ : KData Q)))
     (hM : ∀ σ y y', y.c = y'.c → y.w = y'.w → (y ⊩ M σ ↔ y' ⊩ M' σ)) (p : KC) (j : Spec L) :
     Gamma (⟨L, inE, pt⟩ : KData Q) d M p j = Gamma (⟨L, inE', pt'⟩ : KData Q) d M' p j := by
-  subst hE hpt
-  have : M = M' := funext fun σ => RO.ext_forces fun y => hM σ y y rfl rfl
-  rw [this]
-
-theorem inPa_congr (hE : inE = inE') (hpt : pt = pt') (d : Finset ℕ)
-    (M : Stem → RO (BK (⟨L, inE, pt⟩ : KData Q))) (M' : Stem → RO (BK (⟨L, inE', pt'⟩ : KData Q)))
-    (hM : ∀ σ y y', y.c = y'.c → y.w = y'.w → (y ⊩ M σ ↔ y' ⊩ M' σ)) (a : KC)
-    (x : ℕ → Bits Q) :
-    inPa (⟨L, inE, pt⟩ : KData Q) d M a x = inPa (⟨L, inE', pt'⟩ : KData Q) d M' a x := by
   subst hE hpt
   have : M = M' := funext fun σ => RO.ext_forces fun y => hM σ y y rfl rfl
   rw [this]

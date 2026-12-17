@@ -20,14 +20,6 @@ namespace L2
 
 instance instNonemptyWord : Nonempty Word := ⟨Word.empty⟩
 
-theorem legalRO_mono_set {α : WithTop Th} {β β' : WithTop Th} {w w' : Word}
-    (h : ∀ p : Cond, p ∈ Sok β w → p ∈ Sok β' w') : legalRO α β w ≤ legalRO α β' w' :=
-  RO.reg_subset fun p hp => RO.subset_reg (h p.val hp)
-
-theorem subset_mono {α : WithTop Th} {A B B' : SName Word (C α)} (h : ∀ w, B w ≤ B' w) :
-    SName.subset A B ≤ SName.subset A B' :=
-  iInf_mono fun w => himp_le_himp_left (h w)
-
 /-! ## Stage `0` -/
 
 theorem eq_empty_of_Sok_zero {p : Cond} {w : Word} (hw : p ∈ Sok (Th.zero : WithTop Th) w) :

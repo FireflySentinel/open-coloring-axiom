@@ -91,8 +91,6 @@ theorem card_le_mul_of_values {P : Type} [Preorder P] (hP : ChainCond θc P) {K 
 /-- The `C_θ`-part of a condition of `ℙ`. -/
 def cpart (x : PP) : C ⊤ := ⟨x.val.1, x.mem.1⟩
 
-theorem cpart_le {x y : PP} (h : x ≤ y) : cpart x ≤ cpart y := h.1
-
 /-- A condition of `C_θ` below the `C`-part of `a` forces the word of `a` legal. -/
 theorem mem_Sok_of_le {r : C ⊤} {a : PP} (h : r ≤ cpart a) : r.val ∈ Sok ⊤ a.val.2 :=
   L2.Sok_mono le_rfl ⟨r.mem, a.mem.1, h⟩ a.mem.2

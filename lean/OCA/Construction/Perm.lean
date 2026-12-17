@@ -1,5 +1,4 @@
 import OCA.Construction.Perm.Extend
-import OCA.Construction.Order
 
 /-!
 # §4 (permutations of the nodes)
@@ -40,17 +39,6 @@ open Classical Transport
 
 noncomputable section
 
-variable {α β : WithTop Th} {π : NodeEquiv}
-
-namespace PRelab
-
-/-- The action commutes with restriction to initial segments. -/
-theorem cmap_res (h : PRelab α π) (hβ : β ≤ α) {γ : Th} (hγ : (γ : WithTop Th) ≤ β) (p : C β) :
-    h.cmap (le_trans hγ hβ) (CT.res hγ p) = CT.res hγ (h.cmap hβ p) :=
-  CT.ext_val (Cond.restrict_map π p.val γ)
-
-end PRelab
-
 /-- §6 (limit cuts): admissible permutations `π j` along cuts `ξ j`, each fixing `I` and agreeing
 with the later ones on `I ∪ D_{<ξ j}`, glue to an admissible permutation fixing `I` and agreeing
 with each `π j` on `I ∪ D_{<ξ j}`. -/
@@ -82,24 +70,6 @@ theorem exists_relab_fresh_fix {β : Th} (hβ : ¬ β.IsZero) {I : Set Node} (hI
       ∀ n ∈ N, π.toEquiv n ∈ D β ∧ (π.toEquiv n).pred = n.pred ∧ π.toEquiv n ∉ Z := by
   obtain ⟨π, hπ, hlt, hN, hfix⟩ := exists_relab_fresh hβ hI hcopy hNc hND hNI hZ
   refine ⟨π, hπ, fun n hn => ?_, hN⟩
-  rcases hn with hn | hn
-  · exact hfix n hn
-  · exact hlt n (Th.coe_lt_coe.1 (layer_lt_of_mem_Dlt hn))
-
-/-- §4, last paragraph, with the identity below the positive stage `β`: countably many nodes of
-`D(β)` outside `I` go to prescribed pairwise distinct copies of themselves by an admissible
-permutation fixing `I ∪ D_{<β}` pointwise. -/
-theorem exists_relab_prescribe_fix {β : Th} (hβ : ¬ β.IsZero) {I : Set Node} (hI : DownClosed I)
-    (hcopy : ∀ γ j i i', Node.node γ j i ∈ I → Node.node γ j i' ∈ D γ → Node.node γ j i' ∈ I)
-    {T : Set Node} (hTc : T.Countable) (hT : T ⊆ D β \ I) {f : Node → Node}
-    (hf : Set.InjOn f T) (hfT : ∀ t ∈ T, f t ∈ D β ∧ (f t).pred = t.pred) :
-    ∃ ρ : NodeEquiv, Relab ρ ∧ (∀ n ∈ I ∪ Dlt β, ρ.toEquiv n = n) ∧
-      ∀ t ∈ T, ρ.toEquiv t = f t := by
-  obtain ⟨ρ, hρ, hlt, hT', hfix⟩ := exists_relab_prescribe hβ PRelab.refl hI hcopy
-    (fun _ _ _ => rfl) hTc (fun t ht => (hT ht).1) (fun t ht => (hT ht).2)
-    (fun t ht => (hfT t ht).1)
-    (fun t ht => by rw [(hfT t ht).2, NodeEquiv.refl_toEquiv, Equiv.coe_refl, Set.image_id]) hf
-  refine ⟨ρ, hρ, fun n hn => ?_, hT'⟩
   rcases hn with hn | hn
   · exact hfix n hn
   · exact hlt n (Th.coe_lt_coe.1 (layer_lt_of_mem_Dlt hn))

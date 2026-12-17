@@ -27,17 +27,6 @@ variable {P : Type u} [Preorder P]
 /-- Two conditions are compatible if they have a common extension. -/
 def Compat (p q : P) : Prop := ∃ r, r ≤ p ∧ r ≤ q
 
-theorem Compat.symm {p q : P} (h : Compat p q) : Compat q p :=
-  let ⟨r, h1, h2⟩ := h
-  ⟨r, h2, h1⟩
-
-theorem Compat.mono {p q p' q' : P} (h : Compat p q) (hp : p ≤ p') (hq : q ≤ q') :
-    Compat p' q' :=
-  let ⟨r, h1, h2⟩ := h
-  ⟨r, h1.trans hp, h2.trans hq⟩
-
-theorem Compat.refl (p : P) : Compat p p := ⟨p, le_rfl, le_rfl⟩
-
 /-- A set of conditions is regular (open). -/
 structure IsRegular (s : Set P) : Prop where
   down : ∀ ⦃p q : P⦄, p ∈ s → q ≤ p → q ∈ s
@@ -131,8 +120,6 @@ def RO.bot' : RO P where
 
 instance RO.instPartialOrder : PartialOrder (RO P) :=
   PartialOrder.lift RO.carrier fun _ _ h => RO.ext h
-
-theorem RO.le_iff {φ ψ : RO P} : φ ≤ ψ ↔ φ.carrier ⊆ ψ.carrier := Iff.rfl
 
 instance : CompleteBooleanAlgebra (RO P) where
   __ := RO.instPartialOrder
@@ -354,13 +341,6 @@ theorem forces_iSup_ι {p : P} {D : Set P} :
     p ⊩ (⨆ d ∈ D, ι d) ↔ ∀ q ≤ p, ∃ r ≤ q, ∃ d ∈ D, r ≤ d :=
   forces_biSup_ι (f := fun d => d)
 
-/-- If `D` is dense below `p` then `ι p ≤ ⨆ d ∈ D, ι d`. -/
-theorem ι_le_iSup_of_dense {p : P} {D : Set P} (h : ∀ q ≤ p, ∃ r ≤ q, r ∈ D) :
-    ι p ≤ ⨆ d ∈ D, ι d :=
-  forces_iff_ι_le.1 <| forces_iSup_ι.2 fun q hq =>
-    let ⟨r, hr, hrD⟩ := h q hq
-    ⟨r, hr, r, hrD, le_rfl⟩
-
 end Basic
 
 /-! ## Chain conditions and closure -/
@@ -376,16 +356,9 @@ def IsAntichainP (A : Set P) : Prop := A.Pairwise fun a b => ¬ Compat a b
 def ChainCond (κ : Cardinal.{u}) (P : Type u) [Preorder P] : Prop :=
   ∀ A : Set P, IsAntichainP A → Cardinal.mk A < κ
 
-/-- Countable chain condition. -/
-def CCC (P : Type u) [Preorder P] : Prop := ∀ A : Set P, IsAntichainP A → A.Countable
-
 /-- Countably closed: every descending `ω`-sequence has a lower bound. -/
 def CountablyClosed (P : Type u) [Preorder P] : Prop :=
   ∀ f : ℕ → P, (∀ n, f (n + 1) ≤ f n) → ∃ q, ∀ n, q ≤ f n
-
-theorem ccc_iff_chainCond : CCC P ↔ ChainCond (Cardinal.aleph 1) P :=
-  forall_congr' fun _ => imp_congr_right fun _ =>
-    (Cardinal.lt_aleph_one_iff.trans Cardinal.le_aleph0_iff_set_countable).symm
 
 /-- Antichains of nonzero elements of `RO P` come from antichains of `P`: the chain condition
 transfers to the algebra. -/
@@ -515,11 +488,6 @@ theorem lift_iSup (h : CompleteEmb e) {ι' : Sort w} (φ : ι' → RO Q) :
     exact ⟨v, hv2, i, (h.forces_lift_iff.2 hri).mono hv1⟩
   · exact iSup_le fun i => h.lift_mono (le_iSup φ i)
 
-theorem lift_top (h : CompleteEmb e) : h.lift ⊤ = ⊤ :=
-  eq_top_iff_forall_forces.2 fun _ => h.forces_lift'.2 fun y _ =>
-    let ⟨q₀, hq₀⟩ := h.reduction y
-    ⟨q₀, forces_top q₀, (hq₀ q₀ le_rfl).symm⟩
-
 theorem lift_bot (h : CompleteEmb e) : h.lift ⊥ = ⊥ :=
   eq_bot_iff_forall_not_forces.2 fun x hx =>
     let ⟨q, hq, _⟩ := h.forces_lift'.1 hx x le_rfl
@@ -560,55 +528,6 @@ theorem lift_inf (h : CompleteEmb e) (φ ψ : RO Q) : h.lift (φ ⊓ ψ) = h.lif
   congr 1
   funext b
   cases b <;> rfl
-
-theorem lift_sup (h : CompleteEmb e) (φ ψ : RO Q) : h.lift (φ ⊔ ψ) = h.lift φ ⊔ h.lift ψ := by
-  rw [sup_eq_iSup φ ψ, h.lift_iSup, sup_eq_iSup (h.lift φ) (h.lift ψ)]
-  congr 1
-  funext b
-  cases b <;> rfl
-
-theorem lift_le_lift_iff (h : CompleteEmb e) {φ ψ : RO Q} : h.lift φ ≤ h.lift ψ ↔ φ ≤ ψ :=
-  ⟨fun hle => le_iff_forall_forces.2 fun _ hq =>
-      h.forces_lift_iff.1 ((h.forces_lift_iff.2 hq).of_le hle),
-    h.lift_mono⟩
-
-theorem lift_injective (h : CompleteEmb e) : Function.Injective h.lift := fun _ _ hφψ =>
-  le_antisymm (h.lift_le_lift_iff.1 hφψ.le) (h.lift_le_lift_iff.1 hφψ.ge)
-
-/-- Projection: the least element of `RO Q` whose lift is above `ψ`. -/
-def proj (h : CompleteEmb e) (ψ : RO P) : RO Q := sInf {φ | ψ ≤ h.lift φ}
-
-theorem le_lift_proj (h : CompleteEmb e) (ψ : RO P) : ψ ≤ h.lift (h.proj ψ) := by
-  show ψ ≤ h.lift (sInf {φ | ψ ≤ h.lift φ})
-  rw [sInf_eq_iInf', h.lift_iInf]
-  exact le_iInf fun φ => φ.2
-
-theorem proj_le_iff (h : CompleteEmb e) {ψ : RO P} {φ : RO Q} : h.proj ψ ≤ φ ↔ ψ ≤ h.lift φ :=
-  ⟨fun hle => (h.le_lift_proj ψ).trans (h.lift_mono hle), fun hle => sInf_le hle⟩
-
-/-- The largest element of `RO Q` whose lift is below `ψ` ("the quotient forces `ψ`"). -/
-def interior (h : CompleteEmb e) (ψ : RO P) : RO Q := sSup {φ | h.lift φ ≤ ψ}
-
-theorem lift_interior_le (h : CompleteEmb e) (ψ : RO P) : h.lift (h.interior ψ) ≤ ψ := by
-  show h.lift (sSup {φ | h.lift φ ≤ ψ}) ≤ ψ
-  rw [sSup_eq_iSup', h.lift_iSup]
-  exact iSup_le fun φ => φ.2
-
-theorem le_interior_iff (h : CompleteEmb e) {ψ : RO P} {φ : RO Q} :
-    φ ≤ h.interior ψ ↔ h.lift φ ≤ ψ :=
-  ⟨fun hle => (h.lift_mono hle).trans (h.lift_interior_le ψ), fun hle => le_sSup hle⟩
-
-theorem comp {R : Type w} [Preorder R] {f : P → R} (hf : CompleteEmb f) (he : CompleteEmb e) :
-    CompleteEmb (f ∘ e) where
-  mono _ _ hab := hf.mono (he.mono hab)
-  incompat _ _ hab := hf.incompat (he.incompat hab)
-  reduction r := by
-    obtain ⟨p₀, hp₀⟩ := hf.reduction r
-    obtain ⟨q₀, hq₀⟩ := he.reduction p₀
-    refine ⟨q₀, fun q' hq' => ?_⟩
-    obtain ⟨w, hw1, hw2⟩ := hq₀ q' hq'
-    obtain ⟨v, hv1, hv2⟩ := hp₀ w hw2
-    exact ⟨v, hv1.trans (hf.mono hw1), hv2⟩
 
 end CompleteEmb
 

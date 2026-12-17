@@ -34,8 +34,6 @@ def projK (κ : Th) (z : PP) : Pt ⊤ κ :=
       ((Word.supp_restrict_subset _ _).trans Set.inter_subset_right)
       (factor_restrict (downClosed_nodesBelow_spec κ) z.mem.2)⟩
 
-theorem projK_val (z : PP) : (projK κ z).val = (z.val.1, z.val.2.restrict (Dlt κ)) := rfl
-
 theorem isProj_projK : L2.IsProj (projK κ) where
   mono a b h := ⟨h.1, Fac.restrict_mono h.2⟩
   lift z y hy := by

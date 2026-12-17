@@ -52,17 +52,6 @@ theorem restrict_restrict_of_le (p : Cond) (h : β ≤ α) :
   · rw [restrict_of_lt _ h1, restrict_of_lt _ h1, restrict_of_lt _ (lt_of_lt_of_le h1 h)]
   · rw [restrict_of_not_lt _ h1, restrict_of_not_lt _ h1]
 
-/-- Restricting to `α` and then to `β ≥ α` is restricting to `α`. -/
-theorem restrict_restrict_of_ge (p : Cond) (h : α ≤ β) :
-    (p.restrict α).restrict β = p.restrict α := by
-  funext ξ
-  by_cases h1 : ξ < α
-  · rw [restrict_of_lt _ (lt_of_lt_of_le h1 h), restrict_of_lt _ h1]
-  · rw [restrict_of_not_lt p h1]
-    by_cases h2 : ξ < β
-    · rw [restrict_of_lt _ h2, restrict_of_not_lt p h1]
-    · rw [restrict_of_not_lt _ h2]
-
 /-- Below the splicing point a spliced condition is the new prefix. -/
 theorem restrict_splice_of_le (q p : Cond) (h : η ≤ β) :
     (q.splice p β).restrict η = q.restrict η := by
@@ -81,13 +70,6 @@ theorem restrict_splice_of_ge (q p : Cond) (h : β ≤ η) :
     by_cases h2 : ξ < η
     · rw [restrict_of_lt _ h2, restrict_of_lt _ h2, splice_of_not_lt _ _ h1]
     · rw [restrict_of_not_lt _ h2, restrict_of_not_lt _ h2]
-
-/-- Splicing in the own prefix gives the condition back. -/
-theorem splice_restrict_self (p : Cond) (β : Th) : (p.restrict β).splice p β = p := by
-  funext ξ
-  by_cases h1 : ξ < β
-  · rw [splice_of_lt _ _ h1, restrict_of_lt _ h1]
-  · rw [splice_of_not_lt _ _ h1]
 
 /-- A condition supported below `β` is its own restriction to `β`. -/
 theorem restrict_eq_self (h : ∀ ξ, ¬ ξ < β → p ξ = Datum.empty) : p.restrict β = p := by
@@ -164,18 +146,6 @@ theorem supp_empty : Word.empty.supp = ∅ := by
   · intro h
     exact absurd h (Set.notMem_empty n)
 
-/-- Restrictions of words with finite support have finite support. -/
-theorem fin_restrict {w : Word} (hw : w.Fin) (J : Set Node) : (w.restrict J).Fin := by
-  refine ⟨hw.1.subset fun i hi => ?_, hw.2.subset fun r hr => ?_⟩
-  · have hi' : (if Node.cohen i ∈ J then w.str i else []) ≠ [] := hi
-    split_ifs at hi' with hJ
-    · exact hi'
-    · exact absurd rfl hi'
-  · have hr' : (if r ∈ J then w.fin r else ∅) ≠ ∅ := hr
-    split_ifs at hr' with hJ
-    · exact hr'
-    · exact absurd rfl hr'
-
 /-- A restriction only uses nodes of the word in the restricting set. -/
 theorem supp_restrict_subset (w : Word) (J : Set Node) : (w.restrict J).supp ⊆ w.supp ∩ J := by
   rintro n (⟨i, rfl, hi⟩ | hk)
@@ -209,30 +179,6 @@ theorem exists_mem_supp_of_restrict_ne {w : Word} {J : Set Node} (h : w.restrict
   by_contra hc
   exact h (restrict_eq_empty fun n hn hJ => hc ⟨n, hn, hJ⟩)
 
-/-- Restricting twice is restricting to the intersection. -/
-theorem restrict_restrict (w : Word) (J K : Set Node) :
-    (w.restrict J).restrict K = w.restrict (J ∩ K) := by
-  simp only [restrict, Set.mem_inter_iff]
-  congr 1
-  · funext i
-    by_cases h1 : Node.cohen i ∈ J <;> by_cases h2 : Node.cohen i ∈ K <;> simp [h1, h2]
-  · funext r
-    by_cases h1 : r ∈ J <;> by_cases h2 : r ∈ K <;> simp [h1, h2]
-
-/-- A restriction only depends on the restricting set on the nodes used by the word. -/
-theorem restrict_congr {w : Word} {J K : Set Node} (h : ∀ n ∈ w.supp, n ∈ J ↔ n ∈ K) :
-    w.restrict J = w.restrict K := by
-  simp only [restrict]
-  congr 1
-  · funext i
-    by_cases hi : w.str i = []
-    · simp [hi]
-    · rw [h _ (Or.inl ⟨i, rfl, hi⟩)]
-  · funext r
-    by_cases hr : w.fin r = ∅
-    · simp [hr]
-    · rw [h _ (Or.inr hr)]
-
 end Word
 
 /-! ## `C_α` for an arbitrary history -/
@@ -240,23 +186,6 @@ end Word
 section General
 
 variable {H : Th → LayerSpec} {p q r : Cond}
-
-/-- The conditions of `C_α`: countably determined, empty from `α` on, and each entry legal as
-forced by its prefix. -/
-theorem mem_Cset_iff {α : WithTop Th} :
-    p ∈ Cset H α ↔ p.Small ∧ (∀ η : Th, ¬ (η : WithTop Th) < α → p η = Datum.empty) ∧
-      ∀ η : Th, (η : WithTop Th) < α → p.restrict η ∈ (H η).legal (p η) := Iff.rfl
-
-/-- Conditions of `C_α` are countably determined. -/
-theorem Cset.small {α : WithTop Th} (hp : p ∈ Cset H α) : p.Small := hp.1
-
-/-- Conditions of `C_α` are empty from `α` on. -/
-theorem Cset.eq_empty {α : WithTop Th} (hp : p ∈ Cset H α) {η : Th}
-    (hη : ¬ (η : WithTop Th) < α) : p η = Datum.empty := hp.2.1 η hη
-
-/-- In a condition of `C_α` each entry below `α` is legal as forced by its prefix. -/
-theorem Cset.legal {α : WithTop Th} (hp : p ∈ Cset H α) {η : Th} (hη : (η : WithTop Th) < α) :
-    p.restrict η ∈ (H η).legal (p η) := hp.2.2 η hη
 
 /-- A condition of `C_β` is its own restriction to `β`, and to every later stage. -/
 theorem restrict_eq_self_of_mem {β : WithTop Th} {ζ : Th} (hp : p ∈ Cset H β)
@@ -286,9 +215,6 @@ theorem Rle_restrict {α : WithTop Th} {β : Th} (hβ : (β : WithTop Th) ≤ α
 def CT.res {α : WithTop Th} {β : Th} (hβ : (β : WithTop Th) ≤ α) (p : CT H α) : CT H β :=
   ⟨p.val.restrict β, restrict_mem_Cset p.mem hβ⟩
 
-@[simp] theorem CT.res_val {α : WithTop Th} {β : Th} (hβ : (β : WithTop Th) ≤ α) (p : CT H α) :
-    (CT.res hβ p).val = p.val.restrict β := rfl
-
 /-- Restriction is monotone. -/
 theorem CT.res_mono {α : WithTop Th} {β : Th} (hβ : (β : WithTop Th) ≤ α) {a b : CT H α}
     (h : a ≤ b) : CT.res hβ a ≤ CT.res hβ b := by
@@ -299,12 +225,6 @@ theorem CT.res_mono {α : WithTop Th} {β : Th} (hβ : (β : WithTop Th) ≤ α)
 theorem CLe_of_Rle {α : WithTop Th} (hp : p ∈ Cset H α) (hq : q ∈ Cset H α) (h : Rle H α p q) :
     CLe H α p q :=
   ⟨hp, hq, Relation.ReflTransGen.single h⟩
-
-/-- The stronger condition lies in `C_α`. -/
-theorem CLe.mem_left {α : WithTop Th} (h : CLe H α p q) : p ∈ Cset H α := h.1
-
-/-- The weaker condition lies in `C_α`. -/
-theorem CLe.mem_right {α : WithTop Th} (h : CLe H α p q) : q ∈ Cset H α := h.2.1
 
 /-- Reflexivity of the order of `C_α` on raw conditions. -/
 theorem CLe.refl {α : WithTop Th} (hp : p ∈ Cset H α) : CLe H α p p := ⟨hp, hp, le_rfl⟩
@@ -388,10 +308,6 @@ theorem inS_mono {β α : WithTop Th} (hβα : β ≤ α) {w : Word} (hqp : CLe 
 theorem mem_forcedOne_iff {γ : Th} {φ : RO (PG H γ)} (hp : p ∈ Cset H γ) :
     p ∈ forcedOne H γ φ ↔ (⟨(p, Word.empty), pair_one_mem hp⟩ : PG H γ) ⊩ φ :=
   ⟨fun ⟨_, h⟩ => h, fun h => ⟨_, h⟩⟩
-
-/-- A condition forcing `1_S ⊩ φ` lies in `C_γ`. -/
-theorem forcedOne_mem_Cset {γ : Th} {φ : RO (PG H γ)} (hp : p ∈ forcedOne H γ φ) :
-    p ∈ Cset H γ := hp.1.1
 
 /-- `p ⊩_C (1_S ⊩ φ)` is preserved by strengthening `p`. -/
 theorem forcedOne_mono {γ : Th} {φ : RO (PG H γ)} (hqp : CLe H γ q p)
@@ -659,20 +575,6 @@ section Spec
 
 variable {p q r : Cond}
 
-/-- A prefix forcing legality lies in `C_η`. -/
-theorem legal_mem_Cset {η : Th} {x : Datum} (hp : p ∈ (spec η).legal x) : p ∈ Cset spec η := by
-  rw [spec_legal] at hp
-  split_ifs at hp
-  · exact hp.1
-  · exact hp.1
-
-/-- A prefix forcing a strengthening lies in `C_η`. -/
-theorem le_mem_Cset {η : Th} {x' x : Datum} (hp : p ∈ (spec η).le x' x) : p ∈ Cset spec η := by
-  rw [spec_le] at hp
-  split_ifs at hp
-  · exact hp
-  · exact hp.1
-
 /-- Legality of an entry is preserved by strengthening the prefix. -/
 theorem legal_mono {η : Th} {x : Datum} (hqp : CLe spec η q p) (hp : p ∈ (spec η).legal x) :
     q ∈ (spec η).legal x := by
@@ -824,24 +726,6 @@ theorem CLe_mono {β α : WithTop Th} (hβα : β ≤ α) (h : CLe spec β p q) 
   obtain ⟨hp, hq, hpq⟩ := CLe_iff.1 h
   exact CLe_iff.2 ⟨mem_Cset_mono hβα hp, mem_Cset_mono hβα hq, Rle_mono hp hq hpq⟩
 
-/-- The inclusion `C_β → C_α`. -/
-def CT.incl {β α : WithTop Th} (hβα : β ≤ α) (a : CT spec β) : CT spec α :=
-  ⟨a.val, mem_Cset_mono hβα a.mem⟩
-
-@[simp] theorem CT.incl_val {β α : WithTop Th} (hβα : β ≤ α) (a : CT spec β) :
-    (CT.incl hβα a).val = a.val := rfl
-
-/-- The inclusion `C_β → C_α` is monotone. -/
-theorem CT.incl_mono {β α : WithTop Th} (hβα : β ≤ α) {a b : CT spec β} (h : a ≤ b) :
-    CT.incl hβα a ≤ CT.incl hβα b := by
-  rw [ct_le_iff] at h ⊢
-  exact Rle_mono a.mem b.mem h
-
-/-- Restricting an included condition gives it back. -/
-theorem CT.res_incl {β : Th} {α : WithTop Th} (hβα : (β : WithTop Th) ≤ α) (a : CT spec β) :
-    CT.res hβα (CT.incl hβα a) = a :=
-  CT.ext' (restrict_eq_self_of_mem a.mem le_rfl)
-
 /-- One step of the induction for `splice_mem`. -/
 theorem splice_step {β : Th} (hq : q ∈ Cset spec β) {α : WithTop Th}
     (hβα : (β : WithTop Th) ≤ α)
@@ -909,10 +793,6 @@ theorem splice_le_left {β : Th} {α : WithTop Th} (hβα : (β : WithTop Th) �
     rw [Cond.splice_of_not_lt q p hηβ] at hl ⊢
     exact le_empty_of_legal hl
 
-/-- The restriction of the spliced condition is the new prefix. -/
-theorem restrict_splice_self {β : Th} : (q.splice p β).restrict β = q.restrict β :=
-  Cond.restrict_splice_of_le q p le_rfl
-
 /-- The prefix of the spliced condition is the new prefix. -/
 theorem splice_restrict_eq {β : Th} (hq : q ∈ Cset spec β) : (q.splice p β).restrict β = q :=
   (Cond.restrict_splice_of_le q p le_rfl).trans (restrict_eq_self_of_mem hq le_rfl)
@@ -938,36 +818,6 @@ theorem CLe_iff_restrict {α : WithTop Th} {β : Th} (hβα : (β : WithTop Th) 
 theorem CLe_restrict_self {α : WithTop Th} {β : Th} (hβα : (β : WithTop Th) ≤ α)
     (hp : p ∈ Cset spec α) : CLe spec α p (p.restrict β) :=
   (CLe_iff_restrict hβα hp (restrict_mem_Cset hp hβα)).2 (CLe.refl (restrict_mem_Cset hp hβα))
-
-/-- §3.2「each `C_γ` is a complete initial segment, with restriction as reduction」. -/
-theorem completeEmb_incl {β : Th} {α : WithTop Th} (hβα : (β : WithTop Th) ≤ α) :
-    CompleteEmb (CT.incl hβα : CT spec β → CT spec α) where
-  mono _ _ h := CT.incl_mono hβα h
-  incompat a b h := by
-    rintro ⟨r, hra, hrb⟩
-    apply h
-    refine ⟨CT.res hβα r, ?_, ?_⟩
-    · rw [← CT.res_incl hβα a]
-      exact CT.res_mono hβα hra
-    · rw [← CT.res_incl hβα b]
-      exact CT.res_mono hβα hrb
-  reduction a := by
-    refine ⟨CT.res hβα a, fun q' hq' => ?_⟩
-    have hc : CLe spec β q'.val (a.val.restrict β) := ⟨q'.mem, (CT.res hβα a).mem, hq'⟩
-    obtain ⟨hs, hsp⟩ := splice_mem hβα a.mem hc
-    exact ⟨⟨_, hs⟩, (splice_le_left hβα a.mem hc).2.2, hsp.2.2⟩
-
-/-- The same for `C β ⊆ C α` with `β ≤ α` in `WithTop Th`. -/
-theorem completeEmb_incl' {β α : WithTop Th} (hβα : β ≤ α) :
-    CompleteEmb (CT.incl hβα : CT spec β → CT spec α) := by
-  cases β with
-  | top =>
-    have hα : α = ⊤ := top_le_iff.1 hβα
-    subst hα
-    refine ⟨fun _ _ h => h, fun a b h hc => h ?_, fun a => ⟨a, fun q' hq' => ⟨q', le_rfl, hq'⟩⟩⟩
-    obtain ⟨r, hra, hrb⟩ := hc
-    exact ⟨r, hra, hrb⟩
-  | coe β => exact completeEmb_incl hβα
 
 end Spec
 
@@ -1187,39 +1037,6 @@ theorem posLe_iUnion {H : Th → LayerSpec} {γ : Th} {D : Set Node} {x : ℕ �
       simp only [tupleCodes, hst M _ _ (hlM i hi) (hM i hi)]
   rwa [hm] at h
 
-/-- The union of a descending sequence of entries is the greatest lower bound. -/
-theorem posLe_iUnion_greatest {H : Th → LayerSpec} {γ : Th} {x : ℕ → Datum} {y : Datum}
-    {P : Cond} {Q : ℕ → Cond} (hs : ∀ n, (x n).Small)
-    (hseq : ∀ m n, n ≤ m → Q m ∈ posLe H γ (x m) (x n))
-    (hle : ∀ n, P ∈ posLe H γ y (x n)) : P ∈ posLe H γ y (Datum.iUnion x) := by
-  have hd := DDesc.of_posLe hseq
-  have hc : ∀ m n, n ≤ m → ∀ t ∈ (x n).listed, ∀ ξ < (x n).height,
-      (x m).seq t ξ = (x n).seq t ξ := fun m n h => (hd m n h).2.2.1
-  refine ⟨(hle 0).1, Set.iUnion_subset fun n => (hle n).2.1, Om1.sup_le fun n => (hle n).2.2.1,
-    fun t ht ξ hξ => ?_, Set.iUnion_subset fun n => (hle n).2.2.2.2.1,
-    fun t ht t' ht' hpred ξ hξ1 hξ2 => ?_, ?_⟩
-  · obtain ⟨k, hk⟩ := Set.mem_iUnion.1 ht
-    obtain ⟨m, hm⟩ := Om1.lt_sup_iff.1 hξ
-    have htM : t ∈ (x (max k m)).listed := (hd _ _ (le_max_left k m)).1 hk
-    have hξM : ξ < (x (max k m)).height := lt_of_lt_of_le hm (hd _ _ (le_max_right k m)).2.1
-    rw [(hle (max k m)).2.2.2.1 t htM ξ hξM]
-    exact (Datum.iUnion_seq_eq hs hc htM hξM).symm
-  · obtain ⟨k, hk⟩ := Set.mem_iUnion.1 ht
-    obtain ⟨k', hk'⟩ := Set.mem_iUnion.1 ht'
-    have h1 : t ∈ (x (max k k')).listed := (hd _ _ (le_max_left k k')).1 hk
-    have h2 : t' ∈ (x (max k k')).listed := (hd _ _ (le_max_right k k')).1 hk'
-    exact (hle (max k k')).2.2.2.2.2.1 t h1 t' h2 hpred ξ (le_trans (Om1.le_sup _ _) hξ1) hξ2
-  · rw [forces_posRules_iff]
-    intro F hF ts ξs hN
-    obtain ⟨k, hk⟩ := Set.mem_iUnion.1 hF
-    obtain ⟨M, hkM, hM⟩ := Nat.exists_eventually_finset
-      (Q := fun i m => ts i ∈ (x m).listed) (fun i hi => by
-        obtain ⟨n, hn⟩ := Set.mem_iUnion.1 (hN.1 i hi).1
-        exact ⟨n, fun m hm => (hd m n hm).1 hn⟩) k
-    have hN' : NewSlots y (x M) F.dim ts ξs :=
-      ⟨fun i hi => ⟨hM i hi, le_trans (Om1.le_sup _ M) (hN.1 i hi).2.1, (hN.1 i hi).2.2⟩, hN.2⟩
-    exact ((forces_posRules_iff _).1 (hle M).2.2.2.2.2.2) F ((hd M k hkM).2.2.2 hk) ts ξs hN'
-
 section SpecGlb
 
 variable {p q r : Cond}
@@ -1234,17 +1051,6 @@ theorem layer_iUnion {η : Th} {x : ℕ → Datum} {P : Cond}
     exact ⟨⟨(hl 0).1, Datum.iUnion_of_forall fun n => (hl n).2⟩, fun _ => (hl 0).1⟩
   · simp only [spec_legal_pos h0, spec_le_pos h0] at hl hle ⊢
     exact posLe_iUnion hl hle
-
-/-- At one stage of the construction: the union of a descending sequence is the greatest lower
-bound. -/
-theorem layer_iUnion_greatest {η : Th} {x : ℕ → Datum} {y : Datum} {P : Cond} {Q : ℕ → Cond}
-    (hl : ∀ n, Q n ∈ (spec η).legal (x n)) (hseq : ∀ m n, n ≤ m → Q m ∈ (spec η).le (x m) (x n))
-    (hle : ∀ n, P ∈ (spec η).le y (x n)) : P ∈ (spec η).le y (Datum.iUnion x) := by
-  by_cases h0 : η.IsZero
-  · simp only [spec_le, h0, ite_true] at hle ⊢
-    exact hle 0
-  · simp only [spec_legal_pos h0, spec_le_pos h0] at hl hseq hle ⊢
-    exact posLe_iUnion_greatest (fun n => (hl n).2.1) hseq hle
 
 /-- A descending sequence step by step is descending. -/
 theorem Rle_of_succ {α : WithTop Th} {f : ℕ → Cond} (hf : ∀ n, f n ∈ Cset spec α)
@@ -1293,15 +1099,6 @@ theorem glb_mem {α : WithTop Th} (f : ℕ → Cond) (hf : ∀ n, f n ∈ Cset s
     Cond.glb f ∈ Cset spec α ∧ ∀ n, Rle spec α (Cond.glb f) (f n) :=
   glb_step (fun η _ => glb_th η) f hf hdesc
 
-/-- ... and the greatest lower bound. -/
-theorem glb_greatest {α : WithTop Th} (f : ℕ → Cond) (hf : ∀ n, f n ∈ Cset spec α)
-    (hdesc : ∀ m n, n ≤ m → Rle spec α (f m) (f n)) (hrf : ∀ n, Rle spec α r (f n)) :
-    Rle spec α r (Cond.glb f) := by
-  intro η hη
-  rw [Cond.glb_apply]
-  exact layer_iUnion_greatest (fun n => (hf n).2.2 η hη) (fun m n h => hdesc m n h η hη)
-    (fun n => hrf n η hη)
-
 /-- The coordinatewise union of a sequence descending step by step in `C_α` lies in `C_α` and is
 a lower bound. -/
 theorem glb_cle {α : WithTop Th} {f : ℕ → Cond} (h : ∀ n, CLe spec α (f (n + 1)) (f n)) :
@@ -1309,13 +1106,6 @@ theorem glb_cle {α : WithTop Th} {f : ℕ → Cond} (h : ∀ n, CLe spec α (f 
   have hf : ∀ n, f n ∈ Cset spec α := fun n => (h n).2.1
   obtain ⟨hg, hlow⟩ := glb_mem f hf (Rle_of_succ hf fun n => Rle_of_CLe (h n))
   exact ⟨hg, fun n => CLe_of_Rle hg (hf n) (hlow n)⟩
-
-/-- ... and the greatest lower bound. -/
-theorem glb_cle_greatest {α : WithTop Th} {f : ℕ → Cond} (h : ∀ n, CLe spec α (f (n + 1)) (f n))
-    (hr : ∀ n, CLe spec α r (f n)) : CLe spec α r (Cond.glb f) := by
-  have hf : ∀ n, f n ∈ Cset spec α := fun n => (h n).2.1
-  exact CLe_of_Rle (hr 0).1 (glb_cle h).1 (glb_greatest f hf
-    (Rle_of_succ hf fun n => Rle_of_CLe (h n)) fun n => Rle_of_CLe (hr n))
 
 /-- The greatest lower bound in `C_α` of a descending sequence. -/
 def CT.glb {α : WithTop Th} (f : ℕ → CT spec α) (hf : ∀ n, f (n + 1) ≤ f n) : CT spec α :=
@@ -1329,12 +1119,6 @@ theorem CT.glb_le {α : WithTop Th} (f : ℕ → CT spec α) (hf : ∀ n, f (n +
   ct_le_iff.2 ((glb_mem _ (fun n => (f n).mem)
     (Rle_of_succ (fun n => (f n).mem) fun n => ct_le_iff.1 (hf n))).2 n)
 
-/-- The coordinatewise union is the greatest lower bound. -/
-theorem CT.le_glb {α : WithTop Th} (f : ℕ → CT spec α) (hf : ∀ n, f (n + 1) ≤ f n)
-    {a : CT spec α} (ha : ∀ n, a ≤ f n) : a ≤ CT.glb f hf :=
-  ct_le_iff.2 (glb_greatest _ (fun n => (f n).mem)
-    (Rle_of_succ (fun n => (f n).mem) fun n => ct_le_iff.1 (hf n)) fun n => ct_le_iff.1 (ha n))
-
 /-- Every `C_α` is countably closed. -/
 theorem countablyClosed_C (α : WithTop Th) : CountablyClosed (C α) :=
   fun f hf => ⟨CT.glb f hf, CT.glb_le f hf⟩
@@ -1347,87 +1131,9 @@ section Words
 
 variable {H : Th → LayerSpec} {p : Cond}
 
-/-- Weaker words of words with finite support have finite support. -/
-theorem Word.fin_of_ge {w v : Word} (hvw : w ≤ v) (hw : w.Fin) : v.Fin := by
-  refine ⟨hw.1.subset fun i hi => ?_, hw.2.subset fun r hr => ?_⟩
-  · intro hwi
-    have h := hvw.1 i
-    rw [hwi] at h
-    exact hi (List.prefix_nil.1 h)
-  · intro hw'
-    exact hr (Finset.subset_empty.1 (hw' ▸ hvw.2 r))
-
-/-- A weaker word uses fewer nodes. -/
-theorem Word.supp_subset_of_ge {w v : Word} (hvw : w ≤ v) : v.supp ⊆ w.supp := by
-  rintro n (⟨i, rfl, hi⟩ | hk)
-  · refine Or.inl ⟨i, rfl, fun hwi => hi ?_⟩
-    have h := hvw.1 i
-    rw [hwi] at h
-    exact List.prefix_nil.1 h
-  · exact Or.inr fun hw' => hk (Finset.subset_empty.1 (hw' ▸ hvw.2 n))
-
-/-- A word using a node of the restricting set has a nonempty restriction. -/
-theorem Word.restrict_ne_empty {w : Word} {J : Set Node} {n : Node} (hn : n ∈ w.supp)
-    (hJ : n ∈ J) : w.restrict J ≠ Word.empty := by
-  intro h
-  rcases hn with ⟨i, rfl, hi⟩ | hk
-  · have := congrArg (fun v : Word => v.str i) h
-    simp only [Word.restrict, Word.empty, ite_eq_left hJ] at this
-    exact hi this
-  · have := congrArg (fun v : Word => v.fin n) h
-    simp only [Word.restrict, Word.empty, ite_eq_left hJ] at this
-    exact hk this
-
 /-- `D_{<β} ⊆ D_{<β'}` for `β ≤ β'`. -/
 theorem nodesBelow_mono {β β' : WithTop Th} (h : β ≤ β') : nodesBelow H β ⊆ nodesBelow H β' :=
   fun _ ⟨η, hη, hn⟩ => ⟨η, lt_of_lt_of_le hη h, hn⟩
-
-/-- The clique statement at `ρ` only reads the finite sets written at `ρ`. -/
-theorem cliqueRO_congr_word {cv : Th → Word → Set (Cond × Word)} {ρ : Th} {w w' : Word}
-    (h : ∀ r, r.layer = ρ → w.fin r = w'.fin r) :
-    cliqueRO H cv ρ w = cliqueRO H cv ρ w' := by
-  unfold cliqueRO
-  refine iInf_congr fun r => iInf_congr fun hr => ?_
-  rw [h r hr]
-
-/-- Writing fewer indices weakens the clique statement. -/
-theorem cliqueRO_anti {cv : Th → Word → Set (Cond × Word)} {ρ : Th} {w v : Word}
-    (h : ∀ r, r.layer = ρ → v.fin r ⊆ w.fin r) :
-    cliqueRO H cv ρ w ≤ cliqueRO H cv ρ v := by
-  unfold cliqueRO
-  refine iInf_mono fun r => iInf_mono fun hr => inf_le_inf ?_ ?_
-  · exact le_iInf₂ fun ξ hξ => iInf₂_le_of_le ξ (h r hr hξ) le_rfl
-  · exact le_iInf₂ fun ξ hξ => le_iInf₂ fun ξ' hξ' =>
-      iInf₂_le_of_le ξ (h r hr hξ) (iInf₂_le_of_le ξ' (h r hr hξ') le_rfl)
-
-/-- The clique statement at `ρ` only reads the finite sets written at `ρ`. -/
-theorem cliqueVal_congr_word {ρ : Th} {w w' : Word}
-    (h : ∀ r, r.layer = ρ → w.fin r = w'.fin r) : cliqueVal H ρ w = cliqueVal H ρ w' := by
-  rw [cliqueVal_eq, cliqueVal_eq, cliqueRO_congr_word h]
-
-/-- Writing fewer indices weakens the clique statement. -/
-theorem cliqueVal_anti {ρ : Th} {w v : Word} (h : ∀ r, r.layer = ρ → v.fin r ⊆ w.fin r) :
-    cliqueVal H ρ w ⊆ cliqueVal H ρ v := by
-  rw [cliqueVal_eq, cliqueVal_eq]
-  split_ifs
-  · exact subset_rfl
-  · exact Set.image_mono (cliqueRO_anti h)
-
-/-- Word legality is inherited by a weaker word whose earlier part is unchanged at every positive
-stage where it writes something. -/
-theorem inS_of_ge {β : WithTop Th} {w v : Word} (hvw : w ≤ v)
-    (hbelow : ∀ ρ : Th, ¬ ρ.IsZero → (ρ : WithTop Th) < β → v.atLayer ρ ≠ Word.empty →
-      v.below ρ = w.below ρ)
-    (hp : p ∈ inS H β w) : p ∈ inS H β v := by
-  obtain ⟨hfin, hsupp, hRn, hR⟩ := hp
-  refine ⟨Word.fin_of_ge hvw hfin, (Word.supp_subset_of_ge hvw).trans hsupp,
-    fun r hrn => hRn r fun hw => hrn (Finset.subset_empty.1 (hw ▸ hvw.2 r)),
-    fun ρ hρ0 hρ hv => ?_⟩
-  obtain ⟨n, hn, hnJ⟩ := Word.exists_mem_supp_of_restrict_ne hv
-  have hw : w.atLayer ρ ≠ Word.empty :=
-    Word.restrict_ne_empty (Word.supp_subset_of_ge hvw hn) hnJ
-  rw [hbelow ρ hρ0 hρ hv]
-  exact cliqueVal_anti (fun r _ => hvw.2 r) (hR ρ hρ0 hρ hw)
 
 /-- `β ≤ β'`: legality in `S_β` is legality in `S_β'`. -/
 theorem inS_mono_level {β β' : WithTop Th} (hββ' : β ≤ β') {w : Word}
@@ -1448,43 +1154,6 @@ theorem inS_of_mono_level {β β' : WithTop Th} (hββ' : β ≤ β') {w : Word}
     (hsupp : w.supp ⊆ nodesBelow H β) (hp : p ∈ inS H β' w) : p ∈ inS H β w := by
   obtain ⟨hfin, -, hRn, hR⟩ := hp
   exact ⟨hfin, hsupp, hRn, fun ρ hρ0 hρ hw => hR ρ hρ0 (lt_of_lt_of_le hρ hββ') hw⟩
-
-/-- The restriction of a legal word to the stages below `ζ` is legal in `S_ζ`. -/
-theorem inS_below {β : WithTop Th} {ζ : Th} (hζ : (ζ : WithTop Th) ≤ β) {w : Word}
-    (hp : p ∈ inS spec β w) : p ∈ inS spec ζ (w.below ζ) := by
-  obtain ⟨hfin, hsupp, hRn, hR⟩ := hp
-  refine ⟨Word.fin_restrict hfin _, fun n hn => ?_, fun r hrk => ?_, fun ρ hρ0 hρ hw => ?_⟩
-  · obtain ⟨hnw, hnJ⟩ := Word.supp_restrict_subset w _ hn
-    have hnJ' : n.layer < ζ := hnJ
-    exact mem_nodesBelow_spec.2 ⟨Th.coe_lt_coe.2 hnJ', (mem_nodesBelow_spec.1 (hsupp hnw)).2⟩
-  · refine hRn r fun h => hrk ?_
-    simp only [Word.below, Word.restrict]
-    split_ifs
-    · exact h
-    · rfl
-  · have hρζ : ρ < ζ := Th.coe_lt_coe.1 hρ
-    have hJ : {n : Node | n.layer < ζ} ∩ {n : Node | n.layer = ρ} = {n : Node | n.layer = ρ} := by
-      ext n
-      simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, and_iff_right_iff_imp]
-      intro h
-      rw [h]
-      exact hρζ
-    have hJ' : {n : Node | n.layer < ζ} ∩ {n : Node | n.layer < ρ} = {n : Node | n.layer < ρ} := by
-      ext n
-      simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, and_iff_right_iff_imp]
-      exact fun h => lt_trans h hρζ
-    have hat : (w.below ζ).atLayer ρ = w.atLayer ρ := by
-      unfold Word.atLayer Word.below
-      rw [Word.restrict_restrict, hJ]
-    have hbl : (w.below ζ).below ρ = w.below ρ := by
-      unfold Word.below
-      rw [Word.restrict_restrict, hJ']
-    rw [hat] at hw
-    rw [hbl, cliqueVal_congr_word (w' := w) fun r hr => ?_]
-    · exact hR ρ hρ0 (lt_of_lt_of_le hρ hζ) hw
-    · simp only [Word.below, Word.restrict]
-      exact ite_eq_left (show r ∈ {n : Node | n.layer < ζ} from
-        (show r.layer < ζ by rw [hr]; exact hρζ))
 
 end Words
 

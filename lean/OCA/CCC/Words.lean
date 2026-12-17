@@ -49,11 +49,6 @@ theorem Cle.le {α : WithTop Th} {p q : C α} (h : Cle α p.val q.val) : p ≤ q
 
 theorem cle_refl {α : WithTop Th} {p : Cond} (hp : p ∈ Cs α) : Cle α p p := ⟨hp, hp, le_rfl⟩
 
-theorem cle_trans {α : WithTop Th} {p q r : Cond} (h1 : Cle α p q) (h2 : Cle α q r) : Cle α p r := by
-  obtain ⟨hp, hq, h⟩ := h1
-  obtain ⟨hq', hr, h'⟩ := h2
-  exact ⟨hp, hr, le_trans h h'⟩
-
 theorem cle_mem_left {α : WithTop Th} {p q : Cond} (h : Cle α p q) : p ∈ Cs α := h.1
 
 theorem cle_mem_right {α : WithTop Th} {p q : Cond} (h : Cle α p q) : q ∈ Cs α := h.2.1
@@ -89,8 +84,6 @@ theorem Dlt_mono {β β' : WithTop Th} (h : β ≤ β') : Dlt β ⊆ Dlt β' := 
   ⟨η, lt_of_lt_of_le hη h, hn⟩
 
 @[simp] theorem layer_cohen (i : Dl) : (Node.cohen i).layer = Th.zero := rfl
-
-@[simp] theorem layer_node (γ : Th) (j : Dl) (i : Om1) : (Node.node γ j i).layer = γ := rfl
 
 /-- A node of a positive stage is not a Cohen node. -/
 theorem isNode_of_mem {ξ : Th} (hξ : ¬ ξ.IsZero) {n : Node} (hn : n ∈ (spec ξ).nodes) : n.IsNode := by
@@ -137,9 +130,6 @@ theorem atLayer_fin (w : Word) (β : Th) (r : Node) :
 theorem atLayer_str (w : Word) (β : Th) (i : Dl) :
     (w.atLayer β).str i = if Th.zero = β then w.str i else [] := by
   by_cases h : Th.zero = β <;> simp [Word.atLayer, restrict_str, layer_cohen, h]
-
-theorem le_iff {w v : Word} :
-    w ≤ v ↔ (∀ i, v.str i <+: w.str i) ∧ ∀ r, v.fin r ⊆ w.fin r := Iff.rfl
 
 theorem le_restrict (w : Word) (J : Set Node) : w ≤ w.restrict J := by
   refine ⟨fun i => ?_, fun r => ?_⟩
@@ -219,15 +209,6 @@ theorem mem_supp_restrict {w : Word} {J : Set Node} {n : Node} (h : n ∈ (w.res
     split_ifs at hk' with h1
     · exact ⟨Or.inr hk', h1⟩
     · exact (hk' rfl).elim
-
-theorem supp_restrict_subset (w : Word) (J : Set Node) : (w.restrict J).supp ⊆ w.supp :=
-  fun _ hn => (mem_supp_restrict hn).1
-
-theorem mem_supp_of_fin {w : Word} {r : Node} (h : w.fin r ≠ ∅) : r ∈ w.supp := Or.inr h
-
-theorem empty_str (i : Dl) : Word.empty.str i = [] := rfl
-
-theorem empty_fin (r : Node) : Word.empty.fin r = ∅ := rfl
 
 theorem empty_Fin : Word.empty.Fin :=
   ⟨Set.finite_empty.subset fun _ (hi : Word.empty.str _ ≠ []) => hi rfl,
@@ -370,8 +351,6 @@ theorem Sok_iff {α β : WithTop Th} (hβ : β ≤ α) {p : Cond} (hp : p ∈ Cs
         exact ih ρ' hρ'' hR' (lt_trans hρ' hρβ) (by rwa [W.atLayer_below w hρ''] at hne')
       exact (mem_cliqueVal hR).2 ⟨hmem, h3 ρ hR hρβ hne hmem⟩
 
-theorem ne_zero_of_not_isZero {ρ : Th} (h : ¬ ρ.IsZero) : ρ ≠ Th.zero := h
-
 /-- Domination: `w` is legal if at each positive stage it uses, its finite sets there are those of
 a legal word `v` whose part below the stage is weaker. -/
 theorem legal_of_dom {α β : WithTop Th} (hβ : β ≤ α) {p : Cond} (hp : p ∈ Cs α) {w : Word}
@@ -425,19 +404,6 @@ theorem Sok_below {β : WithTop Th} {p : Cond} {w : Word} (hw : p ∈ Sok β w) 
     cliqueVal_congr' (w' := w) (fun r hr => by rw [W.below_fin, ite_eq_left (hr ▸ hρ')])]
   exact h3 ρ hR (lt_of_lt_of_le hρ hη) (by rwa [W.atLayer_below w hρ'] at hne)
 
-/-- A legal word supported below `β` stays legal for larger `β'`. -/
-theorem Sok_up {β β' : WithTop Th} (hββ' : β ≤ β') {p : Cond} {w : Word} (hw : p ∈ Sok β w) :
-    p ∈ Sok β' w := by
-  obtain ⟨h1, h2, h0, h3⟩ := hw
-  refine ⟨h1, h2.trans (Dlt_mono hββ'), h0, fun ρ hR hρ hne => ?_⟩
-  by_cases hρβ : (ρ : WithTop Th) < β
-  · exact h3 ρ hR hρβ hne
-  · exfalso
-    obtain ⟨r, hr, hrn⟩ := (W.atLayer_ne_empty hR).1 hne
-    have := (mem_Dlt_iff.1 (h2 (Or.inr hrn))).1
-    rw [hr] at this
-    exact hρβ this
-
 theorem Sok.Fin {β : WithTop Th} {p : Cond} {w : Word} (h : p ∈ Sok β w) : w.Fin := h.1
 
 theorem Sok.supp {β : WithTop Th} {p : Cond} {w : Word} (h : p ∈ Sok β w) : w.supp ⊆ Dlt β :=
@@ -446,8 +412,6 @@ theorem Sok.supp {β : WithTop Th} {p : Cond} {w : Word} (h : p ∈ Sok β w) : 
 theorem Sok.onNode {β : WithTop Th} {p : Cond} {w : Word} (h : p ∈ Sok β w) : OnNode w := h.2.2.1
 
 /-! ## Stagewise consequences of the order of `C_α` -/
-
-theorem Cs.small {α : WithTop Th} {p : Cond} (hp : p ∈ Cs α) : p.Small := hp.1
 
 /-- A nonblank place is below the height at a listed node. -/
 theorem seq_listed {α : WithTop Th} {p : Cond} (hp : p ∈ Cs α) {γ : Th} {t : Node} {ξ : Om1}
@@ -512,13 +476,6 @@ theorem seq_words_below {α : WithTop Th} {γ : Th} (hγ : ¬ γ.IsZero) {p : Co
   intro n hn
   exact pred_subset_Dlt hγ ht (hseq t ξ y hy (Set.mem_biUnion hw hn))
 
-/-- A listed node of the positive stage `γ` is a node of `D(γ)`. -/
-theorem listed_mem {α : WithTop Th} {γ : Th} (hγ : ¬ γ.IsZero) {p : Cond} (hp : p ∈ Cs α)
-    (hγα : (γ : WithTop Th) < α) {t : Node} (ht : t ∈ (p γ).listed) : t ∈ D γ := by
-  have hleg := hp.2.2 γ hγα
-  rw [I.spec_legal_pos hγ] at hleg
-  exact hleg.2.2.1 ht
-
 /-! ## The two-step preorders -/
 
 section TwoStep
@@ -531,9 +488,6 @@ theorem Pt.le_iff {x y : Pt α β} : x ≤ y ↔ Cle α x.val.1 y.val.1 ∧ x.va
 /-- A pair. -/
 def Pt.mk' (p : Cond) (s : Word) (hp : p ∈ Cs α) (hs : p ∈ Sok β s) : Pt α β :=
   ⟨(p, s), hp, hs⟩
-
-@[simp] theorem Pt.mk'_val (p : Cond) (s : Word) (hp : p ∈ Cs α) (hs : p ∈ Sok β s) :
-    (Pt.mk' p s hp hs : Pt α β).val = (p, s) := rfl
 
 theorem Pt.eq_of_val {x y : Pt α β} (h : x.val = y.val) : x = y := by
   cases x
@@ -549,15 +503,11 @@ theorem forces_congr_val {x y : Pt α β} (h : x.val = y.val) {φ : RO (Pt α β
 /-- `p ↦ (p, ∅)`. -/
 def embC (α β : WithTop Th) (p : C α) : Pt α β := Pt.mk' p.val Word.empty p.mem (Sok_empty _ _)
 
-theorem embC_mono {p q : C α} (h : p ≤ q) : embC α β p ≤ embC α β q := ⟨h, le_rfl⟩
-
 theorem le_embC {x : Pt α β} {p : C α} : x ≤ embC α β p ↔ Cle α x.val.1 p.val :=
   ⟨fun h => (Pt.le_iff.1 h).1, fun h => Pt.le_iff.2 ⟨h, W.le_empty _⟩⟩
 
 /-- The `C`-part of a pair. -/
 def fstC (x : Pt α β) : C α := ⟨x.val.1, x.mem.1⟩
-
-theorem le_embC_fstC (x : Pt α β) : x ≤ embC α β (fstC x) := le_embC.2 (cle_refl x.mem.1)
 
 theorem fstC_mono {x y : Pt α β} (h : x ≤ y) : fstC x ≤ fstC y := h.1
 
@@ -809,11 +759,6 @@ theorem preBits_resC_slotBits {α' : Th} (hα : (α' : WithTop Th) ≤ α)
   rw [Cond.restrict_lt' x.val.1 hγα]
   rfl
 
-theorem pre_cutW_filledAtom {η : Th} (hη : (η : WithTop Th) ≤ β) {γ : Th} (t : Node) (ξ : Om1) :
-    pre (cutW (α := α) hη) (filledAtom γ t ξ : Set (Pt α η)) = (filledAtom γ t ξ : Set (Pt α β)) := by
-  rw [pre_eq_preimage (Layers.filledAtom_down (γ := γ) t ξ)]
-  rfl
-
 theorem preBits_cutW_slotBits {η : Th} (hη : (η : WithTop Th) ≤ β) {γ : Th} (hγ : ¬ γ.IsZero)
     (hγα : (γ : WithTop Th) < α) (hγη : γ ≤ η) (t : Node) (ξ : Om1) :
     preBits (cutW (α := α) hη) (slotBits γ t ξ : Bits (Pt α η)) =
@@ -831,17 +776,6 @@ theorem preBits_cutW_slotBits {η : Th} (hη : (η : WithTop Th) ≤ β) {γ : T
     show x.val.2.below η ≤ w
     rw [← W.below_eq_self (le_refl _) (hsupp.trans (Dlt_mono (Th.coe_le_coe'.2 hγη)))]
     exact W.below_mono hxw η
-
-theorem pre_word {α' β' : WithTop Th} {π : Pt α β → Pt α' β'} (hπ : ∀ x, (π x).val.2 = x.val.2)
-    (w : Word) : pre π (wordAtom w : Set (Pt α' β')) = (wordAtom w : Set (Pt α β)) := by
-  ext x
-  constructor
-  · rintro ⟨a, ha, hxa⟩
-    show x.val.2 ≤ w
-    rw [← hπ x]
-    exact (Pt.le_iff.1 hxa).2.trans ha
-  · intro hx
-    exact ⟨π x, by show (π x).val.2 ≤ w; rw [hπ x]; exact hx, le_rfl⟩
 
 end Atoms
 

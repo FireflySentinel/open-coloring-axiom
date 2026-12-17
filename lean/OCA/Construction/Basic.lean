@@ -65,9 +65,6 @@ def Th.IsZero (ξ : Th) : Prop := ξ = Th.zero
 /-- An index set of cardinality `δ = 2^θ` (Cohen coordinates, codes of predecessor sets). -/
 def Dl : Type := Set Th
 
-/-- An index set of cardinality `μ`. -/
-abbrev Mu : Type := Set ℕ
-
 /-- Indices, heights and copy numbers: the countable ordinals. -/
 def Om1 : Type := (Cardinal.aleph 1).ord.ToType
 
@@ -121,10 +118,6 @@ noncomputable def layer : Node → Th
   | cohen _ => Th.zero
   | node γ _ _ => γ
 
-def IsCohen : Node → Prop
-  | cohen _ => True
-  | _ => False
-
 def IsNode : Node → Prop
   | node _ _ _ => True
   | _ => False
@@ -166,9 +159,6 @@ open Classical in
 /-- Restriction to a set of nodes. -/
 noncomputable def restrict (w : Word) (J : Set Node) : Word :=
   ⟨fun i => if Node.cohen i ∈ J then w.str i else [], fun r => if r ∈ J then w.fin r else ∅⟩
-
-/-- All strings are prefix-comparable. -/
-def Comparable (w v : Word) : Prop := ∀ i, w.str i <+: v.str i ∨ v.str i <+: w.str i
 
 open Classical in
 /-- The merge of two words (the greatest lower bound when they are comparable). -/
@@ -360,10 +350,6 @@ theorem μc_ne_zero : μc ≠ 0 := (aleph0_pos.trans_le aleph0_le_μc).ne'
 theorem δ_power_μ : #Dl ^ μc = #Dl := by
   rw [mk_Dl, ← power_mul, mul_eq_left aleph0_le_θc (Order.le_succ μc) μc_ne_zero]
 
-theorem δ_power_aleph0 : #Dl ^ ℵ₀ = #Dl :=
-  le_antisymm ((power_le_power_left (aleph0_pos.trans_le aleph0_le_δ).ne' aleph0_le_μc).trans
-    δ_power_μ.le) (self_le_power _ one_le_aleph0)
-
 theorem aleph_one_le_μc : ℵ₁ ≤ μc := by
   show ℵ₁ ≤ #(Set ℕ)
   rw [mk_set_nat]
@@ -447,100 +433,6 @@ theorem mk_codes_le {I : Set Node} (hI : #I ≤ κ) :
   exact ⟨hy.2.1 _ hw, (Set.subset_biUnion_of_mem (u := fun w : Word => w.supp) hw).trans hy.2.2⟩
 
 end Codes
-
-/-! ### Small data -/
-
-/-- Small color codes of depth at most `n`. -/
-def ccLevel : ℕ → Set CCode
-  | 0 => {F | ∃ d T, F = .tree d T ∧
-      T ∈ {T : Set (Stem × Word) | T.Countable ∧
-        T ⊆ (Set.univ : Set Stem) ×ˢ {w : Word | w.Fin ∧ w.supp ⊆ Set.univ}}}
-  | n + 1 => ccLevel n ∪
-      Set.range (fun x : ccLevel n × Finset ℕ × Stem × Stem =>
-        ColorCode.dop x.1.1 x.2.1 x.2.2.1 x.2.2.2) ∪
-      Set.range (fun x : ccLevel n × Finset ℕ ×
-          (ℕ → {y : PCode | y.Ctbl ∧ (∀ w ∈ y.words, w.Fin) ∧ y.nodes ⊆ Set.univ}) =>
-        ColorCode.sec x.1.1 x.2.1 fun i => (x.2.2 i).1)
-
-theorem mem_ccLevel (F : CCode) (hc : F.Ctbl) (hw : ∀ w ∈ F.words, w.Fin) :
-    ∃ n, F ∈ ccLevel n := by
-  induction F with
-  | tree d T =>
-    exact ⟨0, d, T, rfl, hc, fun x hx => ⟨trivial, hw x.2 ⟨x.1, hx⟩, Set.subset_univ _⟩⟩
-  | dop F e σ τ ih =>
-    obtain ⟨n, hn⟩ := ih hc hw
-    exact ⟨n + 1, Or.inl (Or.inr ⟨(⟨F, hn⟩, e, σ, τ), rfl⟩)⟩
-  | sec F e y ih =>
-    obtain ⟨n, hn⟩ := ih hc.1 fun w h => hw w (Or.inl h)
-    refine ⟨n + 1, Or.inr ⟨(⟨F, hn⟩, e, fun i => ⟨y i, hc.2 i, fun w h => hw w
-      (Or.inr (Set.mem_iUnion.2 ⟨i, h⟩)), Set.subset_univ _⟩), rfl⟩⟩
-
-theorem mk_Stem_le : #Stem ≤ #Dl :=
-  mk_arrow_nat_le δ_power_aleph0 ((mk_list_le_max _).trans
-    (max_le aleph0_le_δ ((lt_aleph0_of_finite (Fin 3)).le.trans aleph0_le_δ)))
-
-theorem mk_ccLevel_le (n : ℕ) : #(ccLevel n) ≤ #Dl := by
-  have hκ := aleph0_le_δ
-  have hPC := mk_codes_le aleph_one_le_δ δ_power_aleph0 (I := Set.univ) (mk_univ_le mk_Node_le)
-  induction n with
-  | zero =>
-    have hT := mk_ctblSub_le ((Set.univ : Set Stem) ×ˢ {w : Word | w.Fin ∧ w.supp ⊆ Set.univ}) hκ
-      δ_power_aleph0 (mk_prodSet_le hκ (mk_univ_le mk_Stem_le)
-        (mk_finWords_le aleph_one_le_δ δ_power_aleph0 (mk_univ_le mk_Node_le)))
-    refine (mk_le_mk_of_subset (t := Set.range fun x : Finset ℕ × {T : Set (Stem × Word) |
-      T.Countable ∧ T ⊆ (Set.univ : Set Stem) ×ˢ {w : Word | w.Fin ∧ w.supp ⊆ Set.univ}} =>
-        ColorCode.tree x.1 x.2.1) ?_).trans (mk_range_le.trans (mk_prod_le hκ
-          (mk_le_aleph0.trans hκ) hT))
-    rintro F ⟨d, T, rfl, hT⟩
-    exact ⟨(d, ⟨T, hT⟩), rfl⟩
-  | succ n ih =>
-    refine (mk_union_le _ _).trans (add_le_of_le hκ ((mk_union_le _ _).trans
-      (add_le_of_le hκ ih (mk_range_le.trans ?_))) (mk_range_le.trans ?_))
-    · exact mk_prod_le hκ ih (mk_prod_le hκ (mk_le_aleph0.trans hκ)
-        (mk_prod_le hκ mk_Stem_le mk_Stem_le))
-    · exact mk_prod_le hκ ih (mk_prod_le hκ (mk_le_aleph0.trans hκ)
-        (mk_arrow_nat_le δ_power_aleph0 hPC))
-
-theorem mk_smallCC_le : #{F : CCode | F.Ctbl ∧ ∀ w ∈ F.words, w.Fin} ≤ #Dl := by
-  refine (mk_le_mk_of_subset (t := ⋃ n, ccLevel n)
-    fun F (hF : F ∈ {F : CCode | F.Ctbl ∧ ∀ w ∈ F.words, w.Fin}) =>
-      Set.mem_iUnion.2 (mem_ccLevel F hF.1 hF.2)).trans ?_
-  refine (mk_iUnion_le _).trans (mul_le_of_le aleph0_le_δ (mk_le_aleph0.trans aleph0_le_δ) ?_)
-  exact ciSup_le' mk_ccLevel_le
-
-theorem mk_smallDatum_le : #{x : Datum | x.Small} ≤ #Dl := by
-  have hκ := aleph0_le_δ
-  have hP := mk_ctblSub_le (Set.univ : Set Node) hκ δ_power_aleph0 (mk_univ_le mk_Node_le)
-  have hS := mk_ctblSub_le {F : CCode | F.Ctbl ∧ ∀ w ∈ F.words, w.Fin} hκ δ_power_aleph0
-    mk_smallCC_le
-  have hF := mk_finSupp_le (κ := #Dl) (none : Option PCode) (Set.univ : Set (Node × Om1))
-    (Option.some '' {y : PCode | y.Ctbl ∧ (∀ w ∈ y.words, w.Fin) ∧ y.nodes ⊆ Set.univ}) hκ
-    δ_power_aleph0 (mk_univ_le (mk_prod_le hκ mk_Node_le (mk_Om1_le aleph_one_le_δ)))
-    (mk_image_le.trans (mk_codes_le aleph_one_le_δ δ_power_aleph0 (mk_univ_le mk_Node_le)))
-  refine (mk_le_mk_of_subset (t := Set.range fun x : {P : Set Node | P.Countable ∧ P ⊆ Set.univ} ×
-      Om1 × {f : Node × Om1 → Option PCode | {a | f a ≠ none}.Countable ∧ ∀ a, f a ≠ none →
-        a ∈ (Set.univ : Set (Node × Om1)) ∧
-        f a ∈ Option.some '' {y : PCode | y.Ctbl ∧ (∀ w ∈ y.words, w.Fin) ∧ y.nodes ⊆ Set.univ}} ×
-      {S : Set CCode | S.Countable ∧ S ⊆ {F : CCode | F.Ctbl ∧ ∀ w ∈ F.words, w.Fin}} =>
-      (⟨x.1.1, x.2.1, Function.curry x.2.2.1.1, x.2.2.2.1⟩ : Datum)) ?_).trans
-    (mk_range_le.trans (mk_prod_le hκ hP (mk_prod_le hκ (mk_Om1_le aleph_one_le_δ)
-      (mk_prod_le hκ hF hS))))
-  intro x hx
-  refine ⟨(⟨x.listed, hx.1, Set.subset_univ _⟩, x.height,
-    ⟨Function.uncurry x.seq, ?_, fun a ha => ⟨trivial, ?_⟩⟩, ⟨x.colors, hx.2.1, hx.2.2.2.2⟩), rfl⟩
-  · refine (hx.1.prod (Om1.countable_Iio x.height)).mono fun a ha => ?_
-    exact hx.2.2.1 a.1 a.2 ha
-  · obtain ⟨y, hy⟩ := Option.ne_none_iff_exists.1 ha
-    have hy' : x.seq a.1 a.2 = some y := hy.symm
-    refine ⟨y, ⟨(hx.2.2.2.1 a.1 a.2 y hy').1, (hx.2.2.2.1 a.1 a.2 y hy').2, Set.subset_univ _⟩, ?_⟩
-    exact hy
-
-theorem mk_smallCond_le : #{p : Cond | p.Small} ≤ #Dl := by
-  have hκ := aleph0_le_δ
-  refine (mk_le_mk_of_subset (t := {f : Th → Datum | {a | f a ≠ Datum.empty}.Countable ∧
-    ∀ a, f a ≠ Datum.empty → a ∈ (Set.univ : Set Th) ∧ f a ∈ {x : Datum | x.Small}})
-    fun p (hp : p ∈ {p : Cond | p.Small}) => ⟨hp.1, fun a _ => ⟨trivial, hp.2 a⟩⟩).trans ?_
-  exact mk_finSupp_le _ _ _ hκ δ_power_aleph0 (mk_univ_le (mk_Th ▸ θc_lt_δ.le)) mk_smallDatum_le
 
 /-! ## Predecessor sets -/
 

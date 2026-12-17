@@ -112,9 +112,6 @@ variable {H} {cv : Th → Word → Set (Cond × Word)} {α β : WithTop Th}
 /-- `[w ∈ Ġ]`: the pairs whose word extends `w`. -/
 def wordAtom (w : Word) : Set (PT H cv α β) := {x | x.val.2 ≤ w}
 
-/-- `[p ∈ Ḣ]`. -/
-def condAtom (p : Cond) : Set (PT H cv α β) := {x | CLe H α x.val.1 p}
-
 /-- The bits of a point code read in the `S` generic. -/
 def codeBits (y : PCode) : Bits (PT H cv α β) := y.bits wordAtom
 
@@ -225,14 +222,6 @@ end Derived
 noncomputable def spec : Th → LayerSpec :=
   (wellFounded_lt (α := Th)).fix fun ξ IH =>
     buildLayer (fun η => if h : η < ξ then IH η h else default) ξ
-
-/-! ## The forcing notions -/
-
-/-- `C_α`. -/
-abbrev Cα (α : WithTop Th) : Type := CT spec α
-
-/-- `C_θ * S_θ`: the final forcing `ℙ`. -/
-abbrev Pfinal : Type := PTm spec ⊤ ⊤
 
 end
 

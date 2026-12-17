@@ -90,9 +90,6 @@ theorem pull_sup (h : IsProj π) (φ ψ : RO Q) : pull h (φ ⊔ ψ) = pull h φ
 theorem pull_himp (h : IsProj π) (φ ψ : RO Q) : pull h (φ ⇨ ψ) = (pull h φ ⇨ pull h ψ) := by
   rw [himp_eq, himp_eq, pull_sup, pull_compl]
 
-theorem pull_mono (h : IsProj π) {φ ψ : RO Q} (hφψ : φ ≤ ψ) : pull h φ ≤ pull h ψ :=
-  fun _ hz => hφψ hz
-
 /-- The atoms of a pulled-back formula: preimages of the downward closures. -/
 def pre (π : P → Q) (A : Set Q) : Set P := {z | ∃ a ∈ A, π z ≤ a}
 
@@ -183,12 +180,6 @@ theorem preF_or (φ ψ : BForm Q) : preF π (BF.or φ ψ) = BF.or (preF π φ) (
   funext n
   split_ifs <;> rfl
 
-theorem preF_imp (φ ψ : BForm Q) : preF π (BF.imp φ ψ) = BF.imp (preF π φ) (preF π ψ) := by
-  simp only [BF.imp, preF_or, preF_not]
-
-theorem preF_iff (φ ψ : BForm Q) : preF π (BF.iff φ ψ) = BF.iff (preF π φ) (preF π ψ) := by
-  simp only [BF.iff, preF_and, preF_imp]
-
 theorem preF_ofProp (h : Prop) : preF π (BF.ofProp h : BForm Q) = BF.ofProp h := by
   unfold BF.ofProp
   split_ifs
@@ -219,9 +210,6 @@ theorem preF_bitF (x : Bits Q) (n : ℕ) (v : Fin 3) :
     preF π (bitF x n v) = bitF (preBits π x) n v := by
   unfold bitF
   split_ifs <;> simp only [preF_and, preF_not, preF_meets, preBits]
-
-theorem preF_eqF (x x' : Bits Q) : preF π (eqF x x') = eqF (preBits π x) (preBits π x') := by
-  simp only [eqF, preF_iInf, preF_bigOr, preF_and, preF_bitF]
 
 theorem preF_adjF (x x' : Bits Q) :
     preF π (adjF x x') = adjF (preBits π x) (preBits π x') := by

@@ -38,25 +38,13 @@ namespace BF
 
 variable {P : Type}
 
-theorem top_eq : (BF.top : BForm P) = BForm.top := rfl
-
-theorem bot_eq : (BF.bot : BForm P) = BForm.bot := rfl
-
 theorem and_eq (φ ψ : BForm P) : BF.and φ ψ = φ.and ψ := rfl
 
 theorem or_eq (φ ψ : BForm P) : BF.or φ ψ = φ.or ψ := rfl
 
-theorem imp_eq (φ ψ : BForm P) : BF.imp φ ψ = φ.imp ψ := rfl
-
 theorem holds_top {G : Set P} : (BF.top : BForm P).Holds G := BForm.holds_top.2 trivial
 
 theorem not_holds_bot {G : Set P} : ¬ (BF.bot : BForm P).Holds G := BForm.holds_bot.1
-
-@[simp] theorem holds_top_iff {G : Set P} : (BF.top : BForm P).Holds G ↔ True :=
-  BForm.holds_top
-
-@[simp] theorem holds_bot_iff {G : Set P} : (BF.bot : BForm P).Holds G ↔ False :=
-  BForm.holds_bot
 
 @[simp] theorem holds_and {G : Set P} (φ ψ : BForm P) :
     (BF.and φ ψ).Holds G ↔ φ.Holds G ∧ ψ.Holds G := BForm.holds_and φ ψ
@@ -66,11 +54,6 @@ theorem not_holds_bot {G : Set P} : ¬ (BF.bot : BForm P).Holds G := BForm.holds
 
 @[simp] theorem holds_imp {G : Set P} (φ ψ : BForm P) :
     (BF.imp φ ψ).Holds G ↔ (φ.Holds G → ψ.Holds G) := BForm.holds_imp φ ψ
-
-@[simp] theorem holds_iff {G : Set P} (φ ψ : BForm P) :
-    (BF.iff φ ψ).Holds G ↔ (φ.Holds G ↔ ψ.Holds G) := by
-  rw [BF.iff, holds_and, holds_imp, holds_imp]
-  exact ⟨fun h => ⟨h.1, h.2⟩, fun h => ⟨h.1, h.2⟩⟩
 
 @[simp] theorem holds_ofProp (h : Prop) {G : Set P} : (BF.ofProp h : BForm P).Holds G ↔ h := by
   unfold BF.ofProp
@@ -156,21 +139,8 @@ end BF
 /-- A stem as a finite stem on the coordinates `d`. -/
 def FStem.ofStem (d : Finset ℕ) (σ : Stem) : FStem d := fun i => σ i
 
-theorem FStem.toStem_of_mem {d : Finset ℕ} (σ : FStem d) {i : ℕ} (hi : i ∈ d) :
-    σ.toStem i = σ ⟨i, hi⟩ := dite_eq_left hi
-
-theorem FStem.toStem_of_notMem {d : Finset ℕ} (σ : FStem d) {i : ℕ} (hi : i ∉ d) :
-    σ.toStem i = [] := dite_eq_right hi
-
 theorem FStem.toStem_ofStem_of_mem {d : Finset ℕ} (σ : Stem) {i : ℕ} (hi : i ∈ d) :
     (FStem.ofStem d σ).toStem i = σ i := dite_eq_left hi
-
-theorem FStem.toStem_ofStem_restr (d : Finset ℕ) (m : ℕ) (z : Zω) :
-    (FStem.ofStem d (restr d m z)).toStem = restr d m z := by
-  funext i
-  by_cases hi : i ∈ d
-  · exact FStem.toStem_ofStem_of_mem _ hi
-  · rw [FStem.toStem_of_notMem _ hi, restr_of_notMem hi]
 
 theorem LevelStem.toStem_of_mem {d : Finset ℕ} {m : ℕ} (ρ : LevelStem d m) {i : ℕ} (hi : i ∈ d) :
     ρ.toStem i = List.ofFn (ρ ⟨i, hi⟩) := dite_eq_left hi
@@ -339,17 +309,6 @@ theorem mem_iff_forall_boxSet_restr {d : Finset ℕ} {A : Set Zω} (hcl : IsClos
     (hcyl : IsCyl d A) {z : Zω} : z ∈ A ↔ ∀ m, (A ∩ boxSet d (restr d m z)).Nonempty :=
   ⟨fun hz _ => ⟨z, hz, mem_boxSet_restr_self _ _ _⟩, mem_of_forall_boxSet_restr hcl hcyl⟩
 
-/-- Two closed `d`-cylindrical sets meeting the same finite boxes are equal. -/
-theorem eq_of_forall_boxSet {d : Finset ℕ} {A B : Set Zω} (hA : IsClosed A ∧ IsCyl d A)
-    (hB : IsClosed B ∧ IsCyl d B)
-    (h : ∀ σ : FStem d, (A ∩ boxSet d σ.toStem).Nonempty ↔ (B ∩ boxSet d σ.toStem).Nonempty) :
-    A = B := by
-  ext z
-  rw [mem_iff_forall_boxSet_restr hA.1 hA.2, mem_iff_forall_boxSet_restr hB.1 hB.2]
-  refine forall_congr' fun m => ?_
-  have := h (FStem.ofStem d (restr d m z))
-  rwa [FStem.toStem_ofStem_restr] at this
-
 /-! ## Colors, cleaning, (1) and sections -/
 
 theorem isCyl_inter {d : Finset ℕ} {A B : Set Zω} (hA : IsCyl d A) (hB : IsCyl d B) :
@@ -380,12 +339,6 @@ theorem clean_of_indepOn {d : Finset ℕ} {S : Set Zω} (h : IndepOn d S) :
 
 theorem clean_of_not_indepOn {d : Finset ℕ} {S : Set Zω} (h : ¬ IndepOn d S) :
     ColorCode.clean d S = ∅ := ite_eq_right h
-
-theorem clean_subset (d : Finset ℕ) (S : Set Zω) : ColorCode.clean d S ⊆ S := by
-  by_cases h : IndepOn d S
-  · rw [clean_of_indepOn h]
-  · rw [clean_of_not_indepOn h]
-    exact Set.empty_subset _
 
 theorem indepOn_empty (d : Finset ℕ) : IndepOn d (∅ : Set Zω) := fun _ hx => hx.elim
 
@@ -467,17 +420,6 @@ theorem eval_sec_of_avoid (g : Set W) {F : ColorCode W} {e : Finset ℕ} {y : �
   rw [ColorCode.eval_sec]
   exact clean_of_indepOn (isColor_Sec (isColor_eval g F) h).2.2
 
-/-- The same, with the avoided sets given by the `dop` codes on finite stems. -/
-theorem eval_sec_of_avoid_dop (g : Set W) {F : ColorCode W} {e : Finset ℕ} {y : ℕ → PtCode W}
-    (h : ∀ σ τ : FStem (F.dim \ e), Crossing (F.dim \ e) σ.toStem τ.toStem →
-      evalTuple g y ∉ (ColorCode.dop F e σ.toStem τ.toStem).eval g) :
-    (ColorCode.sec F e y).eval g = Sec e (evalTuple g y) (F.eval g) := by
-  refine eval_sec_of_avoid g fun σ τ hc hy => ?_
-  have hc' := crossing_toStem_ofStem.2 hc
-  refine h (FStem.ofStem _ σ) (FStem.ofStem _ τ) hc' ?_
-  rw [eval_dop_of_crossing g hc', Dop_congr (boxSet_toStem_ofStem _ σ) (boxSet_toStem_ofStem _ τ)]
-  exact hy
-
 /-- The reading of the section code is the section itself iff the section is independent. -/
 theorem eval_sec_eq_iff (g : Set W) (F : ColorCode W) (e : Finset ℕ) (y : ℕ → PtCode W) :
     (ColorCode.sec F e y).eval g = Sec e (evalTuple g y) (F.eval g) ↔
@@ -534,12 +476,6 @@ theorem holds_bitF (x : Bits P) (n : ℕ) (v : Fin 3) {G : Set P} :
        · subst h1; simp [a, b]
        · obtain rfl := key v h0 h1; simp [a, b])
 
-theorem holds_eqConstF (x : Bits P) (z : Z) {G : Set P} :
-    (eqConstF x z).Holds G ↔ readBits x G = z := by
-  rw [eqConstF, BForm.holds_iInf]
-  simp only [holds_bitF]
-  exact funext_iff.symm
-
 theorem holds_eqF (x x' : Bits P) {G : Set P} :
     (eqF x x').Holds G ↔ readBits x G = readBits x' G := by
   rw [eqF, BForm.holds_iInf]
@@ -580,10 +516,6 @@ variable {W : Type} (atom : W → Set P)
 /-- The words whose atoms meet `G`: codes are read in this set. -/
 def genWords (G : Set P) : Set W := {w | (G ∩ atom w).Nonempty}
 
-theorem genWords_mono {atom' : W → Set P} {G G' : Set P} (hG : G ⊆ G')
-    (ha : ∀ w, atom w ⊆ atom' w) : genWords atom G ⊆ genWords atom' G' :=
-  fun _ ⟨p, hpG, hp⟩ => ⟨p, hG hpG, ha _ hp⟩
-
 theorem nonempty_inter_biUnion_iff (S : Set W) {G : Set P} :
     (G ∩ ⋃ w ∈ S, atom w).Nonempty ↔ ∃ w ∈ genWords atom G, w ∈ S := by
   constructor
@@ -623,24 +555,6 @@ theorem readBits_bits (y : PtCode W) (G : Set P) :
 theorem readTuple_bits (y : ℕ → PtCode W) (G : Set P) :
     readTuple (fun i => (y i).bits atom) G = evalTuple (genWords atom G) y :=
   funext fun i => readBits_bits atom (y i) G
-
-theorem holds_bitF_bits (y : PtCode W) (n : ℕ) (v : Fin 3) {G : Set P} :
-    (bitF (y.bits atom) n v).Holds G ↔ y.eval (genWords atom G) n = v := by
-  rw [holds_bitF, readBits_bits]
-
-theorem holds_eqConstF_bits (y : PtCode W) (z : Z) {G : Set P} :
-    (eqConstF (y.bits atom) z).Holds G ↔ y.eval (genWords atom G) = z := by
-  rw [holds_eqConstF, readBits_bits]
-
-theorem holds_eqF_bits (y y' : PtCode W) {G : Set P} :
-    (eqF (y.bits atom) (y'.bits atom)).Holds G ↔
-      y.eval (genWords atom G) = y'.eval (genWords atom G) := by
-  rw [holds_eqF, readBits_bits, readBits_bits]
-
-theorem holds_adjF_bits (y y' : PtCode W) {G : Set P} :
-    (adjF (y.bits atom) (y'.bits atom)).Holds G ↔
-      GAdj (y.eval (genWords atom G)) (y'.eval (genWords atom G)) := by
-  rw [holds_adjF, readBits_bits, readBits_bits]
 
 theorem holds_tupleStemF_bits (y : ℕ → PtCode W) (d : Finset ℕ) (m : ℕ) (ρ : LevelStem d m)
     {G : Set P} :
@@ -763,29 +677,6 @@ theorem holds_memF_bits (F : ColorCode W) (y : ℕ → PtCode W) {G : Set P} :
       evalTuple (genWords atom G) y ∈ F.eval (genWords atom G) := by
   rw [holds_memF, readTuple_bits]
 
-/-- `[z ∈ F]` for a ground point. -/
-theorem holds_memConstF (F : ColorCode W) (z : Zω) {G : Set P} :
-    (memConstF atom F z).Holds G ↔ z ∈ F.eval (genWords atom G) := by
-  have hF := isColor_eval (genWords atom G) F
-  simp only [memConstF, holds_bigAnd, holds_meetsF]
-  exact (mem_iff_forall_boxSet_restr hF.1 hF.2.1).symm
-
-/-- `[F = F']`: the readings meet the same finite boxes on the coordinates of `F`. -/
-theorem holds_eqColorF (F F' : ColorCode W) {G : Set P} :
-    (eqColorF atom F F').Holds G ↔ ∀ σ : FStem F.dim,
-      ((F.eval (genWords atom G) ∩ boxSet F.dim σ.toStem).Nonempty ↔
-        (F'.eval (genWords atom G) ∩ boxSet F'.dim σ.toStem).Nonempty) := by
-  simp only [eqColorF, holds_bigAnd, BF.holds_iff, holds_meetsF]
-
-/-- `[F = F']` for codes on the same coordinates: the readings are equal. -/
-theorem holds_eqColorF_of_dim_eq {F F' : ColorCode W} (h : F.dim = F'.dim) {G : Set P} :
-    (eqColorF atom F F').Holds G ↔ F.eval (genWords atom G) = F'.eval (genWords atom G) := by
-  have hF := isColor_eval (genWords atom G) F
-  have hF' := isColor_eval (genWords atom G) F'
-  rw [← h] at hF'
-  rw [holds_eqColorF, ← h]
-  exact ⟨eq_of_forall_boxSet ⟨hF.1, hF.2.1⟩ ⟨hF'.1, hF'.2.1⟩, fun H σ => by rw [H]⟩
-
 /-! ### Sections and the sets (1) as formulas -/
 
 open Classical in
@@ -879,41 +770,6 @@ theorem readBits_congr {x x' : Bits P} {G G' : Set P}
     (if (G' ∩ x' n false).Nonempty then 0 else if (G' ∩ x' n true).Nonempty then 1 else 2)
   simp only [h]
 
-/-- With crossing boxes, `[x ∈ dop F e σ τ]` is membership in `D_{e,σ,τ}(F)` itself. -/
-theorem holds_memF_dop {F : ColorCode W} {e : Finset ℕ} {σ τ : Stem}
-    (hc : Crossing (F.dim \ e) σ τ) (x : ℕ → Bits P) {G : Set P} :
-    (memF atom (.dop F e σ τ) x).Holds G ↔
-      readTuple x G ∈ Dop F.dim e σ τ (F.eval (genWords atom G)) := by
-  rw [holds_memF, eval_dop_of_crossing _ hc]
-
-variable {atom}
-
-theorem holds_meetsF_congr {atom' : W → Set P} {G G' : Set P}
-    (h : genWords atom G = genWords atom' G') (F : ColorCode W) (σ : Stem) :
-    (meetsF atom F σ).Holds G ↔ (meetsF atom' F σ).Holds G' := by
-  rw [holds_meetsF, holds_meetsF, h]
-
-theorem holds_memF_bits_congr {atom' : W → Set P} {G G' : Set P}
-    (h : genWords atom G = genWords atom' G') (F : ColorCode W) (y : ℕ → PtCode W) :
-    (memF atom F (fun i => (y i).bits atom)).Holds G ↔
-      (memF atom' F (fun i => (y i).bits atom')).Holds G' := by
-  rw [holds_memF_bits, holds_memF_bits, h]
-
-theorem holds_memConstF_congr {atom' : W → Set P} {G G' : Set P}
-    (h : genWords atom G = genWords atom' G') (F : ColorCode W) (z : Zω) :
-    (memConstF atom F z).Holds G ↔ (memConstF atom' F z).Holds G' := by
-  rw [holds_memConstF, holds_memConstF, h]
-
-theorem holds_eqColorF_congr {atom' : W → Set P} {G G' : Set P}
-    (h : genWords atom G = genWords atom' G') (F F' : ColorCode W) :
-    (eqColorF atom F F').Holds G ↔ (eqColorF atom' F F').Holds G' := by
-  rw [holds_eqColorF, holds_eqColorF, h]
-
-theorem holds_eqF_bits_congr {atom' : W → Set P} {G G' : Set P}
-    (h : genWords atom G = genWords atom' G') (y y' : PtCode W) :
-    (eqF (y.bits atom) (y'.bits atom)).Holds G ↔ (eqF (y.bits atom') (y'.bits atom')).Holds G' := by
-  rw [holds_eqF_bits, holds_eqF_bits, h]
-
 end Truth
 
 section PointEquality
@@ -994,17 +850,6 @@ section Values
 
 variable {P : Type} [Preorder P] {W : Type} (atom : W → Set P)
 
-theorem val_memConstF (F : ColorCode W) (z : Zω) :
-    (memConstF atom F z).val = ⨅ m, (meetsF atom F (restr F.dim m z)).val := by
-  rw [memConstF, BF.val_bigAnd]
-
-/-- Monotonicity of `[F ∩ box σ ≠ ∅]` in the box. -/
-theorem val_meetsF_mono {F : ColorCode W} {σ τ : Stem} (h : boxSet F.dim σ ⊆ boxSet F.dim τ) :
-    (meetsF atom F σ).val ≤ (meetsF atom F τ).val :=
-  BForm.val_le_of_holds fun G _ _ _ hG => by
-    rw [holds_meetsF] at hG ⊢
-    exact hG.mono (Set.inter_subset_inter_right _ h)
-
 /-- A color code never meets two everywhere-crossing boxes. -/
 theorem val_meetsF_inf_eq_bot {F : ColorCode W} {σ τ : Stem} (hc : Crossing F.dim σ τ) :
     (meetsF atom F σ).val ⊓ (meetsF atom F τ).val = ⊥ := by
@@ -1014,71 +859,6 @@ theorem val_meetsF_inf_eq_bot {F : ColorCode W} {σ τ : Stem} (hc : Crossing F.
     exact (not_indepOn_iff.2 ⟨σ, τ, hc, hG.1, hG.2⟩ (isColor_eval _ F).2.2).elim
   rw [BForm.val_and, BForm.val_bot] at h
   exact le_bot_iff.1 h
-
-/-! ### Formula (7) -/
-
-theorem mem_forcedSet_iff {F : ColorCode W} {a : P} {z : Zω} :
-    z ∈ forcedSet atom F a ↔ ∀ m, a ⊩ (meetsF atom F (restr F.dim m z)).val := by
-  show a ⊩ (memConstF atom F z).val ↔ _
-  rw [val_memConstF, forces_iInf]
-
-/-- Equivalently, every basic neighbourhood of `z` is forced by `a` to meet `F`. -/
-theorem mem_forcedSet_iff_boxSet {F : ColorCode W} {a : P} {z : Zω} :
-    z ∈ forcedSet atom F a ↔ ∀ σ, z ∈ boxSet F.dim σ → a ⊩ (meetsF atom F σ).val := by
-  rw [mem_forcedSet_iff]
-  refine ⟨fun h σ hz => ?_, fun h m => h _ (mem_boxSet_restr_self _ _ _)⟩
-  obtain ⟨N, hN⟩ : ∃ N, boxSet F.dim (restr F.dim N z) ⊆ boxSet F.dim σ := by
-    refine ⟨F.dim.sup fun i => (σ i).length, fun x hx => ?_⟩
-    refine mem_boxSet_iff_getElem?.2 fun i hi k v hv => ?_
-    have hk : k < F.dim.sup fun i => (σ i).length :=
-      lt_of_lt_of_le (List.getElem?_eq_some_iff.1 hv).1
-        (Finset.le_sup (f := fun i => (σ i).length) hi)
-    rw [mem_boxSet_restr.1 hx i hi k hk]
-    exact mem_boxSet_iff_getElem?.1 hz i hi k v hv
-  exact (h N).of_le (val_meetsF_mono atom hN)
-
-theorem isClosed_forcedSet (F : ColorCode W) (a : P) : IsClosed (forcedSet atom F a) := by
-  have h : forcedSet atom F a =
-      ⋂ m, {z : Zω | restr F.dim m z ∈ {s | a ⊩ (meetsF atom F s).val}} := by
-    ext z
-    rw [mem_forcedSet_iff, Set.mem_iInter]
-    rfl
-  rw [h]
-  exact isClosed_iInter fun m => isClosed_restr_mem _ _ _
-
-theorem isCyl_forcedSet (F : ColorCode W) (a : P) : IsCyl F.dim (forcedSet atom F a) := by
-  intro x y hxy hx
-  rw [mem_forcedSet_iff] at hx ⊢
-  intro m
-  have e : restr F.dim m y = restr F.dim m x :=
-    restr_congr fun i hi k _ => by rw [hxy i hi]
-  rw [e]
-  exact hx m
-
-/-- Points forced into `F` by compatible conditions are not `G^d`-adjacent. -/
-theorem not_gAdjOn_forcedSet {F : ColorCode W} {a b : P} (hab : Compat a b) {z z' : Zω}
-    (hz : z ∈ forcedSet atom F a) (hz' : z' ∈ forcedSet atom F b) : ¬ GAdjOn F.dim z z' := by
-  intro hadj
-  obtain ⟨N, hc⟩ := exists_crossing_restr hadj
-  obtain ⟨c, hca, hcb⟩ := hab
-  have h := forces_inf.2
-    ⟨((mem_forcedSet_iff atom).1 hz N).mono hca, ((mem_forcedSet_iff atom).1 hz' N).mono hcb⟩
-  rw [val_meetsF_inf_eq_bot atom hc] at h
-  exact not_forces_bot c h
-
-/-- (7): `P_a(F)` is a color on the coordinates of `F`. -/
-theorem isColor_forcedSet (F : ColorCode W) (a : P) : IsColor F.dim (forcedSet atom F a) :=
-  ⟨isClosed_forcedSet atom F a, isCyl_forcedSet atom F a,
-    fun _ hz _ hz' => not_gAdjOn_forcedSet atom (Compat.refl a) hz hz'⟩
-
-/-- (7): for compatible `a, b`, `P_a(F) ∪ P_b(F)` is independent. -/
-theorem indepOn_forcedSet_union {F : ColorCode W} {a b : P} (hab : Compat a b) :
-    IndepOn F.dim (forcedSet atom F a ∪ forcedSet atom F b) := by
-  rintro z (hz | hz) z' (hz' | hz')
-  · exact not_gAdjOn_forcedSet atom (Compat.refl a) hz hz'
-  · exact not_gAdjOn_forcedSet atom hab hz hz'
-  · exact not_gAdjOn_forcedSet atom hab.symm hz hz'
-  · exact not_gAdjOn_forcedSet atom (Compat.refl b) hz hz'
 
 /-! ### (1) and sections in `RO P` -/
 
@@ -1097,16 +877,6 @@ theorem val_avoidDopF (F : ColorCode W) (e : Finset ℕ) (x : ℕ → Bits P) :
     · rw [ite_eq_right hc, BF.val_top]
       exact le_top
 
-/-- (1) in `RO P`: `⟦y avoids all D_{e,σ,τ}(F)⟧ ≤ ⟦the section code reads as the section⟧`. -/
-theorem val_avoidDopF_le_secEqF (F : ColorCode W) (e : Finset ℕ) (y : ℕ → PtCode W) :
-    (avoidDopF atom F e (fun i => (y i).bits atom)).val ≤ (secEqF atom F e y).val :=
-  BForm.val_le_of_holds fun _ _ _ _ h => holds_secEqF_of_avoidDopF atom F e y h
-
-/-- Membership in the section code gives membership of the merged tuple in `F`. -/
-theorem val_memF_sec_le (F : ColorCode W) (e : Finset ℕ) (y : ℕ → PtCode W) (x : ℕ → Bits P) :
-    (memF atom (.sec F e y) x).val ≤ (memF atom F (mergeBits e (fun i => (y i).bits atom) x)).val :=
-  BForm.val_le_of_holds fun _ _ _ _ h => ((holds_memF_sec atom F e y x).1 h).2
-
 /-- Under `⟦y avoids all D_{e,σ,τ}(F)⟧`, membership of the merged tuple in `F` gives membership
 in the section code. -/
 theorem val_avoidDopF_inf_memF_le (F : ColorCode W) (e : Finset ℕ) (y : ℕ → PtCode W)
@@ -1120,29 +890,6 @@ theorem val_avoidDopF_inf_memF_le (F : ColorCode W) (e : Finset ℕ) (y : ℕ �
   have hsec := (holds_secEqF atom F e y).1 (holds_secEqF_of_avoidDopF atom F e y h.1)
   rw [holds_memF_sec]
   exact ⟨(eval_sec_eq_iff _ F e y).1 hsec, h.2⟩
-
-/-- Under `⟦y avoids all D_{e,σ,τ}(F)⟧`, membership in the section code is membership of the
-merged tuple. -/
-theorem val_avoidDopF_inf_memF_sec (F : ColorCode W) (e : Finset ℕ) (y : ℕ → PtCode W)
-    (x : ℕ → Bits P) :
-    (avoidDopF atom F e (fun i => (y i).bits atom)).val ⊓ (memF atom (.sec F e y) x).val =
-      (avoidDopF atom F e (fun i => (y i).bits atom)).val ⊓
-        (memF atom F (mergeBits e (fun i => (y i).bits atom) x)).val :=
-  le_antisymm (le_inf inf_le_left (inf_le_right.trans (val_memF_sec_le atom F e y x)))
-    (le_inf inf_le_left (val_avoidDopF_inf_memF_le atom F e y x))
-
-/-- Equal color codes have the same members. -/
-theorem val_eqColorF_inf_memF_le {F F' : ColorCode W} (h : F.dim = F'.dim) (x : ℕ → Bits P) :
-    (eqColorF atom F F').val ⊓ (memF atom F x).val ≤ (memF atom F' x).val := by
-  rw [← BForm.val_and]
-  refine BForm.val_le_of_holds fun G _ _ _ hG => ?_
-  rw [BForm.holds_and, holds_eqColorF_of_dim_eq atom h, holds_memF] at hG
-  rw [holds_memF, ← hG.1]
-  exact hG.2
-
-/-- The membership value of a ground point is the forcing set of (7). -/
-theorem forces_memConstF_iff {F : ColorCode W} {a : P} {z : Zω} :
-    a ⊩ (memConstF atom F z).val ↔ z ∈ forcedSet atom F a := Iff.rfl
 
 end Values
 
@@ -1243,26 +990,6 @@ theorem holds_memF_map (atom' : W' → Set P) (F : ColorCode W) (x : ℕ → Bit
     (memF atom' (F.map f) x).Holds G ↔ (memF (atom' ∘ f) F x).Holds G := by
   rw [holds_memF, holds_memF, ColorCode.eval_map, genWords_comp]
 
-theorem holds_memConstF_map (atom' : W' → Set P) (F : ColorCode W) (z : Zω) {G : Set P} :
-    (memConstF atom' (F.map f) z).Holds G ↔ (memConstF (atom' ∘ f) F z).Holds G := by
-  rw [holds_memConstF, holds_memConstF, ColorCode.eval_map, genWords_comp]
-
-theorem holds_eqColorF_map (atom' : W' → Set P) (F F' : ColorCode W) {G : Set P} :
-    (eqColorF atom' (F.map f) (F'.map f)).Holds G ↔ (eqColorF (atom' ∘ f) F F').Holds G := by
-  rw [holds_eqColorF, holds_eqColorF, ColorCode.eval_map, ColorCode.eval_map, genWords_comp]
-  have h1 := ColorCode.dim_map f F
-  have h2 := ColorCode.dim_map f F'
-  revert h1
-  generalize (F.map f).dim = d1
-  intro h1
-  subst h1
-  rw [h2]
-
-theorem holds_eqF_map (atom' : W' → Set P) (y y' : PtCode W) {G : Set P} :
-    (eqF ((y.map f).bits atom') ((y'.map f).bits atom')).Holds G ↔
-      (eqF (y.bits (atom' ∘ f)) (y'.bits (atom' ∘ f))).Holds G := by
-  rw [PtCode.bits_map, PtCode.bits_map]
-
 variable [Preorder P]
 
 theorem val_meetsF_map (atom' : W' → Set P) (F : ColorCode W) (σ : Stem) :
@@ -1278,19 +1005,6 @@ theorem val_memF_map_bits (atom' : W' → Set P) (F : ColorCode W) (y : ℕ → 
       (memF (atom' ∘ f) F (fun i => (y i).bits (atom' ∘ f))).val := by
   simp only [PtCode.bits_map]
   exact val_memF_map f atom' F _
-
-theorem val_memConstF_map (atom' : W' → Set P) (F : ColorCode W) (z : Zω) :
-    (memConstF atom' (F.map f) z).val = (memConstF (atom' ∘ f) F z).val :=
-  BForm.val_eq_of_holds fun _ _ _ _ => holds_memConstF_map f atom' F z
-
-theorem forcedSet_map (atom' : W' → Set P) (F : ColorCode W) (a : P) :
-    forcedSet atom' (F.map f) a = forcedSet (atom' ∘ f) F a := by
-  ext z
-  rw [← forces_memConstF_iff, ← forces_memConstF_iff, val_memConstF_map]
-
-theorem val_eqColorF_map (atom' : W' → Set P) (F F' : ColorCode W) :
-    (eqColorF atom' (F.map f) (F'.map f)).val = (eqColorF (atom' ∘ f) F F').val :=
-  BForm.val_eq_of_holds fun _ _ _ _ => holds_eqColorF_map f atom' F F'
 
 end Map
 

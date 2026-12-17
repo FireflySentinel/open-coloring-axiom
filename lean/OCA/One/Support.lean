@@ -22,21 +22,6 @@ def CopyClosed (J : Set Node) : Prop :=
 theorem cle_trans {α : WithTop Th} {a b c : Cond} (h1 : Cle α a b) (h2 : Cle α b c) :
     Cle α a c := CLe.trans h1 h2
 
-theorem cle_refl {α : WithTop Th} {a : Cond} (ha : a ∈ Cs α) : Cle α a a := CLe.refl ha
-
-theorem cle_mem_left {α : WithTop Th} {a b : Cond} (h : Cle α a b) : a ∈ Cs α := h.1
-
-theorem cle_mem_right {α : WithTop Th} {a b : Cond} (h : Cle α a b) : b ∈ Cs α := h.2.1
-
-theorem cle_of_le {α : WithTop Th} {a b : C α} (h : a ≤ b) : Cle α a.val b.val :=
-  ⟨a.mem, b.mem, h⟩
-
-theorem le_of_cle {α : WithTop Th} {a b : C α} (h : Cle α a.val b.val) : a ≤ b := by
-  have e1 : (⟨a.val, h.1⟩ : C α) = a := rfl
-  have e2 : (⟨b.val, h.2.1⟩ : C α) = b := rfl
-  have := h.2.2
-  rwa [e1, e2] at this
-
 theorem restrict_of_lt' {p : Cond} {α ξ : Th} (h : ξ < α) : p.restrict α ξ = p ξ := ite_eq_left h
 
 theorem restrict_of_not_lt' {p : Cond} {α ξ : Th} (h : ¬ ξ < α) :

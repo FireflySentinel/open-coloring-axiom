@@ -24,7 +24,6 @@ noncomputable section
 
 namespace ThetaCC
 
-
 /-! ## A closure argument replacing the elementary submodel -/
 
 section Closure
@@ -213,9 +212,6 @@ theorem spec_eq (ξ : Th) : spec ξ = buildLayer (Hs ξ) ξ := by
   rw [WellFounded.fix_eq]
   rfl
 
-theorem spec_nodes (ξ : Th) : (spec ξ).nodes = layerNodes (Hs ξ) ξ := by
-  rw [spec_eq]; rfl
-
 theorem spec_legal_zero {ξ : Th} (hz : ξ.IsZero) (x : Datum) :
     (spec ξ).legal x = {p | p ∈ Cset (Hs ξ) ξ ∧ x = Datum.empty} := by
   rw [spec_eq]; exact ite_eq_left hz
@@ -240,14 +236,6 @@ theorem mem_Cset_Hs {r : Cond} {ξ : Th} (hs : r.Small)
   · have h := WithTop.coe_lt_coe.1 hη
     rw [restrict_restrict h.le, restrict_lt h, Hs_of_lt h]
     exact hl η h
-
-theorem rle_Hs {r r₀ : Cond} {ξ : Th}
-    (h : ∀ η < ξ, r.restrict η ∈ (spec η).le (r η) (r₀ η)) :
-    Rle (Hs ξ) ξ (r.restrict ξ) (r₀.restrict ξ) := by
-  intro η hη
-  have h' := WithTop.coe_lt_coe.1 hη
-  rw [restrict_restrict h'.le, restrict_lt h', restrict_lt h', Hs_of_lt h']
-  exact h η h'
 
 /-! ## Legality and extension without new heights -/
 

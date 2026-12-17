@@ -1,5 +1,4 @@
 import OCA.Forcing.RO
-import OAI.SetTheory.PartitionConsistency.Forcing.SymmetricSets
 
 /-!
 # Names for subsets and elements of ground sets, and reasoning inside the extension
@@ -30,7 +29,7 @@ The lemmas below are the facts of ZFC used inside the extension, proved once for
 
 namespace OCA
 
-universe u v w
+universe u v
 
 noncomputable section
 
@@ -125,10 +124,6 @@ theorem eq_of_forces (e : EName X P) {p : P} {x y : X} (hx : p ⊩ e.val x) (hy 
     x = y := by
   by_contra h
   exact Forces.not_of_disjoint (e.disj x y h) hx hy
-
-theorem forces_compl_of_forces (e : EName X P) {p : P} {x y : X} (hx : p ⊩ e.val x)
-    (h : y ≠ x) : p ⊩ (e.val y)ᶜ :=
-  forces_compl.2 fun _ hq hy => h (e.eq_of_forces hy (hx.mono hq))
 
 /-- The check name of a ground element. -/
 def const (x₀ : X) : EName X P where
@@ -266,48 +261,6 @@ theorem exists_disjoint_refine {Y : Type v} (φ : Y → RO P) :
       ⨆ y, φ y ≤ ⨆ y, c y :=
   ⟨disjointRefine φ, disjointRefine_le φ, disjointRefine_disj φ, le_iSup_disjointRefine φ⟩
 
-/-! ## The maximum principle -/
-
-namespace EName
-
-variable {X : Type u}
-
-/-- A Boolean-valued predicate of element names is extensional if names agreeing below `c` have
-values agreeing below `c`. -/
-def Extensional (φ : EName X P → RO P) : Prop :=
-  ∀ (c : RO P) (e e' : EName X P), (∀ x, c ⊓ e.val x = c ⊓ e'.val x) → c ⊓ φ e ≤ φ e'
-
-/-- Extensional predicates of sequences of element names. -/
-def ExtensionalSeq (φ : (ℕ → EName X P) → RO P) : Prop :=
-  ∀ (c : RO P) (f g : ℕ → EName X P), (∀ n x, c ⊓ (f n).val x = c ⊓ (g n).val x) →
-    c ⊓ φ f ≤ φ g
-
-/-- Maximum principle: the supremum of an extensional predicate over all element names is
-attained by one name. -/
-theorem exists_max [Nonempty X] (φ : EName X P → RO P) (hφ : Extensional φ) :
-    ∃ m : EName X P, ⨆ e, φ e = φ m := by
-  obtain ⟨c, hc1, hc2, hc3⟩ := exists_disjoint_refine φ
-  obtain ⟨m, hm⟩ := exists_mix c hc2 (fun e => e)
-  refine ⟨m, le_antisymm (hc3.trans (iSup_le fun e => ?_)) (le_iSup φ m)⟩
-  exact le_trans (le_inf le_rfl (hc1 e)) (hφ (c e) e m fun x => (hm e x).symm)
-
-/-- Maximum principle for sequences of element names. -/
-theorem exists_max_seq [Nonempty X] (φ : (ℕ → EName X P) → RO P) (hφ : ExtensionalSeq φ) :
-    ∃ m : ℕ → EName X P, ⨆ f, φ f = φ m := by
-  obtain ⟨c, hc1, hc2, hc3⟩ := exists_disjoint_refine φ
-  choose m hm using fun n : ℕ => exists_mix c hc2 (fun f : ℕ → EName X P => f n)
-  refine ⟨m, le_antisymm (hc3.trans (iSup_le fun f => ?_)) (le_iSup φ m)⟩
-  exact le_trans (le_inf le_rfl (hc1 f)) (hφ (c f) f m fun n x => (hm n f x).symm)
-
-/-- Existential witnesses: if `p` forces that some name satisfies an extensional predicate, then
-one name is forced by `p` to satisfy it. -/
-theorem exists_forces_of_forces_iSup [Nonempty X] (φ : EName X P → RO P) (hφ : Extensional φ)
-    {p : P} (h : p ⊩ ⨆ e, φ e) : ∃ e, p ⊩ φ e := by
-  obtain ⟨m, hm⟩ := exists_max φ hφ
-  exact ⟨m, hm ▸ h⟩
-
-end EName
-
 /-! ## Names for subsets -/
 
 namespace SName
@@ -329,12 +282,6 @@ def countable (A : SName X P) : RO P :=
 
 /-- `⟦A uncountable⟧`. -/
 def uncountable (A : SName X P) : RO P := (countable A)ᶜ
-
-/-- `⟦A ≠ ∅⟧`. -/
-def nonempty (A : SName X P) : RO P := ⨆ x, A x
-
-/-- Intersection with a ground set. -/
-def interGround (A : SName X P) (K : Set X) : SName X P := fun x => A x ⊓ check K x
 
 /-- Image under a ground map. -/
 def image (g : X → Y) (A : SName X P) : SName Y P := fun y => ⨆ (x : X) (_ : g x = y), A x
@@ -659,24 +606,6 @@ theorem greedyR_maximal (rel : X → X → Prop) (hwf : WellFounded rel) (A : SN
       exact hy' (forces_compl_of_not_exists hn)
     exact ⟨r, hr, Or.inr (forces_iSup_of y hry)⟩
 
-variable [LinearOrder X] [WellFoundedLT X]
-
-/-- The greedy subfamily of `A` avoiding the (symmetric) conflict relation `R`, along a ground
-well-order of `X`. -/
-def greedy (A : SName X P) (R : X → X → RO P) : SName X P :=
-  greedyR (· < ·) wellFounded_lt A R
-
-theorem greedy_le (A : SName X P) (R : X → X → RO P) (x : X) : greedy A R x ≤ A x :=
-  greedyR_le _ _ A R x
-
-theorem greedy_pairwise (A : SName X P) (R : X → X → RO P) (hR : ∀ x y, R x y = R y x)
-    (x y : X) (hxy : x ≠ y) : greedy A R x ⊓ greedy A R y ⊓ R x y = ⊥ :=
-  greedyR_pairwise _ _ (fun a b => lt_trichotomy a b) A R hR x y hxy
-
-theorem greedy_maximal (A : SName X P) (R : X → X → RO P) (x : X) :
-    A x ≤ greedy A R x ⊔ ⨆ y, greedy A R y ⊓ R x y :=
-  greedyR_maximal _ _ A R x
-
 end Greedy
 
 /-- The greedy family along the canonical well-order `WellOrderingRel` of an arbitrary type. -/
@@ -870,16 +799,6 @@ theorem delta_system_name_gen [Nonempty X] (s : X → Finset Y) (A : SName X P) 
 
 end Delta
 
-/-- Inside the extension, an uncountable family of finite subsets of a ground set has an
-uncountable Δ-subfamily (with a ground root, since the root is a finite subset of a ground set). -/
-theorem delta_system_name {Y : Type u} [DecidableEq Y] (A : SName (Finset Y) P) :
-    SName.uncountable A ≤
-      ⨆ (r : Finset Y) (B : SName (Finset Y) P),
-        SName.subset B A ⊓ SName.uncountable B ⊓
-          ⨅ (a : Finset Y) (b : Finset Y) (_ : a ≠ b),
-            (B a ⊓ B b ⇨ SName.check {_x | a ∩ b = r} a) :=
-  delta_system_name_gen (fun a => a) A
-
 /-! ## Countably closed forcings -/
 
 section Closed
@@ -957,152 +876,6 @@ theorem decide_countable_exact {X : Type u} [Nonempty X] (hcc : CountablyClosed 
     exact SName.forces_check.1 (SName.forces_subset.1 hsub x r (hr.trans hq) hAx)
 
 end Closed
-
-/-! ## Bridge to the OpenAI forcing core
-
-The final model is built with the forcing of `OAI/` (names are `ZFSet` codes, atomic forcing
-`MemF`/`EqF`).  A name `A : SName X Q` for a subset of a ground set, together with an injective
-coding `enc : X → ZFSet` of the ground set, gives the OAI name
-`{(x̌, p) | p ⊩ A x}` (`x̌` the check name of `enc x`); membership of check names in it is forced
-exactly where `A` says (`SName.memF_toOAI_iff`), and every member is locally a check name
-(`SName.memF_toOAI_cases`). -/
-
-section OAIBridge
-
-open OAI.PartitionConsistency.SetForcingNames
-
-variable {Q : Type u} [PartialOrder Q] [OrderTop Q] {Γ : Type v} [Group Γ]
-variable (S : SymmetricSystem.{w} Q Γ)
-
-/-- Check names are fixed by the group. -/
-theorem oai_check_smul_eq (g : Γ) (y : ZFSet.{w}) :
-    g • (SymmetricSystem.Name.check (S := S) y) = SymmetricSystem.Name.check y :=
-  Subtype.ext (ConditionAction.Name.smul_check (S.code_mem ⊤) g (S.code_top_fixed g) y)
-
-/-- Forced equality of check names is equality. -/
-theorem oai_eq_of_eqF_check :
-    ∀ (a b : ZFSet.{w}) (r : Q),
-      S.atomic.EqF r (SymmetricSystem.Name.check a) (SymmetricSystem.Name.check b) → a = b := by
-  intro a
-  induction a using ZFSet.inductionOn with
-  | h a ih =>
-    intro b r h
-    apply ZFSet.ext
-    intro z
-    constructor
-    · intro hz
-      have hm : S.atomic.MemF r (SymmetricSystem.Name.check z) (SymmetricSystem.Name.check b) :=
-        (S.atomic.mem_congr (S.atomic.eq_refl r _) h).1 (S.check_mem_of_mem hz r)
-      obtain ⟨r', _, y, hy, heq⟩ := (S.mem_check b _ r).1 hm r le_rfl
-      rwa [ih z hz y r' heq]
-    · intro hz
-      have hm : S.atomic.MemF r (SymmetricSystem.Name.check z) (SymmetricSystem.Name.check a) :=
-        (S.atomic.mem_congr (S.atomic.eq_refl r _) (S.atomic.eq_symm h)).1
-          (S.check_mem_of_mem hz r)
-      obtain ⟨r', _, y, hy, heq⟩ := (S.mem_check a _ r).1 hm r le_rfl
-      rwa [← ih y hy z r' (S.atomic.eq_symm heq)]
-
-theorem oai_eqF_check_iff (a b : ZFSet.{w}) (r : Q) :
-    S.atomic.EqF r (SymmetricSystem.Name.check a) (SymmetricSystem.Name.check b) ↔ a = b :=
-  ⟨oai_eq_of_eqF_check S a b r, fun h => by subst h; exact S.atomic.eq_refl r _⟩
-
-variable {X : Type u} [Small.{w} X]
-
-/-- The OAI name of `A : SName X Q`: the pairs `(check (enc x), p)` with `p ⊩ A x`.  It is
-hereditarily symmetric when `A` is invariant under a subgroup in the filter (for the trivial
-group take `H = ⊤`). -/
-def SName.toOAI (enc : X → ZFSet.{w}) (A : SName X Q) (H : Subgroup Γ) (hH : H ∈ S.filter)
-    (hinv : ∀ g ∈ H, ∀ x (p : Q), p ⊩ A x → S.move g p ⊩ A x) : S.Name :=
-  S.collect (fun x => SymmetricSystem.Name.check (enc x)) (fun x p => p ⊩ A x) H hH
-    (fun g hg x p hp => ⟨x, (oai_check_smul_eq S g (enc x)).symm, hinv g hg x p hp⟩)
-
-theorem SName.edge_toOAI (enc : X → ZFSet.{w}) (A : SName X Q) (H : Subgroup Γ)
-    (hH : H ∈ S.filter) (hinv : ∀ g ∈ H, ∀ x (p : Q), p ⊩ A x → S.move g p ⊩ A x)
-    (ν c : ZFSet.{w}) :
-    ZFSet.pair ν c ∈ (A.toOAI S enc H hH hinv).raw ↔
-      ∃ x p, p ⊩ A x ∧ (SymmetricSystem.Name.check (S := S) (enc x)).raw = ν ∧ S.code p = c :=
-  S.edge_collectRaw (fun x => SymmetricSystem.Name.check (enc x)) (fun x p => p ⊩ A x) ν c
-
-/-- Membership of a check name in the bridged name is forced exactly where `A` says. -/
-theorem SName.memF_toOAI_iff (enc : X → ZFSet.{w}) (henc : Function.Injective enc)
-    (A : SName X Q) (H : Subgroup Γ) (hH : H ∈ S.filter)
-    (hinv : ∀ g ∈ H, ∀ x (p : Q), p ⊩ A x → S.move g p ⊩ A x) (x : X) (p : Q) :
-    S.atomic.MemF p (SymmetricSystem.Name.check (enc x)) (A.toOAI S enc H hH hinv) ↔ p ⊩ A x := by
-  constructor
-  · intro h
-    refine forces_of_dense fun q hq => ?_
-    obtain ⟨r, hr, τ, c, he, hrc, heq⟩ := (S.mem_iff.1 h) q hq
-    obtain ⟨x', p', hp', hτ, hc⟩ := (SName.edge_toOAI S enc A H hH hinv _ _).1 he
-    have hpc : p' = c := S.code_injective hc
-    subst hpc
-    have hτ' : SymmetricSystem.Name.check (S := S) (enc x') = τ := SymmetricSystem.Name.ext hτ
-    subst hτ'
-    have hxx : x = x' := henc (oai_eq_of_eqF_check S _ _ r heq)
-    subst hxx
-    exact ⟨r, hr, hp'.mono hrc⟩
-  · intro h
-    exact S.mem_of_edge ((SName.edge_toOAI S enc A H hH hinv _ _).2 ⟨x, p, h, rfl, rfl⟩) le_rfl
-
-/-- Every member of the bridged name is, densely, a check name of a member of `A`. -/
-theorem SName.memF_toOAI_cases (enc : X → ZFSet.{w}) (A : SName X Q) (H : Subgroup Γ)
-    (hH : H ∈ S.filter) (hinv : ∀ g ∈ H, ∀ x (p : Q), p ⊩ A x → S.move g p ⊩ A x)
-    (ν : S.Name) (p : Q) (h : S.atomic.MemF p ν (A.toOAI S enc H hH hinv)) :
-    ∀ q ≤ p, ∃ r ≤ q, ∃ x, r ⊩ A x ∧ S.atomic.EqF r ν (SymmetricSystem.Name.check (enc x)) := by
-  intro q hq
-  obtain ⟨r, hr, τ, c, he, hrc, heq⟩ := (S.mem_iff.1 h) q hq
-  obtain ⟨x', p', hp', hτ, hc⟩ := (SName.edge_toOAI S enc A H hH hinv _ _).1 he
-  have hpc : p' = c := S.code_injective hc
-  subst hpc
-  have hτ' : SymmetricSystem.Name.check (S := S) (enc x') = τ := SymmetricSystem.Name.ext hτ
-  subst hτ'
-  exact ⟨r, hr, x', hp'.mono hrc, heq⟩
-
-/-- In the formula forcing of `OAI/`: `p ⊩ x̌ ∈ A` exactly when `p ⊩ A x`. -/
-theorem SName.forces_mem_toOAI (enc : X → ZFSet.{w}) (henc : Function.Injective enc)
-    (A : SName X Q) (H : Subgroup Γ) (hH : H ∈ S.filter)
-    (hinv : ∀ g ∈ H, ∀ x (p : Q), p ⊩ A x → S.move g p ⊩ A x) (x : X) (p : Q) :
-    S.Forces ![SymmetricSystem.Name.check (enc x), A.toOAI S enc H hH hinv] p
-        (OAI.PartitionConsistency.Formula.mem 0 1) ↔ p ⊩ A x :=
-  SName.memF_toOAI_iff S enc henc A H hH hinv x p
-
-/-- The OAI name of an element name `e : EName X Q`: the pairs `(ž, p)` with `z ∈ enc x` and
-`p ⊩ e = x`.  Where `e` takes the value `x`, it is forced equal to the check name of `enc x`
-(`EName.eqF_toOAI`). -/
-def EName.toOAI (enc : X → ZFSet.{w}) (e : EName X Q) (H : Subgroup Γ) (hH : H ∈ S.filter)
-    (hinv : ∀ g ∈ H, ∀ x (p : Q), p ⊩ e.val x → S.move g p ⊩ e.val x) : S.Name :=
-  S.collect (ι := Σ x : X, ↥(enc x)) (fun i => SymmetricSystem.Name.check i.2.1)
-    (fun i p => p ⊩ e.val i.1) H hH
-    (fun g hg i p hp => ⟨i, (oai_check_smul_eq S g i.2.1).symm, hinv g hg i.1 p hp⟩)
-
-theorem EName.eqF_toOAI (enc : X → ZFSet.{w}) (e : EName X Q) (H : Subgroup Γ)
-    (hH : H ∈ S.filter) (hinv : ∀ g ∈ H, ∀ x (p : Q), p ⊩ e.val x → S.move g p ⊩ e.val x)
-    (x : X) (p : Q) (hp : p ⊩ e.val x) :
-    S.atomic.EqF p (e.toOAI S enc H hH hinv) (SymmetricSystem.Name.check (enc x)) := by
-  have hedge : ∀ (ν c : ZFSet.{w}), ZFSet.pair ν c ∈ (e.toOAI S enc H hH hinv).raw ↔
-      ∃ (i : Σ x : X, ↥(enc x)) (p : Q), p ⊩ e.val i.1 ∧
-        (SymmetricSystem.Name.check (S := S) i.2.1).raw = ν ∧ S.code p = c :=
-    fun ν c => S.edge_collectRaw (ι := Σ x : X, ↥(enc x))
-      (fun i => SymmetricSystem.Name.check i.2.1) (fun i p => p ⊩ e.val i.1) ν c
-  refine S.eq_of_same_members fun ν q hq => ⟨fun h => ?_, fun h => ?_⟩
-  · refine S.mem_iff.2 fun q' hq' => ?_
-    obtain ⟨r, hr, τ, c, he, hrc, heq⟩ := (S.mem_iff.1 h) q' hq'
-    obtain ⟨i, p', hp', hτ, hc⟩ := (hedge _ _).1 he
-    have hpc : p' = c := S.code_injective hc
-    subst hpc
-    have hτ' : SymmetricSystem.Name.check (S := S) i.2.1 = τ := SymmetricSystem.Name.ext hτ
-    subst hτ'
-    have hix : i.1 = x := e.eq_of_forces (hp'.mono hrc) (hp.mono (hr.trans (hq'.trans hq)))
-    have hz : i.2.1 ∈ enc x := hix ▸ i.2.2
-    refine ⟨r, hr, SymmetricSystem.Name.check i.2.1, ⊤, ?_, le_top, heq⟩
-    rw [SymmetricSystem.Name.check_raw, SymmetricSystem.Name.check_raw]
-    exact edge_checkName_iff.2 ⟨i.2.1, hz, rfl, rfl⟩
-  · refine S.mem_iff.2 fun q' hq' => ?_
-    obtain ⟨r, hr, z, hz, heq⟩ := (S.mem_check (enc x) ν q).1 h q' hq'
-    have hrp : r ⊩ e.val x := hp.mono (hr.trans (hq'.trans hq))
-    exact ⟨r, hr, SymmetricSystem.Name.check z, r,
-      (hedge _ _).2 ⟨⟨x, ⟨z, hz⟩⟩, r, hrp, rfl, rfl⟩, le_rfl, heq⟩
-
-end OAIBridge
 
 end
 

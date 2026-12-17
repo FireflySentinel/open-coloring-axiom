@@ -135,11 +135,6 @@ theorem mem_Dlt_of_mem_D {β : WithTop Th} {ξ : Th} {n : Node} (h : n ∈ D ξ)
 theorem pred_subset_Dlt {ξ : Th} {n : Node} (h : n ∈ D ξ) : n.pred ⊆ Dlt ξ :=
   pred_subset_of_mem_spec_nodes h
 
-/-- The predecessors of a node lie at earlier stages. -/
-theorem layer_lt_of_mem_pred {ξ : Th} {n m : Node} (h : n ∈ D ξ) (hm : m ∈ n.pred) :
-    m.layer < ξ :=
-  Th.coe_lt_coe.1 (layer_lt_of_mem_Dlt (pred_subset_Dlt h hm))
-
 /-! ## Admissible permutations -/
 
 /-- `π` is admissible below `α`: it has the right shape, `π` and `π⁻¹` map `D_{<α}` into itself,
@@ -217,11 +212,6 @@ theorem mono (h : PRelab β π) (hαβ : α ≤ β) : PRelab α π where
     refine OCA.mem_Dlt_iff.2 ⟨by rw [h.shape.symm_layer]; exact hl, ?_⟩
     exact mem_D_of_mem_Dlt (h.mem_symm t (nodesBelow_subset_of_le hαβ ht))
   pred t ht := h.pred t (nodesBelow_subset_of_le hαβ ht)
-
-/-- A permutation fixing a node of `D_{<α}` maps its set of predecessors onto itself. -/
-theorem image_pred_of_fix (h : PRelab α π) {n : Node} (hn : n ∈ Dlt α)
-    (hfix : π.toEquiv n = n) : π.toEquiv '' n.pred = n.pred := by
-  rw [← h.pred n hn, hfix]
 
 /-- Pointwise invariance of the predecessors on a set. -/
 theorem pred_map_of_mem (h : PRelab α π) {n : Node} (hn : n ∈ Dlt α) :

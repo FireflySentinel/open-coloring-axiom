@@ -71,10 +71,6 @@ def repB (γ : Th) (J : Set Node) : TwoStep.PairRep (LJ γ J) (PB γ J) where
     have hsok : r.val ∈ Sok γ s := inS_mono le_rfl (cle_of_le hrt) ht.1
     exact ⟨⟨⟨(r.val, s), r.mem, hsok⟩, ht.2⟩, hr, rfl⟩
 
-@[simp] theorem repB_c_val (z : PB γ J) : ((repB γ J).c z).val = z.val.val.1 := rfl
-
-@[simp] theorem repB_w (z : PB γ J) : (repB γ J).w z = z.val.val.2 := rfl
-
 /-- `⟦w ∈ S_γ⟧` in `C_γ`. -/
 def legS (γ : Th) (w : Word) : RO (C γ) := RO.reg {p : C γ | p.val ∈ Sok γ w}
 
@@ -283,13 +279,6 @@ theorem KC.unrelab_supp {w : Word} : (KC.unrelab L ν w).supp ⊆ L := fun t ht 
   by_contra h
   exact ht (ite_eq_right h)
 
-theorem KC.unrelab_mono {w w' : Word} (h : w ≤ w') : KC.unrelab L ν w ≤ KC.unrelab L ν w' :=
-  fun t => by
-    show (if t ∈ L then w'.fin (ν t) else ∅) ⊆ (if t ∈ L then w.fin (ν t) else ∅)
-    split_ifs
-    · exact h.2 _
-    · exact subset_rfl
-
 theorem KC.unrelab_le_of_fin {w₁ w₂ : Word} (h : ∀ t ∈ L, w₂.fin (ν t) ⊆ w₁.fin (ν t)) :
     KC.unrelab L ν w₁ ≤ KC.unrelab L ν w₂ := fun t => by
   show (if t ∈ L then w₂.fin (ν t) else ∅) ⊆ (if t ∈ L then w₁.fin (ν t) else ∅)
@@ -345,8 +334,6 @@ def Kc (hβγ : β < γ) (L : Set Node) (ν : Node → Node) : KData (PB γ J) w
   pt t ξ := L2.preBits (projR hβγ) (slotBits β (ν t) ξ : Bits (Fac.PR β))
 
 variable {hβγ : β < γ}
-
-theorem Kc_L : (Kc (J := J) hβγ L ν).L = L := rfl
 
 theorem forces_Kc_inE (hπ : L2.IsProj (projR (J := J) hβγ)) {z : PB γ J} {t : Node} {ξ : Om1} :
     z ⊩ (Kc hβγ L ν).inE t ξ ↔
@@ -515,7 +502,6 @@ theorem Kc_iccc (hS : (LS γ).ICCC) (hβ0 : ¬ β.IsZero) (hJd : DownClosed J) (
         exact htv.2 _ h'
 
 end CCC
-
 
 /-! ## `⟦q ∈ H_γ⟧` -/
 

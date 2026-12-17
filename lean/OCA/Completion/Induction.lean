@@ -70,10 +70,6 @@ theorem hc_map_congr {ℓ : WithTop Th} {π σ : NodeEquiv} (h : AgreeOn π σ (
     (S.hc ℓ).map π = (S.hc ℓ).map σ :=
   Cond.map_congr (cut_small S.h_mem.1 _) fun n hn => h n (S.hc_nodes ℓ hn)
 
-theorem hc_map_eq_self {ℓ : WithTop Th} {π : NodeEquiv} (h : Fixes π (S.J ℓ)) :
-    (S.hc ℓ).map π = S.hc ℓ := by
-  rw [S.hc_map_congr (σ := NodeEquiv.refl) h, Cond.map_refl]
-
 /-! ## The statements -/
 
 /-- Lemma 6.1 for the setting. -/

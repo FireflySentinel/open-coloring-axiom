@@ -116,11 +116,6 @@ theorem PreLegal.seq_none {γ : Th} {x : Datum} (h : PreLegal γ x) {t : Node} {
   by_contra hne
   exact absurd (h.seq_dom t ξ hne).2 (not_lt.2 hξ)
 
-theorem PreLegal.seq_none_of_not_listed {γ : Th} {x : Datum} (h : PreLegal γ x) {t : Node}
-    (ht : t ∉ x.listed) (ξ : Om1) : x.seq t ξ = none := by
-  by_contra hne
-  exact ht (h.seq_dom t ξ hne).1
-
 theorem PreLegal.codes_ctbl {γ : Th} {x : Datum} (h : PreLegal γ x) : x.codes.Countable := by
   have : Countable x.listed := h.listed_ctbl.to_subtype
   have : Countable (Set.Iio x.height) := (Om1.countable_Iio _).to_subtype
@@ -147,15 +142,6 @@ theorem legal_of_mem {ξ : Th} {r r₀ : Cond} {x : Datum} (hr : r ∈ Cset spec
   split_ifs at h ⊢
   · exact ⟨hr, h.2⟩
   · exact ⟨hr, h.2⟩
-
-theorem colors_dim {ξ : Th} {r : Cond} {x : Datum} (h : r ∈ (spec ξ).legal x) :
-    ∀ F ∈ x.colors, F.dim.Nonempty := by
-  rw [spec_legal] at h
-  split_ifs at h
-  · intro F hF
-    rw [h.2] at hF
-    exact absurd hF (Set.notMem_empty F)
-  · exact fun F hF => (h.2.2.2.2.1 F hF).1
 
 /-- The forced rules hold when there are no nonblank new places on the old listed nodes. -/
 theorem posRules_of_noNew {H : Th → LayerSpec} {γ : Th} {x' x : Datum}
@@ -301,12 +287,6 @@ theorem put_mem_le {α : WithTop Th} {γ : Th} (hγα : (γ : WithTop Th) < α) 
         exact ⟨hl, le_refl_of_legal hl⟩
   exact ⟨hstep.1, CLe.trans (CLe_of_Rle hstep.1 hsm hstep.2) hsle⟩
 
-theorem put_restrict_eq {p : Cond} {γ ξ : Th} {x : Datum} (h : ξ ≠ γ) :
-    put (p.restrict γ) p γ x ξ = p ξ := by
-  rcases lt_or_gt_of_ne h with h' | h'
-  · rw [put_lt h', Cond.restrict_of_lt _ h']
-  · rw [put_gt h']
-
 /-! ## Facts about codes -/
 
 theorem PtCode.empty_words : (⟨∅⟩ : PCode).words = ∅ := by
@@ -330,16 +310,11 @@ theorem CCode.nodes_sec (F : CCode) (e : Finset ℕ) (y : ℕ → PCode) :
     · exact ⟨w, Or.inl hw, hn⟩
     · exact ⟨w, Or.inr ⟨i, hi⟩, hn⟩
 
-theorem CCode.nodes_dop (F : CCode) (e : Finset ℕ) (σ τ : Stem) :
-    CCode.nodes (ColorCode.dop F e σ τ) = F.nodes := rfl
-
 /-! ## Closure of color sets under (1) and sections -/
 
 /-- Tuples of point codes of `Y` at the coordinates `e`, the empty code elsewhere. -/
 def secSet (Y : Set PCode) (e : Finset ℕ) : Set (ℕ → PCode) :=
   {y | (∀ i ∈ e, y i ∈ Y) ∧ ∀ i, i ∉ e → y i = ⟨∅⟩}
-
-theorem secCodes_eq (x : Datum) (e : Finset ℕ) : secCodes x e = secSet x.codes e := rfl
 
 /-- The colors obtained from `F` by one formal projection (1). -/
 def dopItems (F : CCode) : Set CCode :=
@@ -398,15 +373,6 @@ theorem colorClosure_induction {Y : Set PCode} {S : Set CCode} {P : CCode → Pr
   intro F hF
   obtain ⟨n, hn⟩ := Set.mem_iUnion.1 hF
   exact key n F hn
-
-theorem colorClosure_mono {Y Y' : Set PCode} {S S' : Set CCode} (hY : Y ⊆ Y') (hS : S ⊆ S') :
-    colorClosure Y S ⊆ colorClosure Y' S' := fun F hF =>
-  colorClosure_induction (P := fun F => F ∈ colorClosure Y' S')
-    (fun F hF => subset_colorClosure Y' S' (hS hF))
-    (fun F hF G hG => step_subset_colorClosure hF (Or.inl hG))
-    (fun F hF G hG => by
-      obtain ⟨e, he, hes, y, hy, rfl⟩ := hG
-      exact sec_mem_colorClosure hF he hes ⟨fun i hi => hY (hy.1 i hi), hy.2⟩) F hF
 
 theorem secSet_countable {Y : Set PCode} (hY : Y.Countable) (e : Finset ℕ) :
     (secSet Y e).Countable := by
@@ -498,11 +464,6 @@ variable {x : Datum} {ζ : Om1} {N : Set Node} {s : Node → Om1 → Option PCod
 theorem extend_listed : (x.extend ζ N s S).listed = x.listed ∪ N := rfl
 
 theorem extend_height : (x.extend ζ N s S).height = ζ := rfl
-
-theorem extend_seq : (x.extend ζ N s S).seq = extSeq x ζ N s := rfl
-
-theorem extend_colors : (x.extend ζ N s S).colors =
-    colorClosure (x.extend ζ N s S).codes (x.colors ∪ S) := rfl
 
 theorem extSeq_old {t : Node} {ξ : Om1} (ht : t ∈ x.listed) : extSeq x ζ N s t ξ = x.seq t ξ := by
   unfold extSeq
@@ -657,23 +618,6 @@ theorem extend_mem_le {α : WithTop Th} {γ : Th} (hγ : ¬ γ.IsZero) (hγα : 
   exact ⟨_, hq, hqp, extendAll_of_mem rfl,
     fun ξ hξ => extendAll_of_not_mem (Set.mem_singleton_iff.not.2 hξ)⟩
 
-/-- §3.3: "we may increase heights using blanks". -/
-theorem raise_mem_le {α : WithTop Th} {γ : Th} (hγ : ¬ γ.IsZero) (hγα : (γ : WithTop Th) < α)
-    {p : Cond} (hp : p ∈ Cs α) {ζ : Om1} (hζ : (p γ).height ≤ ζ) :
-    ∃ q ∈ Cs α, Cle α q p ∧ (q γ).listed = (p γ).listed ∧ (q γ).height = ζ ∧
-      (∀ t ξ, (q γ).seq t ξ = (p γ).seq t ξ) ∧ (p γ).colors ⊆ (q γ).colors ∧
-      ∀ ξ, ξ ≠ γ → q ξ = p ξ := by
-  have hx := preLegal_of_mem hp hγ hγα
-  obtain ⟨q, hq, hqp, hqγ, hqo⟩ := extend_mem_le (N := ∅) (s := fun _ _ => none) (S := ∅) hγ hγα hp
-    ⟨hζ, Set.countable_empty, Set.empty_subset _, fun _ h => h.elim, Set.countable_empty,
-      fun _ h => h.elim⟩
-  refine ⟨q, hq, hqp, by rw [hqγ, extend_listed, Set.union_empty], by rw [hqγ]; rfl,
-    fun t ξ => ?_, by rw [hqγ]; exact Set.subset_union_left.trans subset_extend_colors, hqo⟩
-  rw [hqγ, extend_seq]
-  by_cases ht : t ∈ (p γ).listed
-  · exact extSeq_old ht
-  · rw [extSeq_none ht (fun h => h.1), hx.seq_none_of_not_listed ht]
-
 /-- §3.3: "at unchanged height we may list further nodes or add colors, taking the indicated
 closure". -/
 theorem addNodes_mem_le {α : WithTop Th} {γ : Th} (hγ : ¬ γ.IsZero) (hγα : (γ : WithTop Th) < α)
@@ -699,12 +643,6 @@ def _root_.OCA.Datum.write (x : Datum) (ζ : Om1) (f : Node → Om1 → Option P
 section Write
 
 variable {x : Datum} {ζ : Om1} {f : Node → Om1 → Option PCode}
-
-theorem write_listed : (x.write ζ f).listed = x.listed := rfl
-
-theorem write_height : (x.write ζ f).height = ζ := rfl
-
-theorem write_seq : (x.write ζ f).seq = wrSeq x ζ f := rfl
 
 theorem subset_write_colors : x.colors ⊆ (x.write ζ f).colors := subset_colorClosure _ _
 
@@ -878,13 +816,6 @@ theorem ext_of_cle {α : WithTop Th} {γ : Th} (hγ : ¬ γ.IsZero) (hγα : (γ
   | tail _ hbc IH =>
     obtain ⟨-, hE, -⟩ := (le_iff hγ).1 (hbc γ hγα)
     exact Ext.trans IH hE
-
-/-- §3.3: "any two copies agree from the height of a condition listing them both". -/
-theorem copies_agree_of_cle {α : WithTop Th} {γ : Th} (hγ : ¬ γ.IsZero)
-    (hγα : (γ : WithTop Th) < α) {q p : Cond} (h : Cle α q p) {t t' : Node}
-    (ht : t ∈ (p γ).listed) (ht' : t' ∈ (p γ).listed) (hpr : t.pred = t'.pred) {ξ : Om1}
-    (h1 : (p γ).height ≤ ξ) (h2 : ξ < (q γ).height) : (q γ).seq t ξ = (q γ).seq t' ξ :=
-  (ext_of_cle hγ hγα h).copies t ht t' ht' hpr ξ h1 h2
 
 /-- §3.3: every node of a positive stage gets listed, with any countable height: the generic gives
 a sequence of length `ω₁` at every positive-stage node. -/

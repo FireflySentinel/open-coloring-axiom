@@ -125,13 +125,6 @@ theorem forces_meetsF_loc (hJ : DownClosed J) {F : CCode} (hF : F.nodes ⊆ J) (
   rw [val_meetsF_loc hJ hF]
   exact L2.forces_pull _
 
-theorem forces_memF_loc (hJ : DownClosed J) {F : CCode} (hF : F.nodes ⊆ J) {z : ℕ → PCode}
-    (hz : ∀ i, (z i).nodes ⊆ J) {x : PG spec γ} :
-    x ⊩ (memF wordAtom F (fun i => codeBits (z i))).val ↔
-      projPJ hJ x ⊩ (memF Pair.pjAtom F (fun i => (z i).bits Pair.pjAtom)).val := by
-  rw [val_memF_loc hJ hF hz]
-  exact L2.forces_pull _
-
 theorem forces_not_memF_loc (hJ : DownClosed J) {F : CCode} (hF : F.nodes ⊆ J) {z : ℕ → PCode}
     (hz : ∀ i, (z i).nodes ⊆ J) {x : PG spec γ} :
     x ⊩ (memF wordAtom F (fun i => codeBits (z i))).valᶜ ↔

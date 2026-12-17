@@ -111,14 +111,6 @@ theorem bkcIso_val (y : BK (Kc (J := J) hβγ L ν)) :
     (bkcIso hβ0 hDJ hν hLD hJd hdisj y).val.val =
       (y.c.val.val.1, y.c.val.val.2.merge (y.w.relab L ν)) := rfl
 
-theorem bkcIso_symm_c (z : PJ (γ : WithTop Th) γ (J ∪ ν '' L)) :
-    ((bkcIso (hβγ := hβγ) hβ0 hDJ hν hLD hJd hdisj).symm z).c.val.val =
-      (z.val.val.1, z.val.val.2.restrict J) := rfl
-
-theorem bkcIso_symm_w (z : PJ (γ : WithTop Th) γ (J ∪ ν '' L)) :
-    ((bkcIso (hβγ := hβγ) hβ0 hDJ hν hLD hJd hdisj).symm z).w =
-      KC.unrelab L ν (z.val.val.2.restrict (ν '' L)) := rfl
-
 theorem KC.relab_empty : KC.empty.relab L ν = Word.empty := by
   refine Fac.word_ext (fun i => rfl) fun r => ?_
   show (if h : ∃ t ∈ L, ν t = r then KC.empty.fin (Classical.choose h) else ∅) = ∅

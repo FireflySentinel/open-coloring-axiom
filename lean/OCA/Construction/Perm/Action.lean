@@ -23,8 +23,6 @@ structure NodeEquiv where
 
 namespace NodeEquiv
 
-instance : CoeFun NodeEquiv (fun _ => Node → Node) := ⟨fun π => π.toEquiv⟩
-
 variable (π σ : NodeEquiv)
 
 /-- The inverse bijection. -/
@@ -59,16 +57,9 @@ theorem ext' {π σ : NodeEquiv} (h1 : ∀ n, π.toEquiv n = σ.toEquiv n) (h2 :
   exact ⟨Equiv.ext h1, Equiv.ext h2⟩
 
 @[simp] theorem trans_symm : π.trans π.symm = refl := ext' (by simp) (by simp)
-@[simp] theorem symm_trans : π.symm.trans π = refl := ext' (by simp) (by simp)
-
-@[simp] theorem refl_symm : refl.symm = refl := ext' (fun _ => rfl) (fun _ => rfl)
 
 theorem symm_map_cohen (i : Dl) : π.toEquiv.symm (.cohen i) = .cohen (π.coh.symm i) :=
   π.symm.map_cohen i
-
-theorem coh_eq_of_apply {i i' : Dl} (h : π.toEquiv (.cohen i) = .cohen i') : π.coh i = i' := by
-  rw [π.map_cohen] at h
-  exact Node.cohen.inj h
 
 end NodeEquiv
 
@@ -103,8 +94,6 @@ def map (w : Word) : Word := ⟨fun i => w.str (π.coh.symm i), fun r => w.fin (
 @[simp] theorem map_str (w : Word) (i : Dl) : (w.map π).str i = w.str (π.coh.symm i) := rfl
 @[simp] theorem map_fin (w : Word) (r : Node) : (w.map π).fin r = w.fin (π.toEquiv.symm r) := rfl
 
-theorem map_map (w : Word) : (w.map π).map σ = w.map (π.trans σ) := rfl
-
 @[simp] theorem map_refl (w : Word) : w.map NodeEquiv.refl = w := rfl
 
 @[simp] theorem map_symm_map (w : Word) : (w.map π).map π.symm = w :=
@@ -112,11 +101,6 @@ theorem map_map (w : Word) : (w.map π).map σ = w.map (π.trans σ) := rfl
 
 @[simp] theorem map_map_symm (w : Word) : (w.map π.symm).map π = w :=
   ext' (fun _ => by simp) (fun _ => by simp)
-
-theorem map_injective : Function.Injective (Word.map π) := fun w v h => by
-  rw [← map_symm_map π w, h, map_symm_map]
-
-@[simp] theorem map_inj {w v : Word} : w.map π = v.map π ↔ w = v := (map_injective π).eq_iff
 
 theorem map_le_map_of_le {w v : Word} (h : w ≤ v) : w.map π ≤ v.map π :=
   ⟨fun _ => h.1 _, fun _ => h.2 _⟩
@@ -135,8 +119,6 @@ theorem Fin.map {w : Word} (h : w.Fin) : (w.map π).Fin := by
 
 @[simp] theorem fin_map {w : Word} : (w.map π).Fin ↔ w.Fin :=
   ⟨fun h => by simpa using h.map π.symm, fun h => h.map π⟩
-
-@[simp] theorem empty_map : Word.empty.map π = Word.empty := rfl
 
 @[simp] theorem map_eq_empty {w : Word} : w.map π = Word.empty ↔ w = Word.empty := by
   constructor
@@ -293,11 +275,6 @@ theorem map_map (y : PCode) : (y.map π).map σ = y.map (π.trans σ) := by
 @[simp] theorem map_map_symm (y : PCode) : (y.map π.symm).map π = y := by
   simpa [NodeEquiv.symm_symm] using map_symm_map π.symm y
 
-theorem map_injective : Function.Injective (PCode.map π) := fun a b h => by
-  rw [← map_symm_map π a, h, map_symm_map]
-
-@[simp] theorem map_inj {a b : PCode} : a.map π = b.map π ↔ a = b := (map_injective π).eq_iff
-
 theorem words_map (y : PCode) : (y.map π).words = Word.map π '' y.words := PtCode.words_map _ y
 
 theorem nodes_map (y : PCode) : (y.map π).nodes = π.toEquiv '' y.nodes := by
@@ -339,14 +316,6 @@ theorem map_map (F : CCode) : (F.map π).map σ = F.map (π.trans σ) := by
 @[simp] theorem map_symm_map (F : CCode) : (F.map π).map π.symm = F := by
   rw [map_map, NodeEquiv.trans_symm, map_refl]
 
-@[simp] theorem map_map_symm (F : CCode) : (F.map π.symm).map π = F := by
-  simpa [NodeEquiv.symm_symm] using map_symm_map π.symm F
-
-theorem map_injective : Function.Injective (CCode.map π) := fun a b h => by
-  rw [← map_symm_map π a, h, map_symm_map]
-
-@[simp] theorem map_inj {a b : CCode} : a.map π = b.map π ↔ a = b := (map_injective π).eq_iff
-
 @[simp] theorem dim_map (F : CCode) : (F.map π).dim = F.dim := ColorCode.map_dim _ F
 
 theorem words_map (F : CCode) : (F.map π).words = Word.map π '' F.words :=
@@ -370,9 +339,6 @@ theorem map_congr {F : CCode} (h : ∀ n ∈ F.nodes, π.toEquiv n = σ.toEquiv 
 
 theorem map_eq_self {F : CCode} (h : ∀ n ∈ F.nodes, π.toEquiv n = n) : F.map π = F :=
   (map_congr π NodeEquiv.refl h).trans (map_refl F)
-
-@[simp] theorem map_dop (F : CCode) (e : Finset ℕ) (a b : Stem) :
-    CCode.map π (.dop F e a b) = .dop (CCode.map π F) e a b := rfl
 
 @[simp] theorem map_sec (F : CCode) (e : Finset ℕ) (y : ℕ → PCode) :
     CCode.map π (.sec F e y) = .sec (CCode.map π F) e (fun i => PCode.map π (y i)) := rfl
@@ -430,11 +396,6 @@ theorem map_map (x : Datum) : (x.map π).map σ = x.map (π.trans σ) := by
 
 @[simp] theorem map_map_symm (x : Datum) : (x.map π.symm).map π = x := by
   simpa [NodeEquiv.symm_symm] using map_symm_map π.symm x
-
-theorem map_injective : Function.Injective (Datum.map π) := fun a b h => by
-  rw [← map_symm_map π a, h, map_symm_map]
-
-@[simp] theorem map_inj {a b : Datum} : a.map π = b.map π ↔ a = b := (map_injective π).eq_iff
 
 @[simp] theorem empty_map : Datum.empty.map π = Datum.empty :=
   ext' (by simp [Datum.empty]) rfl (fun _ _ => rfl) (by simp [Datum.empty])
@@ -501,25 +462,10 @@ theorem map_map (p : Cond) : (p.map π).map σ = p.map (π.trans σ) := by
   funext ξ
   simp
 
-theorem map_injective : Function.Injective (Cond.map π) := fun a b h => by
-  rw [← map_symm_map π a, h, map_symm_map]
-
-@[simp] theorem map_inj {a b : Cond} : a.map π = b.map π ↔ a = b := (map_injective π).eq_iff
-
 theorem restrict_map (p : Cond) (α : Th) : (p.restrict α).map π = (p.map π).restrict α := by
   funext ξ
   simp only [map_apply, restrict]
   split_ifs <;> simp
-
-theorem splice_map (q p : Cond) (α : Th) :
-    (Cond.splice q p α).map π = Cond.splice (q.map π) (p.map π) α := by
-  funext ξ
-  simp only [map_apply, splice]
-  split_ifs <;> rfl
-
-@[simp] theorem one_map : Cond.one.map π = Cond.one := by
-  funext ξ
-  simp [Cond.one]
 
 @[simp] theorem supp_map (p : Cond) : (p.map π).supp = p.supp := by
   ext ξ
@@ -527,14 +473,6 @@ theorem splice_map (q p : Cond) (α : Th) :
 
 @[simp] theorem small_map {p : Cond} : (p.map π).Small ↔ p.Small := by
   simp [Small]
-
-theorem image_map_symm (S : Set Cond) : Cond.map π '' S = Cond.map π.symm ⁻¹' S := by
-  ext p
-  constructor
-  · rintro ⟨q, hq, rfl⟩
-    simpa using hq
-  · intro hp
-    exact ⟨_, hp, by simp⟩
 
 end Cond
 
@@ -548,15 +486,8 @@ theorem Datum.mem_nodes {x : Datum} {n : Node} :
     n ∈ x.nodes ↔ n ∈ x.listed ∨ (∃ y ∈ x.codes, n ∈ y.nodes) ∨ ∃ F ∈ x.colors, n ∈ F.nodes := by
   simp only [Datum.nodes, Set.mem_union, Set.mem_iUnion, exists_prop, or_assoc]
 
-theorem Datum.nodes_map (x : Datum) : (x.map π).nodes = π.toEquiv '' x.nodes := by
-  simp only [Datum.nodes, Datum.map_listed, Datum.codes_map, Datum.map_colors, Set.biUnion_image,
-    PCode.nodes_map, CCode.nodes_map, Set.image_union, Set.image_iUnion₂]
-
 theorem Cond.mem_nodes {p : Cond} {n : Node} : n ∈ p.nodes ↔ ∃ ξ, n ∈ (p ξ).nodes := by
   simp only [Cond.nodes, Set.mem_iUnion]
-
-theorem Cond.nodes_map (p : Cond) : (p.map π).nodes = π.toEquiv '' p.nodes := by
-  simp only [Cond.nodes, Cond.map_apply, Datum.nodes_map, Set.image_iUnion]
 
 theorem Datum.map_congr {x : Datum} (hx : x.Small)
     (h : ∀ n ∈ x.nodes, π.toEquiv n = σ.toEquiv n) : x.map π = x.map σ := by
@@ -575,10 +506,6 @@ theorem Datum.map_congr {x : Datum} (hx : x.Small)
   · simp only [Datum.map_colors]
     exact Set.image_congr fun F hF => CCode.map_congr π σ fun n hn =>
       h n (Datum.mem_nodes.2 (Or.inr (Or.inr ⟨F, hF, hn⟩)))
-
-theorem Datum.map_eq_self {x : Datum} (hx : x.Small) (h : ∀ n ∈ x.nodes, π.toEquiv n = n) :
-    x.map π = x :=
-  (Datum.map_congr hx h).trans (Datum.map_refl x)
 
 theorem Cond.map_congr {p : Cond} (hp : p.Small)
     (h : ∀ n ∈ p.nodes, π.toEquiv n = σ.toEquiv n) : p.map π = p.map σ := by

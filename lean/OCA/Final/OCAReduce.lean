@@ -55,14 +55,6 @@ structure Hyp (p : PO) (R X U : sys.Name) : Prop where
     ⨆ i : ℕ × ℕ × ℕ × ℕ, IvN R x i.1 i.2.1 ⊓ IvN R y i.2.2.1 i.2.2.2 ⊓
       PGv R X U i.1 i.2.1 i.2.2.1 i.2.2.2
 
-theorem Hyp.mono {p q : PO} {R X U : sys.Name} (h : Hyp p R X U) (hq : q ≤ p) : Hyp q R X U where
-  dlo := isDLO_mono (PO.le_def.mp hq) h.dlo
-  sub x r hr := h.sub x r (hr.trans hq)
-  cut x := isCut_mono (inf_le_inf_right _ (PO.le_def.mp hq)) (h.cut x)
-  pairs x y := le_trans (inf_le_inf_right _ (PO.le_def.mp hq)) (h.pairs x y)
-  isOpen x y := le_trans (inf_le_inf_right _ (inf_le_inf_right _ (inf_le_inf_right _
-    (PO.le_def.mp hq)))) (h.isOpen x y)
-
 /-! ## `PGv` is monotone and symmetric -/
 
 theorem PGv_apply (R X U x y : sys.Name) (a b c d : ℕ) :

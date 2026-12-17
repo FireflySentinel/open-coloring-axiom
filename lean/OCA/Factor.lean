@@ -641,8 +641,6 @@ section Atoms
 omit [Preorder P]
 variable {Q : Set P → Prop}
 
-theorem allAtoms_meets {A : Set P} : AllAtoms Q (.meets A) ↔ Q A := Iff.rfl
-
 theorem allAtoms_not {φ : BForm P} : AllAtoms Q (.not φ) ↔ AllAtoms Q φ := Iff.rfl
 
 theorem allAtoms_iInf {φ : ℕ → BForm P} : AllAtoms Q (.iInf φ) ↔ ∀ n, AllAtoms Q (φ n) := Iff.rfl
@@ -1002,23 +1000,6 @@ theorem factor_reduction {β : WithTop Th} {J : Set Node} (hJd : DownClosed J) {
 /-- `C_α * S[J]`: the pairs of `C_α * S_β` whose word is supported by `J`. -/
 abbrev PJ (α β : WithTop Th) (J : Set Node) : Type := {x : Pt α β // x.val.2.supp ⊆ J}
 
-/-- Lemma 4.1 (ii): `C_α * S[J]` is a complete suborder of `C_α * S_β` (`β ≤ α`), with
-`(p, s) ↦ (p, s|J)` as reduction. -/
-theorem factor_completeEmb {α β : WithTop Th} (hβα : β ≤ α) {J : Set Node} (hJd : DownClosed J) :
-    CompleteEmb (fun x : PJ α β J => (x.val : Pt α β)) where
-  mono _ _ h := h
-  incompat a b hab hc := by
-    apply hab
-    obtain ⟨z, hza, hzb⟩ := hc
-    have hπ := projP_isRes hβα hJd
-    exact ⟨⟨projP hJd z, supp_restrict_subset _ _⟩, (hπ.mono hza).trans_eq (projJ_eq_self a.prop),
-      (hπ.mono hzb).trans_eq (projJ_eq_self b.prop)⟩
-  reduction y := by
-    have hπ := projP_isRes hβα hJd
-    refine ⟨⟨projP hJd y, supp_restrict_subset _ _⟩, fun q hq => ?_⟩
-    obtain ⟨z, hz1, hz2⟩ := hπ.red (show q.val ≤ projP hJd y from hq)
-    exact ⟨z, hz1.trans_eq (projJ_eq_self q.prop), hz2⟩
-
 /-- The reduction of `(p, s)` to `C_α * S[J]` is `(p, s|J)`: every strengthening of it in
 `C_α * S[J]` is compatible with `(p, s)`. -/
 theorem factor_reduction_pair {α β : WithTop Th} (hβα : β ≤ α) {J : Set Node}
@@ -1026,27 +1007,6 @@ theorem factor_reduction_pair {α β : WithTop Th} (hβα : β ≤ α) {J : Set 
     Compat q.val y := by
   obtain ⟨z, hz1, hz2⟩ := (projP_isRes hβα hJd).red hq
   exact ⟨z, hz1.trans_eq (projJ_eq_self q.prop), hz2⟩
-
-/-- Lemma 4.1 (ii) for two downward closed sets `J ⊆ J'`: `S[J]` is complete in `S[J']`. -/
-theorem factor_completeEmb_incl {α β : WithTop Th} (hβα : β ≤ α) {J J' : Set Node}
-    (hJJ' : J ⊆ J') (hJd : DownClosed J) (hJ'd : DownClosed J') :
-    CompleteEmb (fun x : PJ α β J => (⟨x.val, x.prop.trans hJJ'⟩ : PJ α β J')) where
-  mono _ _ h := h
-  incompat a b hab hc := by
-    apply hab
-    obtain ⟨z, hza, hzb⟩ := hc
-    have hπ := projP_isRes hβα hJd
-    exact ⟨⟨projP hJd z.val, supp_restrict_subset _ _⟩,
-      (hπ.mono hza).trans_eq (projJ_eq_self a.prop), (hπ.mono hzb).trans_eq (projJ_eq_self b.prop)⟩
-  reduction y := by
-    have hπ := projP_isRes hβα hJd
-    have hπ' := projP_isRes hβα hJ'd
-    refine ⟨⟨projP hJd y.val, supp_restrict_subset _ _⟩, fun q hq => ?_⟩
-    obtain ⟨z, hz1, hz2⟩ := hπ.red (show q.val ≤ projP hJd y.val from hq)
-    have hz1' : z ≤ q.val := hz1.trans_eq (projJ_eq_self q.prop)
-    exact ⟨⟨projP hJ'd z, supp_restrict_subset _ _⟩,
-      (hπ'.mono hz1').trans_eq (projJ_eq_self (q.prop.trans hJJ')),
-      (hπ'.mono hz2).trans_eq (projJ_eq_self y.prop)⟩
 
 /-! ## Lemma 4.1 (iii): the factorization (6) -/
 
@@ -1189,15 +1149,6 @@ theorem decomp_back {β : Th} {J L : Set Node} (hL : L ⊆ D β) :
         obtain ⟨_, hxL⟩ := exists_of_mem_cliqueVal hρ0 hcl
         have := (forces_cliqueRO.1 hxL r hr).mono (x' := ⟨_, hm⟩) ⟨le_rfl, hle⟩
         rwa [hfin] at this
-
-/-- An order isomorphism is a complete embedding. -/
-theorem completeEmb_of_orderIso {P Q : Type} [Preorder P] [Preorder Q] (e : P ≃o Q) :
-    CompleteEmb e where
-  mono _ _ h := e.monotone h
-  incompat a b hab hc := hab (by
-    obtain ⟨z, h1, h2⟩ := hc
-    exact ⟨e.symm z, by simpa using e.symm.monotone h1, by simpa using e.symm.monotone h2⟩)
-  reduction p := ⟨e.symm p, fun q hq => ⟨e q, le_rfl, by simpa using e.monotone hq⟩⟩
 
 end Fac
 
@@ -1358,33 +1309,6 @@ def bkIso (hβ : (β : WithTop Th) < α) (hJd : DownClosed J) (hL : L ⊆ D β) 
     change (p, (w.restrict J).merge (w.restrict L)) = (p, w)
     rw [restrict_merge_self hs hJL]
   map_rel_iff' {x y} := bkTo_le_iff hβ hJd hL hJL x y
-
-theorem bkIso_apply (hβ : (β : WithTop Th) < α) (hJd : DownClosed J) (hL : L ⊆ D β)
-    (hJL : Disjoint J L) (x : BK α β J L) :
-    ((bkIso hβ hJd hL hJL x).val.val) = (x.val.1, x.val.2.1.merge x.val.2.2) := rfl
-
-theorem bkIso_symm_apply (hβ : (β : WithTop Th) < α) (hJd : DownClosed J) (hL : L ⊆ D β)
-    (hJL : Disjoint J L) (y : PJ α α (J ∪ L)) :
-    ((bkIso hβ hJd hL hJL).symm y).val =
-      (y.val.val.1, y.val.val.2.restrict J, y.val.val.2.restrict L) := rfl
-
-/-- `C_α * B` is a complete suborder of `C_α * (B * K)` via `(p, b) ↦ (p, b, ∅)`. -/
-theorem bk_completeEmb (hβ : (β : WithTop Th) < α) (hJd : DownClosed J) (hL : L ⊆ D β)
-    (hJL : Disjoint J L) (hJLd : DownClosed (J ∪ L)) :
-    CompleteEmb (fun x : PJ α α J =>
-      (bkIso hβ hJd hL hJL).symm ⟨x.val, x.prop.trans Set.subset_union_left⟩) :=
-  (completeEmb_of_orderIso (bkIso hβ hJd hL hJL).symm).comp
-    (factor_completeEmb_incl le_rfl Set.subset_union_left hJd hJLd)
-
-/-- The image of `(p, b)` in `C_α * (B * K)` is `(p, b, ∅)`. -/
-theorem bk_completeEmb_apply (hβ : (β : WithTop Th) < α) (hJd : DownClosed J) (hL : L ⊆ D β)
-    (hJL : Disjoint J L) (x : PJ α α J) :
-    ((bkIso hβ hJd hL hJL).symm ⟨x.val, x.prop.trans Set.subset_union_left⟩).val =
-      (x.val.val.1, x.val.val.2, Word.empty) := by
-  rw [bkIso_symm_apply]
-  dsimp only
-  rw [restrict_eq_self x.prop,
-    restrict_eq_empty fun n hn hnL => Set.disjoint_left.1 hJL (x.prop hn) hnL]
 
 /-- Under the hypotheses of (6) (`D_{<β} ⊆ J`, `L ⊆ D(β)`), `J ∪ L` is downward closed. -/
 theorem factor_downClosed_union (hDJ : Dlt (β : WithTop Th) ⊆ J) (hJd : DownClosed J)
@@ -1575,9 +1499,6 @@ def resP (x : Pt α β) : Pt (γ : WithTop Th) β :=
   ⟨(x.val.1.restrict γ, x.val.2), restrict_mem_Cset x.mem.1 hγα,
     (sok_restrict_iff hβγ _ _).2 x.mem.2⟩
 
-@[simp] theorem resP_val (x : Pt α β) : (resP hγα hβγ x).val = (x.val.1.restrict γ, x.val.2) :=
-  rfl
-
 /-- Lemma 4.1 (i): the restriction is a projection of `C_α * S_β` onto `C_γ * S_β`. -/
 theorem resP_isProj : L2.IsProj (resP hγα hβγ) where
   mono a b h := ⟨ctRes_mono hγα h.1, h.2⟩
@@ -1616,51 +1537,11 @@ theorem resP_preF_memF (F : CCode) (y : ℕ → PCode) :
   rw [L2.preF_memF]
   simp only [resP_pre_wordAtom, resP_preBits_codeBits]
 
-theorem resP_preF_adjF (y y' : PCode) :
-    L2.preF (resP hγα hβγ)
-        (adjF (codeBits y : Bits (Pt (γ : WithTop Th) β)) (codeBits y')) =
-      adjF (codeBits y : Bits (Pt α β)) (codeBits y') := by
-  rw [L2.preF_adjF, resP_preBits_codeBits, resP_preBits_codeBits]
-
-theorem resP_preF_eqF (y y' : PCode) :
-    L2.preF (resP hγα hβγ)
-        (eqF (codeBits y : Bits (Pt (γ : WithTop Th) β)) (codeBits y')) =
-      eqF (codeBits y : Bits (Pt α β)) (codeBits y') := by
-  rw [L2.preF_eqF, resP_preBits_codeBits, resP_preBits_codeBits]
-
-/-- Lemma 4.1 (i): membership of a tuple of codes in a color has the same value in `C_α * S_β`
-and in `C_γ * S_β`. -/
-theorem forces_memF_resP (F : CCode) (y : ℕ → PCode) (x : Pt α β) :
-    x ⊩ (memF wordAtom F (fun i => codeBits (y i))).val ↔
-      resP hγα hβγ x ⊩ (memF wordAtom F (fun i => codeBits (y i))).val := by
-  rw [← resP_preF_memF hγα hβγ, L2.val_preF (resP_isProj hγα hβγ)]
-  exact Iff.rfl
-
 theorem forces_not_memF_resP (F : CCode) (y : ℕ → PCode) (x : Pt α β) :
     x ⊩ (memF wordAtom F (fun i => codeBits (y i))).valᶜ ↔
       resP hγα hβγ x ⊩ (memF wordAtom F (fun i => codeBits (y i))).valᶜ := by
   rw [← resP_preF_memF hγα hβγ, L2.val_preF (resP_isProj hγα hβγ),
     ← L2.pull_compl (resP_isProj hγα hβγ)]
-  exact Iff.rfl
-
-/-- Lemma 4.1 (i): adjacency of two codes has the same value in `C_α * S_β` and `C_γ * S_β`. -/
-theorem forces_adjF_resP (y y' : PCode) (x : Pt α β) :
-    x ⊩ (adjF (codeBits y) (codeBits y')).val ↔
-      resP hγα hβγ x ⊩ (adjF (codeBits y) (codeBits y')).val := by
-  rw [← resP_preF_adjF hγα hβγ, L2.val_preF (resP_isProj hγα hβγ)]
-  exact Iff.rfl
-
-/-- Lemma 4.1 (i): equality of two codes has the same value in `C_α * S_β` and `C_γ * S_β`. -/
-theorem forces_eqF_resP (y y' : PCode) (x : Pt α β) :
-    x ⊩ (eqF (codeBits y) (codeBits y')).val ↔
-      resP hγα hβγ x ⊩ (eqF (codeBits y) (codeBits y')).val := by
-  rw [← resP_preF_eqF hγα hβγ, L2.val_preF (resP_isProj hγα hβγ)]
-  exact Iff.rfl
-
-/-- Any statement pulled back along `resP`. -/
-theorem forces_preF_resP (φ : BForm (Pt (γ : WithTop Th) β)) (x : Pt α β) :
-    x ⊩ (L2.preF (resP hγα hβγ) φ).val ↔ resP hγα hβγ x ⊩ φ.val := by
-  rw [L2.val_preF (resP_isProj hγα hβγ)]
   exact Iff.rfl
 
 end Res
@@ -1679,19 +1560,6 @@ theorem forcedOne_memF_restrict_iff {α : WithTop Th} {γ : Th} (hγα : (γ : W
       (⟨(p, Word.empty), factor_pair_empty_mem hp⟩ : Pt α (γ : WithTop Th)) ⊩
         (memF wordAtom F (fun i => codeBits (y i))).valᶜ := by
   rw [forces_not_memF_resP hγα le_rfl F y]
-  constructor
-  · rintro ⟨_, h⟩
-    exact h
-  · intro h
-    exact ⟨_, h⟩
-
-/-- The same for an arbitrary statement of `C_γ * S_γ`, pulled back along `resP`. -/
-theorem forcedOne_preF_restrict_iff {α : WithTop Th} {γ : Th} (hγα : (γ : WithTop Th) ≤ α) {p : Cond}
-    (hp : p ∈ Cs α) (φ : BForm (PG spec γ)) :
-    p.restrict γ ∈ forcedOne spec γ φ.val ↔
-      (⟨(p, Word.empty), factor_pair_empty_mem hp⟩ : Pt α (γ : WithTop Th)) ⊩
-        (L2.preF (resP hγα le_rfl) φ).val := by
-  rw [forces_preF_resP hγα le_rfl]
   constructor
   · rintro ⟨_, h⟩
     exact h

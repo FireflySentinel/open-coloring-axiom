@@ -63,9 +63,6 @@ def qQuot : QFam
       WithTop.recTopCoe (unitQ ⊤ ∅) (fun γ => quotQ γ J₀ F) ℓ
   | _ => unitQ ⊤ ∅
 
-theorem qQuot_apply (γ : Th) (J₀ : Set Node) (F : CCode) :
-    qQuot [Obj.lay (γ : WithTop Th), Obj.nset J₀, Obj.ccode F] = quotQ γ J₀ F := rfl
-
 theorem QuotValid.mono {γ : Th} {J₀ : Set Node} {F : CCode} {a : Word} {W : CCode} {c d : Cond}
     (h : QuotValid γ J₀ F a W d) (hcd : Cle γ c d) : QuotValid γ J₀ F a W c :=
   fun c' hc' => h c' (cle_trans hc' hcd)

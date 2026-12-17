@@ -71,7 +71,6 @@ theorem cliqueVal_unfold (H : Th → LayerSpec) (ρ : Th) (w : Word) :
   rw [WellFounded.fix_eq]
   rfl
 
-
 /-- Word legality below `β` only uses the valuation below `β`. -/
 theorem inSWith_congr {H : Th → LayerSpec} {cv cv' : Th → Word → Set (Cond × Word)} {β : WithTop Th}
     (h : ∀ ρ : Th, (ρ : WithTop Th) < β → cv ρ = cv' ρ) (w : Word) :
@@ -109,12 +108,6 @@ theorem getElem?_pad {l : List Bool} {n : ℕ} (h : l.length ≤ n) (b : Bool) :
   rw [hlen] at e
   exact e
 
-theorem getElem?_of_prefix {l m : List Bool} (h : l <+: m) {n : ℕ} {b : Bool}
-    (hl : l[n]? = some b) : m[n]? = some b := by
-  obtain ⟨t, rfl⟩ := h
-  obtain ⟨hn, -⟩ := List.getElem?_eq_some_iff.1 hl
-  rw [List.getElem?_append_left hn, hl]
-
 /-! ### Words -/
 
 theorem word_ext {a b : Word} (h1 : a.str = b.str) (h2 : a.fin = b.fin) : a = b := by
@@ -122,9 +115,6 @@ theorem word_ext {a b : Word} (h1 : a.str = b.str) (h2 : a.fin = b.fin) : a = b 
   cases b
   simp only [Word.mk.injEq]
   exact ⟨h1, h2⟩
-
-theorem word_le_empty (w : Word) : w ≤ Word.empty :=
-  Word.le_def.2 ⟨fun _ => List.nil_prefix, fun _ => Finset.empty_subset _⟩
 
 theorem word_empty_fin : Word.empty.Fin :=
   ⟨Set.finite_empty.subset fun _ hk => (hk rfl).elim,

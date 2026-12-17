@@ -57,13 +57,6 @@ def memAux (d : Finset ℕ) (M : Stem → BForm P) (x : ℕ → Bits P) : BForm 
 theorem memF_eq_memAux {W : Type} (atom : W → Set P) (F : ColorCode W) (x : ℕ → Bits P) :
     memF atom F x = memAux F.dim (meetsF atom F) x := rfl
 
-/-- The conjunction defining `eqColorF`, with the coordinates as a parameter. -/
-def eqAux (d : Finset ℕ) (M M' : Stem → BForm P) : BForm P :=
-  bigAnd (fun σ : FStem d => iff (M σ.toStem) (M' σ.toStem))
-
-theorem eqColorF_eq_eqAux {W : Type} (atom : W → Set P) (F F' : ColorCode W) :
-    eqColorF atom F F' = eqAux F.dim (meetsF atom F) (meetsF atom F') := rfl
-
 theorem meetsF_comp : ∀ F : ColorCode W, meetsF (atom ∘ f) F = meetsF atom (F.map f)
   | .tree d T => by
     funext σ
@@ -78,14 +71,6 @@ theorem meetsF_comp : ∀ F : ColorCode W, meetsF (atom ∘ f) F = meetsF atom (
 theorem memF_comp (F : ColorCode W) (x : ℕ → Bits P) :
     memF (atom ∘ f) F x = memF atom (F.map f) x := by
   rw [memF_eq_memAux, memF_eq_memAux, meetsF_comp, ColorCode.map_dim]
-
-theorem eqColorF_comp (F F' : ColorCode W) :
-    eqColorF (atom ∘ f) F F' = eqColorF atom (F.map f) (F'.map f) := by
-  rw [eqColorF_eq_eqAux, eqColorF_eq_eqAux, meetsF_comp, meetsF_comp, ColorCode.map_dim]
-
-theorem memConstF_comp (F : ColorCode W) (z : Zω) :
-    memConstF (atom ∘ f) F z = memConstF atom (F.map f) z := by
-  simp only [memConstF, meetsF_comp, ColorCode.map_dim]
 
 end
 

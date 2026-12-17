@@ -70,30 +70,14 @@ theorem zero_le (ξ : Th) : Th.zero ≤ ξ := by
   rw [← rank_le_rank, rank_zero]
   exact _root_.zero_le
 
-theorem succ_ne_zero (γ : Th) : γ.succ ≠ Th.zero := by
-  intro h
-  have := congrArg Th.rank h
-  rw [rank_succ, rank_zero] at this
-  exact Order.succ_ne_bot _ this
-
 /-- Stage `0` is the Cohen stage. -/
 theorem isZero_zero : Th.zero.IsZero := rfl
 
 theorem isZero_iff {ξ : Th} : ξ.IsZero ↔ ξ = Th.zero := Iff.rfl
 
-/-- Successor stages are positive. -/
-theorem not_isZero_succ (γ : Th) : ¬ γ.succ.IsZero := succ_ne_zero γ
-
 /-- A positive stage lies above stage `0`. -/
 theorem zero_lt_of_not_isZero {ξ : Th} (h : ¬ ξ.IsZero) : Th.zero < ξ :=
   lt_of_le_of_ne (zero_le ξ) (Ne.symm h)
-
-/-- Stages above another stage are positive. -/
-theorem not_isZero_of_lt {η ξ : Th} (h : η < ξ) : ¬ ξ.IsZero := by
-  intro h0
-  rw [isZero_iff] at h0
-  subst h0
-  exact absurd (zero_le η) (not_le.2 h)
 
 /-- Coercion to `WithTop`. -/
 theorem coe_lt_coe {η ξ : Th} : (η : WithTop Th) < ξ ↔ η < ξ := WithTop.coe_lt_coe
@@ -124,10 +108,6 @@ theorem mem_layerNodes_layer {H : Th → LayerSpec} {ξ : Th} {n : Node}
     exact h0.symm
   · obtain ⟨j, i, rfl, -⟩ := h
     rfl
-
-/-- `D(ξ)` as computed by `buildLayer`. -/
-theorem buildLayer_nodes (H : Th → LayerSpec) (ξ : Th) :
-    (buildLayer H ξ).nodes = layerNodes H ξ := rfl
 
 /-- Legality at the stage `ξ` as computed by `buildLayer`. -/
 theorem buildLayer_legal (H : Th → LayerSpec) (ξ : Th) (x : Datum) :
@@ -235,14 +215,6 @@ theorem roMap_iSup (e : P ≃o P') {ι : Sort*} (φ : ι → RO P) :
     rw [exists_le_iff e (e r)]
     simp only [forces_roMap, OrderIso.symm_apply_apply]
 
-theorem roMap_bot (e : P ≃o P') : roMap e (⊥ : RO P) = ⊥ :=
-  RO.ext_forces fun q => by
-    simp only [forces_roMap]
-    exact ⟨fun h => (not_forces_bot _ h).elim, fun h => (not_forces_bot _ h).elim⟩
-
-theorem roMap_top (e : P ≃o P') : roMap e (⊤ : RO P) = ⊤ :=
-  RO.ext_forces fun q => by simp only [forces_roMap, forces_top]
-
 theorem roMap_reg (e : P ≃o P') (s : Set P) : roMap e (RO.reg s) = RO.reg (e '' s) :=
   RO.ext_forces fun q => by
     rw [forces_roMap, forces_reg, forces_reg, forall_le_iff e q]
@@ -305,12 +277,6 @@ theorem bmap_or (φ ψ : BForm P) : bmap f (BF.or φ ψ) = BF.or (bmap f φ) (bm
   funext n
   split_ifs <;> rfl
 
-theorem bmap_imp (φ ψ : BForm P) : bmap f (BF.imp φ ψ) = BF.imp (bmap f φ) (bmap f ψ) := by
-  simp only [BF.imp, bmap_or, bmap_not]
-
-theorem bmap_iff (φ ψ : BForm P) : bmap f (BF.iff φ ψ) = BF.iff (bmap f φ) (bmap f ψ) := by
-  simp only [BF.iff, bmap_and, bmap_imp]
-
 theorem bmap_ofProp (h : Prop) : bmap f (BF.ofProp h : BForm P) = BF.ofProp h := by
   unfold BF.ofProp
   split_ifs
@@ -341,9 +307,6 @@ theorem bmap_bitF (x : Bits P) (n : ℕ) (v : Fin 3) :
     bmap f (bitF x n v) = bitF (mapBits f x) n v := by
   unfold bitF
   split_ifs <;> simp only [bmap_and, bmap_not, bmap_meets, mapBits]
-
-theorem bmap_eqF (x x' : Bits P) : bmap f (eqF x x') = eqF (mapBits f x) (mapBits f x') := by
-  simp only [eqF, bmap_iInf, bmap_bigOr, bmap_and, bmap_bitF]
 
 theorem bmap_adjF (x x' : Bits P) : bmap f (adjF x x') = adjF (mapBits f x) (mapBits f x') := by
   simp only [adjF, bmap_iSup, bmap_or, bmap_and, bmap_bitF]
@@ -390,10 +353,6 @@ theorem bmap_meetsF (F : ColorCode W) (σ : Stem) :
 theorem bmap_memF (F : ColorCode W) (x : ℕ → Bits P) :
     bmap f (memF atom F x) = memF (fun w => f '' atom w) F (fun i => mapBits f (x i)) := by
   simp only [memF, bmap_bigAnd, bmap_bigOr, bmap_and, bmap_tupleStemF, bmap_meetsF]
-
-theorem bmap_eqColorF (F F' : ColorCode W) :
-    bmap f (eqColorF atom F F') = eqColorF (fun w => f '' atom w) F F' := by
-  simp only [eqColorF, bmap_bigAnd, bmap_iff, bmap_meetsF]
 
 end Codes
 
@@ -472,23 +431,6 @@ def ctIso {α : WithTop Th} (h : Agree H H' α) : CT H α ≃o CT H' α where
   right_inv _ := rfl
   map_rel_iff' {a b} := (ct_le_congr h a.mem b.mem _ _).symm
 
-@[simp] theorem ctIso_val {α : WithTop Th} (h : Agree H H' α) (a : CT H α) :
-    (ctIso h a).val = a.val := rfl
-
-@[simp] theorem ctIso_symm_val {α : WithTop Th} (h : Agree H H' α) (a : CT H' α) :
-    ((ctIso h).symm a).val = a.val := rfl
-
-/-- The order of `C_α` on raw conditions only depends on the stages below `α`. -/
-theorem CLe_congr {α : WithTop Th} (h : Agree H H' α) (p q : Cond) :
-    CLe H α p q ↔ CLe H' α p q := by
-  constructor
-  · rintro ⟨hp, hq, hpq⟩
-    exact ⟨(mem_Cset_congr h).1 hp, (mem_Cset_congr h).1 hq, (ct_le_congr h hp hq _ _).1 hpq⟩
-  · rintro ⟨hp, hq, hpq⟩
-    have hp0 := (mem_Cset_congr h).2 hp
-    have hq0 := (mem_Cset_congr h).2 hq
-    exact ⟨hp0, hq0, (ct_le_congr h hp0 hq0 hp hq).2 hpq⟩
-
 /-- Word legality only depends on the stages below `β` and on the clique valuation at the positive
 stages below `β`. -/
 theorem inSWith_congr {cv cv' : Th → Word → Set (Cond × Word)} {β : WithTop Th}
@@ -526,11 +468,6 @@ def ptIso : PT H cv α β ≃o PT H' cv' α β where
     show (_ ∧ _) ↔ (_ ∧ _)
     exact and_congr_left' (ct_le_congr hα x.mem.1 y.mem.1 _ _).symm
 
-@[simp] theorem ptIso_val (x : PT H cv α β) : (ptIso hα hβ hcv x).val = x.val := rfl
-
-@[simp] theorem ptIso_symm_val (x : PT H' cv' α β) :
-    ((ptIso hα hβ hcv).symm x).val = x.val := rfl
-
 /-- Atoms that only read the pair are preserved. -/
 theorem image_ptIso_setOf (Q : Cond × Word → Prop) :
     ptIso hα hβ hcv '' {x | Q x.val} = {x | Q x.val} := by
@@ -544,13 +481,6 @@ theorem image_ptIso_setOf (Q : Cond × Word → Prop) :
 @[simp] theorem image_wordAtom (w : Word) :
     ptIso hα hβ hcv '' (wordAtom w) = wordAtom w :=
   image_ptIso_setOf hα hβ hcv (fun v => v.2 ≤ w)
-
-@[simp] theorem image_condAtom (p : Cond) :
-    ptIso hα hβ hcv '' (condAtom p) = condAtom p := by
-  have := image_ptIso_setOf hα hβ hcv (fun v => CLe H α v.1 p)
-  refine this.trans ?_
-  ext x
-  exact CLe_congr hα _ _
 
 @[simp] theorem image_filledAtom (γ : Th) (t : Node) (ξ : Om1) :
     ptIso hα hβ hcv '' (filledAtom γ t ξ) = filledAtom γ t ξ :=
@@ -645,10 +575,6 @@ theorem cliqueVal_pos (H : Th → LayerSpec) {ρ : Th} (h0 : ¬ ρ.IsZero) (w : 
     cliqueVal H ρ w = PT.val '' (cliqueRO H (cliqueVal H) ρ w).carrier := by
   rw [cliqueVal_eq, ite_eq_right h0]
 
-/-- `p ⊩ w ∈ S_β` only depends on the stages below `β`. -/
-theorem inS_congr {β : WithTop Th} (h : Agree H H' β) (w : Word) : inS H β w = inS H' β w :=
-  inSWith_congr h (fun ρ _ hρ => cliqueVal_congr ρ (h.mono (Th.succ_le_of_coe_lt hρ))) w
-
 /-- `C_α * S_β` for two histories agreeing below `α` and `β`. -/
 abbrev ptmIso {α β : WithTop Th} (hα : Agree H H' α) (hβ : Agree H H' β) :
     PTm H α β ≃o PTm H' α β :=
@@ -692,13 +618,6 @@ theorem roMap_memF_codes {γ : Th} (h : Agree H H' (γ : WithTop Th)) (F : CCode
       (memF wordAtom F (fun i => codeBits (y i))).val := by
   rw [← val_bmap, bmap_memF]
   simp only [image_wordAtom, mapBits_codeBits]
-
-/-- `p ⊩_{C_γ} (1_{S_γ} ⊩ y ∉ F)` only depends on the stages below `γ`. -/
-theorem forcedOne_notMemF_congr {γ : Th} (h : Agree H H' (γ : WithTop Th)) (F : CCode)
-    (y : ℕ → PCode) :
-    forcedOne H γ (memF wordAtom F (fun i => codeBits (y i))).valᶜ =
-      forcedOne H' γ (memF wordAtom F (fun i => codeBits (y i))).valᶜ := by
-  rw [forcedOne_congr h, roMap_compl, roMap_memF_codes h]
 
 /-- Rule (ii) of §3.2 (formula (2)) only depends on the stages below `γ`. -/
 theorem roMap_posRules {γ : Th} (h : Agree H H' (γ : WithTop Th)) (x' x : Datum) :
@@ -758,16 +677,6 @@ theorem spec_eq (ξ : Th) : spec ξ = buildLayer spec ξ := by
   apply buildLayer_congr
   intro η hη
   simp only [ite_eq_left (Th.coe_lt_coe.1 hη)]
-
-/-- A history that agrees with `spec` below `ξ` computes the stage `ξ` of the construction. -/
-theorem buildLayer_eq_spec {H : Th → LayerSpec} {ξ : Th} (h : ∀ η < ξ, H η = spec η) :
-    buildLayer H ξ = spec ξ :=
-  (buildLayer_congr fun η hη => h η (Th.coe_lt_coe.1 hη)).trans (spec_eq ξ).symm
-
-/-- A history that agrees with `spec` below `α` has the same `C_α`. -/
-theorem Cset_eq_spec {H : Th → LayerSpec} {α : WithTop Th}
-    (h : ∀ η : Th, (η : WithTop Th) < α → H η = spec η) : Cset H α = Cset spec α :=
-  Cset_congr h
 
 /-- `D(ξ)`. -/
 theorem spec_nodes (ξ : Th) : (spec ξ).nodes = layerNodes spec ξ := by
@@ -863,29 +772,6 @@ theorem pred_subset_of_mem_spec_nodes {ξ : Th} {n : Node} (h : n ∈ (spec ξ).
     exact absurd hm (Set.notMem_empty m)
   | node γ j i =>
     exact (node_mem_spec_nodes.1 h).2.2.2.1
-
-/-- The predecessors of a node of `D(ξ)` form a downward closed set. -/
-theorem downClosed_pred_of_mem_spec_nodes {ξ : Th} {n : Node} (h : n ∈ (spec ξ).nodes) :
-    DownClosed n.pred := by
-  cases n with
-  | cohen i =>
-    intro m hm
-    exact absurd hm (Set.notMem_empty m)
-  | node γ j i =>
-    exact (node_mem_spec_nodes.1 h).2.2.2.2
-
-/-- The predecessors of a node of `D(ξ)` form a set of at most `μ` nodes. -/
-theorem mk_pred_le_of_mem_spec_nodes {ξ : Th} {n : Node} (h : n ∈ (spec ξ).nodes) :
-    Cardinal.mk n.pred ≤ μc := by
-  cases n with
-  | cohen i =>
-    show Cardinal.mk (∅ : Set Node) ≤ μc
-    exact (Cardinal.mk_eq_zero _).trans_le zero_le
-  | node γ j i =>
-    obtain ⟨A, hA⟩ := (node_mem_spec_nodes.1 h).2.2.1
-    show Cardinal.mk (predDec j) ≤ μc
-    rw [← hA, predDec_predEnc]
-    exact A.2
 
 /-- `D_{<α}` is downward closed. -/
 theorem downClosed_nodesBelow_spec (α : WithTop Th) : DownClosed (nodesBelow spec α) := by

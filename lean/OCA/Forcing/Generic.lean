@@ -171,11 +171,6 @@ def denseFamily : BForm P → ℕ → Set P
     | 0 => {q | (∃ n, q ⊩ (φ n).val) ∨ q ⊩ (⨆ n, (φ n).val)ᶜ}
     | k + 1 => denseFamily (φ k.unpair.1) k.unpair.2
 
-theorem denseFamily_meets (A : Set P) (k : ℕ) :
-    (BForm.meets A).denseFamily k = meetsDecider A := rfl
-
-theorem denseFamily_not (φ : BForm P) : (BForm.not φ).denseFamily = φ.denseFamily := rfl
-
 theorem denseFamily_iInf_zero (φ : ℕ → BForm P) :
     (BForm.iInf φ).denseFamily 0 = {q | q ⊩ ⨅ n, (φ n).val ∨ ∃ n, q ⊩ (φ n).valᶜ} := by
   simp only [denseFamily]
