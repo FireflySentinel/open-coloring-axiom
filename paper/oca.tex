@@ -35,7 +35,7 @@
 \maketitle
 
 \begin{abstract}
-Todor\v{c}evi\'c asked whether the Open Coloring Axiom determines the size of the continuum. We prove in ZFC that the axiom can hold with the continuum arbitrarily large. We reduce OCA to a dichotomy for the induced subgraphs of a fixed open graph on $3^\omega$. A countably closed forcing prepares sequences of names for vertices, and a ccc forcing adds cliques on the sequences. For a suitable elementary submodel we obtain countably many cliques such that every set of uncountable chromatic number named in the submodel meets one of them in uncountably many points.
+Todor\v{c}evi\'c asked whether the Open Coloring Axiom determines the size of the continuum. We prove in ZFC that the axiom can hold with the continuum arbitrarily large. By a theorem of Farah, it follows that every automorphism of the Calkin algebra can be inner while the continuum is arbitrarily large. We reduce OCA to a dichotomy for the induced subgraphs of a fixed open graph on $3^\omega$. A countably closed forcing prepares sequences of names for vertices, and a ccc forcing adds cliques on the sequences. For a suitable elementary submodel we obtain countably many cliques such that every set of uncountable chromatic number named in the submodel meets one of them in uncountably many points.
 \end{abstract}
 
 \section{Introduction}
@@ -69,6 +69,15 @@ In ZFC there is a set forcing $\mathbb P$ such that
 \end{restatable}
 
 Consequently $\operatorname{Con}(\mathsf{ZFC})$ implies $\operatorname{Con}(\mathsf{ZFC}+\OCA+(2^{\aleph_0}>\aleph_2))$. The number of Cohen reals can be chosen to make the continuum arbitrarily large.
+
+Farah~\cite[Theorem~1]{Far11} proved that OCA implies that every automorphism of the Calkin algebra is inner, while Phillips and Weaver~\cite{PW07} constructed an outer automorphism under the Continuum Hypothesis. Together these results answered a question of Brown, Douglas and Fillmore~\cite{BDF77}. With \Cref{thm:main} we obtain the following.
+
+\begin{corollary}\label{cor:calkin}
+If ZFC is consistent, then so is ZFC together with $2^{\aleph_0}>\aleph_2$ and the assertion that every automorphism of the Calkin algebra $\mathcal B(H)/\mathcal K(H)$ of a separable infinite-dimensional Hilbert space $H$ is inner. The continuum can be arbitrarily large.
+\end{corollary}
+\begin{proof}
+Apply Farah's theorem in the extension given by \Cref{thm:main}.
+\end{proof}
 
 Moore~\cite[Question~2]{Moo21} asked whether OCA and $\mathfrak c>\aleph_2$ can be forced by a ccc poset over some model of CH. Our forcing consists of a countably closed preparation followed by a ccc forcing. Starting with CH, the preparation preserves it, so the second forcing answers Moore's question affirmatively.
 
